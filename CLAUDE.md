@@ -19,3 +19,9 @@ Persönliche App (Mac, Windows, iPhone) für Uni, eigene Projekte und Alltag. Da
 - Mac und Windows haben denselben eigenen Look. Keine Nachbauten der Apple-Optik. Farben, Materialien, Radien, Schrift und Bewegung kommen ausschließlich aus den Tokens in docs/STIL.md, keine Werte im Code erfinden.
 - Die Board-Leistung wird am Stress-Board gemessen (KONZEPT.md, Abschnitt 6).
 - Daten nie endgültig löschen: Papierkorb und Konfliktkopien statt stillem Überschreiben.
+
+## App selbst prüfen
+
+- Der Dart- und Flutter-MCP-Server ist in `.mcp.json` angemeldet. Damit Apps selbst starten, Oberfläche auslesen, Screenshots machen und bedienen – ohne den Bildschirm des Nutzers zu übernehmen.
+- Zum Bedienen die App mit Steuerungszugang starten: Prototyp mit `lib/main_pruefen.dart` (Flutter Driver). Die normale `lib/main.dart` hat diesen Zugang nicht.
+- Vor jeder Übergabe an den Nutzer selbst durchklicken und Fehler beheben. Das „Gefühl“ (Trackpad, Weichheit) beurteilt der Nutzer.
