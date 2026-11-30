@@ -242,10 +242,24 @@ Alles andere übernehme ich. Nach jedem Schritt bekommst du eine kurze Zusammenf
 | 1 Vorbereitung | Fertig. Git-Repository und privates GitHub-Repository (yyusvf/erry) stehen, Flutter ist installiert, Apple-ID ist in Xcode angemeldet, der iOS-Simulator lädt. Windows-Weg: GitHub baut automatisch. | 30.11.2026 |
 | 2 Gerüst | Fertig. Workspace, erry_ui mit allen Tokens und Inter, Musterseite (hell und dunkel), Tests und GitHub-Prüfung stehen. Erster Lauf: Prüfung 1:40 min, Windows-Build 6 min, erfolgreich. Windows-Build danach auf „nur auf Abruf“ umgestellt. Musterseite von dir auf dem Mac abgenommen. Start auf dem PC noch nicht bestätigt. | 30.11.2026 |
 | 3 Prototyp | Gebaut, läuft auf dem Mac. Wartet auf deinen Test mit der Checkliste (Mac und Windows). Hinweis: Das Paket für Zwischenablage (super_native_extensions) unterstützt den neuen Swift Package Manager noch nicht. Flutter warnt, dass das künftig ein Fehler wird. | 30.11.2026 |
-| 4 Stresstest | | |
+| 4 Stresstest | Mac fertig (30.11.2026): alle Ziele erreicht, siehe unten. Offen: Windows (Build auf Abruf „stresstest“) und iPhone (braucht echtes Gerät). | 30.11.2026 |
 | 5 Google/Drive | | |
 | 6 Sync | | |
 | 7 Kalender | | |
 | 8 Entscheidung | | |
+
+### Messwerte Schritt 4 (Mac)
+
+MacBook mit externem Bildschirm, 60 Hz (Budget 16,7 ms), Fenster 1800 × 1100, Profil-Build. Stress-Board: 1000 Elemente, 300 Fotos 4000 × 3000, 80 Planseiten A1.
+
+| Messung | Ziel | ohne Glas | mit Glas |
+|---|---|---|---|
+| Verschieben: Bilder im Budget | 95 % | 100 % (p95 1,9 ms, p99 2,8 ms) | 100 % (p95 3,5 ms, p99 4,1 ms) |
+| Zoomen: Bilder im Budget | 95 % | 100 % (p95 5,8 ms, p99 7,3 ms, einzelner Ausreißer 30 ms) | 100 % (p95 4,8 ms, p99 6,2 ms, einzelner Ausreißer 25 ms) |
+| Speicher | unter 1,5 GB | 236 MB | 307 MB |
+| Board steht | unter 1 s | 0,06 s | 0,03 s |
+| PDF scharf nach Hineinzoomen | unter 0,5 s | 0,08 s | 0,06 s |
+
+Auch p99 liegt unter 8,3 ms, die Werte würden also auch für 120 Hz reichen. Flutter lief auf diesem Bildschirm mit 60 Hz, weil er so eingestellt ist. Glas kostet beim Verschieben etwa 1,5 ms pro Bild, das ist unkritisch.
 
 **Flutter-Version:** 3.50.1 (stable, Dart 3.14.0), installiert am 30.11.2026 über Homebrew. Android und Web sind abgeschaltet, CocoaPods 1.17.0 ist installiert.

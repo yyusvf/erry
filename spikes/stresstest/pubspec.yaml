@@ -1,0 +1,18 @@
+name: stresstest
+description: Phase 0, Schritt 4 – Board-Stresstest. Wird nicht übernommen.
+publish_to: none
+version: 0.0.1
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  erry_ui:
+    path: ../../packages/erry_ui
+  image: ^4.13.1
+  pdf: ^3.13.1
+  pdfrx: ^3.2.0
+  path_provider: ^2.1.6

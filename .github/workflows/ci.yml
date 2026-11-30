@@ -15,6 +15,7 @@ on:
         default: prototyp
         options:
           - prototyp
+          - stresstest
           - app
 
 env:
@@ -57,11 +58,11 @@ jobs:
       - run: flutter config --no-enable-android --no-enable-web
       - run: flutter pub get
       - name: Bauen
-        working-directory: ${{ inputs.ziel == 'app' && 'app' || 'spikes/prototyp' }}
+        working-directory: ${{ inputs.ziel == 'app' && 'app' || format('spikes/{0}', inputs.ziel) }}
         run: flutter build windows --release
       - name: Als Download bereitstellen
         uses: actions/upload-artifact@v7
         with:
           name: Erry-Windows-${{ inputs.ziel }}
-          path: ${{ inputs.ziel == 'app' && 'app' || 'spikes/prototyp' }}/build/windows/x64/runner/Release/
+          path: ${{ inputs.ziel == 'app' && 'app' || format('spikes/{0}', inputs.ziel) }}/build/windows/x64/runner/Release/
           retention-days: 14
