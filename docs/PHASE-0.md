@@ -1,7 +1,7 @@
 # Erry – Plan für Phase 0
 
 **Stand:** 30. November 2026
-**Status:** Freigegeben. Schritte 1 und 2 fertig, Schritt 3 läuft.
+**Status:** Ausgewertet am 01.12.2026. Empfehlung: bei Flutter bleiben. Einige Tests mit dir stehen noch aus (siehe „Noch offen“), sie werden nachgetragen.
 **Grundlage:** [KONZEPT.md](KONZEPT.md) (Abschnitt 11) und [STIL.md](STIL.md)
 
 ## Worum es in Phase 0 geht
@@ -235,7 +235,6 @@ Alles andere übernehme ich. Nach jedem Schritt bekommst du eine kurze Zusammenf
 
 ## Ergebnisse
 
-*Wird während Phase 0 ausgefüllt.*
 
 | Schritt | Ergebnis | Datum |
 |---|---|---|
@@ -246,7 +245,7 @@ Alles andere übernehme ich. Nach jedem Schritt bekommst du eine kurze Zusammenf
 | 5 Google/Drive | Mac fertig (01.12.2026): Login über den Browser, Hinweis „nicht überprüft“ wie erwartet. Gespeicherte Anmeldung greift nach Neustart. 100 Dateien aufgelistet (0,7 s), 21,8 MB heruntergeladen (3,4 MB/s), Ordner „Erry“ angelegt, Testdatei geschrieben und unverändert zurückgelesen, danach in den Papierkorb. Windows-Build mit Zugangsdaten aus GitHub-Geheimnis steht. iPhone (Simulator, 01.12.2026): Login über Google Sign-In, alle vier Aktionen bestanden (21,8 MB mit 4,9 MB/s), Sync holte die Aufgabe des zweiten Geräts. Offen: Login auf Windows durch dich, echtes iPhone, Login nach mehr als 7 Tagen (prüfen am 08.12.2026), sichere Ablage im Schlüsselbund auf Mac/Windows. | 01.12.2026 |
 | 6 Sync | Kern fertig und getestet (spikes/sync), dazu sauberer Neustart (Gerät liest seine alten Änderungen und nummeriert weiter). Echte Ablage im Drive (Ordner „Erry/sync“, Bündel je Gerät) läuft: Ein zweites Gerät legte eine Aufgabe an, der Mac hatte sie nach dem nächsten Abgleich (1,1 s, alle 15 s automatisch). Offen: dein Alltagstest Mac ↔ PC, auch im Flugmodus. Bekannte Lücke im Versuch: noch nicht hochgeladene Änderungen gehen verloren, wenn die App offline geschlossen wird (in Phase 1 lokal gespeichert). | 01.12.2026 |
 | 7 Kalender | Mac fertig: Swift-Modul (EventKit) liest alle im Apple Kalender angebundenen Kalender, bei dir 74 Termine aus 2 Kalendern in 54 ms. Projekt-Regeln (Kalender/Stichwort, von Hand hat Vorrang) und Spiegelung für Windows über den Sync-Kern getestet: alle 74 kamen an, Entfallenes landet im Papierkorb. iPhone-Fassung baut. Voller Kalenderzugriff braucht mindestens macOS 14 und iOS 17. Offen: Test auf dem echten iPhone, echte Spiegelung über Drive. | 30.11.2026 |
-| 8 Entscheidung | | |
+| 8 Entscheidung | Ausgewertet, siehe „Auswertung“ unten. Empfehlung: bei Flutter bleiben. Plan für Phase 1: docs/PHASE-1.md. | 01.12.2026 |
 
 ### Messwerte Schritt 4 (Mac)
 
@@ -263,3 +262,43 @@ MacBook mit externem Bildschirm, 60 Hz (Budget 16,7 ms), Fenster 1800 × 1100, P
 Auch p99 liegt unter 8,3 ms, die Werte würden also auch für 120 Hz reichen. Flutter lief auf diesem Bildschirm mit 60 Hz, weil er so eingestellt ist. Glas kostet beim Verschieben etwa 1,5 ms pro Bild, das ist unkritisch.
 
 **Flutter-Version:** 3.50.1 (stable, Dart 3.14.0), installiert am 30.11.2026 über Homebrew. Android und Web sind abgeschaltet, CocoaPods 1.17.0 ist installiert.
+
+---
+
+## Auswertung (01.12.2026)
+
+### Was Phase 0 beweisen sollte und was herauskam
+
+| Frage | Ergebnis | Sicherheit |
+|---|---|---|
+| Fühlt sich Flutter auf dem Mac gut genug an? | Prototyp läuft, eigene Fensterleiste mit Ampel-Knöpfen, nativer Menübalken, Glas wie in der Studie. Dein Urteil zum Gefühl steht noch aus. | mittel, bis deine Checkliste da ist |
+| Bleibt das Board flüssig? | Mac: 100 % der Bilder im Budget, auch mit Glas, Speicher unter 310 MB. Die Werte reichen sogar für 120 Hz. | hoch für Mac, Windows und iPhone stehen aus |
+| Google-Login und Drive auf allen Geräten? | Mac und iPhone (Simulator): Login, Auflisten, Herunterladen, Schreiben, Lesen bestanden. Windows ist gebaut. | hoch, 7-Tage-Test steht aus |
+| Sync über Drive zuverlässig? | Kern: 5 × 10 000 zufällige Änderungen auf 3 Geräten immer gleich. Echt über Drive: Mac, iPhone und ein zweites Gerät gleichen ab. | hoch für die Logik, Alltagstest steht aus |
+| Apple Kalender lesbar? | Mac: 74 Termine in 54 ms, Regeln und Spiegelung für Windows getestet. | hoch |
+
+### Empfehlung
+
+**Bei Flutter bleiben.** Alles, was messbar war, hat die Ziele deutlich erreicht. Kein Ergebnis spricht dagegen. Die endgültige Entscheidung treffen wir gemeinsam, sobald deine Checkliste zum Gefühl da ist. Fällt sie schlecht aus, prüfen wir genau die bemängelten Punkte, bevor neu entschieden wird.
+
+### Gelernt – fließt in Phase 1 ein
+
+- **Fenster:** Ampel-Knöpfe müssen nativ verschoben werden, damit sie mittig in der Topbar sitzen (Swift im Mac-Runner). Windows-Fensterknöpfe und Snap-Layouts kommen aus window_manager.
+- **Textfelder brauchen ein Overlay** in der App (sonst Fehler beim Tippen). Für Text-Seiten muss in Phase 1 ein richtiger Editor ausgewählt werden.
+- **Rechtschreibprüfung** auf Mac und Windows ist offen, Flutter bringt sie dort nicht von selbst mit.
+- **Board-Technik** aus dem Stresstest (eine Zeichenschicht, Raster-Index, Detailstufen, Bild-Cache mit Budget) ist die Vorlage für Phase 2. Den einen kurzen Hänger beim Laden der Vollauflösung glätten wir dort.
+- **Sync:** Die Bündel-Ablage im Drive funktioniert. Für Phase 1 fehlen noch: Änderungen lokal speichern, bevor sie hochgeladen sind, Gesamtstände zum Aufräumen alter Bündel und ein Sync, der nicht alle 15 Sekunden alles neu auflistet.
+- **Login:** Desktop über den Browser, iPhone über Google Sign-In. Anmeldedaten gehören in Phase 1 in den Schlüsselbund bzw. die Windows-Anmeldeinformationsverwaltung.
+- **Mindestversionen:** macOS 14 und iOS 17 (voller Kalenderzugriff).
+- **Prüfen ohne deinen Bildschirm:** Prüfskript mit Flutter Driver und Screenshots, iPhone über den Simulator. Das bleibt Standard.
+- **Warnung von Flutter:** Das Zwischenablage-Paket unterstützt den Swift Package Manager noch nicht. Beobachten, bei Bedarf ersetzen.
+
+### Noch offen (wird nachgetragen)
+
+- Prototyp-Checkliste auf Mac und PC (Schritt 3)
+- Stresstest auf dem PC und einem echten iPhone (Schritt 4)
+- Drive-Login und Sync-Alltagstest auf dem PC, auch im Flugmodus (Schritte 5 und 6)
+- Login nach mehr als 7 Tagen, am 08.12.2026 (Schritt 5)
+- Kalender auf einem echten iPhone (Schritt 7)
+- Testdaten des Stresstests löschen (rund 1 GB auf dem Mac)
+

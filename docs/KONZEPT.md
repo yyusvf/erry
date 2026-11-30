@@ -1,7 +1,7 @@
 # Erry – Konzept
 
 **Stand:** 30. November 2026
-**Status:** Konzept festgelegt, noch kein Code. Nächster Schritt ist Phase 0 (Prototyp und Risikotests).
+**Status:** Phase 0 ausgewertet (siehe PHASE-0.md), Empfehlung: bei Flutter bleiben. Nächster Schritt ist Phase 1 (PHASE-1.md).
 
 Dieses Dokument ist die verbindliche Grundlage für Erry. Ändert sich eine Entscheidung, wird sie hier geändert und im Entscheidungsprotokoll (Abschnitt 14) vermerkt, nicht nur im Chat.
 
@@ -325,6 +325,8 @@ Noch keine Features, nur Beweise:
 → Danach steht fest, ob es bei Flutter bleibt.
 
 ### Phase 1: Erry 0.1, im Alltag nutzbar
+
+Ausführlicher Plan: [PHASE-1.md](PHASE-1.md).
 
 - Seitenleiste mit Bereichen und Projekten, Projekt-Übersicht
 - Text-Seiten
