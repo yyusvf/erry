@@ -16,6 +16,7 @@ on:
         options:
           - prototyp
           - stresstest
+          - drive
           - app
 
 env:
@@ -63,9 +64,16 @@ jobs:
           cache: true
       - run: flutter config --no-enable-android --no-enable-web
       - run: flutter pub get
+      - name: Google-Zugangsdaten bereitstellen (nur Drive)
+        if: inputs.ziel == 'drive'
+        working-directory: spikes/drive
+        shell: bash
+        env:
+          GOOGLE_OAUTH_JSON: ${{ secrets.GOOGLE_OAUTH_JSON }}
+        run: printf '%s' "$GOOGLE_OAUTH_JSON" > google_oauth.json
       - name: Bauen
         working-directory: ${{ inputs.ziel == 'app' && 'app' || format('spikes/{0}', inputs.ziel) }}
-        run: flutter build windows --release
+        run: flutter build windows --release ${{ inputs.ziel == 'drive' && '--dart-define-from-file=google_oauth.json' || '' }}
       - name: Als Download bereitstellen
         uses: actions/upload-artifact@v7
         with:
