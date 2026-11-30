@@ -333,6 +333,8 @@ class _Topbar extends StatelessWidget {
     return SizedBox(
       height: ErrySize.topbar,
       child: Stack(
+        // Inhalt senkrecht mittig in der Topbar.
+        alignment: Alignment.centerLeft,
         children: [
           // ignore: prefer_const_constructors
           Positioned.fill(
@@ -343,7 +345,7 @@ class _Topbar extends StatelessWidget {
             children: [
               // Auf dem Mac sitzen bei eingeklappter Seitenleiste die
               // Ampel-Knöpfe hier.
-              SizedBox(width: (_mac && !z.seitenleiste) ? 78 : ErrySpace.x2),
+              SizedBox(width: (_mac && !z.seitenleiste) ? 88 : ErrySpace.x2),
               Knopf(
                 icon: LucideIcons300.panelLeft,
                 tooltip: 'Seitenleiste',
