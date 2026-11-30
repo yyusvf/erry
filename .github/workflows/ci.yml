@@ -44,6 +44,9 @@ jobs:
       - name: Tests Sync-Kern
         working-directory: spikes/sync
         run: dart test
+      - name: Tests Kalender-Logik
+        working-directory: spikes/kalender
+        run: flutter test
 
   windows:
     name: Windows-Build

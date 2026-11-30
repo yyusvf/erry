@@ -245,7 +245,7 @@ Alles andere übernehme ich. Nach jedem Schritt bekommst du eine kurze Zusammenf
 | 4 Stresstest | Mac fertig (30.11.2026): alle Ziele erreicht, siehe unten. Offen: Windows (Build auf Abruf „stresstest“) und iPhone (braucht echtes Gerät). | 30.11.2026 |
 | 5 Google/Drive | Anleitung steht in docs/ANLEITUNG-GOOGLE.md. Wartet darauf, dass du das Google-Projekt einrichtest. | 30.11.2026 |
 | 6 Sync | Kern fertig und getestet (spikes/sync): Zeitlogik, Änderungsprotokoll, „letzter gewinnt“ pro Feld, Konfliktkopien für Text-Seiten, Papierkorb statt Löschen. 5 × 10 000 zufällige Änderungen auf 3 Geräten mit bis zu ±2 Stunden falscher Uhr: immer derselbe Endstand. Offen: echte Ablage im Drive (braucht Schritt 5) und Alltagstest. | 30.11.2026 |
-| 7 Kalender | | |
+| 7 Kalender | Mac fertig: Swift-Modul (EventKit) liest alle im Apple Kalender angebundenen Kalender, bei dir 74 Termine aus 2 Kalendern in 54 ms. Projekt-Regeln (Kalender/Stichwort, von Hand hat Vorrang) und Spiegelung für Windows über den Sync-Kern getestet: alle 74 kamen an, Entfallenes landet im Papierkorb. iPhone-Fassung baut. Voller Kalenderzugriff braucht mindestens macOS 14 und iOS 17. Offen: Test auf dem echten iPhone, echte Spiegelung über Drive. | 30.11.2026 |
 | 8 Entscheidung | | |
 
 ### Messwerte Schritt 4 (Mac)
