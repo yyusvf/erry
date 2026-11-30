@@ -1,7 +1,7 @@
 # Erry – Plan für Phase 0
 
 **Stand:** 30. November 2026
-**Status:** Freigegeben. Schritt 1 läuft.
+**Status:** Freigegeben. Schritt 1 fertig, Schritt 2 ist als Nächstes dran.
 **Grundlage:** [KONZEPT.md](KONZEPT.md) (Abschnitt 11) und [STIL.md](STIL.md)
 
 ## Worum es in Phase 0 geht
@@ -239,7 +239,7 @@ Alles andere übernehme ich. Nach jedem Schritt bekommst du eine kurze Zusammenf
 
 | Schritt | Ergebnis | Datum |
 |---|---|---|
-| 1 Vorbereitung | Läuft. Git-Repository und privates GitHub-Repository (yyusvf/erry) stehen, Flutter ist installiert, macOS-Builds sind bereit. Offen: iOS-Simulator, Apple-ID in Xcode, Windows-Weg. | 30.11.2026 |
+| 1 Vorbereitung | Fertig. Git-Repository und privates GitHub-Repository (yyusvf/erry) stehen, Flutter ist installiert, Apple-ID ist in Xcode angemeldet, der iOS-Simulator lädt. Windows-Weg: GitHub baut automatisch. | 30.11.2026 |
 | 2 Gerüst | | |
 | 3 Prototyp | | |
 | 4 Stresstest | | |
