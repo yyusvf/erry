@@ -19,6 +19,8 @@ Persönliche App (Mac, Windows, iPhone) für Uni, eigene Projekte und Alltag. Da
 - Mac und Windows haben denselben eigenen Look. Keine Nachbauten der Apple-Optik. Farben, Materialien, Radien, Schrift und Bewegung kommen ausschließlich aus den Tokens in docs/STIL.md, keine Werte im Code erfinden.
 - Die Board-Leistung wird am Stress-Board gemessen (KONZEPT.md, Abschnitt 6).
 - Daten nie endgültig löschen: Papierkorb und Konfliktkopien statt stillem Überschreiben.
+- Die Oberfläche greift nie direkt auf die Datenbank zu, nur über `ErryDaten` (packages/erry_data). Dort hängt später auch der Sync dran.
+- Datenbank-Schema ändern: `schemaVersion` erhöhen, Migrationsschritt schreiben, dann in packages/erry_data `dart run build_runner build` und `dart run drift_dev make-migrations`. Die erzeugten Prüfungen müssen grün sein, bevor etwas ausgeliefert wird.
 
 ## App selbst prüfen
 

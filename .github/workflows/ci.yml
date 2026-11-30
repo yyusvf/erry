@@ -34,8 +34,15 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed .
+      - name: Formatierung (ohne erzeugten Code)
+        run: dart format --output=none --set-exit-if-changed $(git ls-files '*.dart' | grep -v -E '\.g\.dart$|generated_migrations/')
       - run: flutter analyze
+      - name: Tests erry_core
+        working-directory: packages/erry_core
+        run: dart test
+      - name: Tests erry_data
+        working-directory: packages/erry_data
+        run: dart test
       - name: Tests erry_ui
         working-directory: packages/erry_ui
         run: flutter test

@@ -1,0 +1,11 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # Zeiten als ISO-Text: lesbar und sync-freundlich.
+          store_date_time_values_as_text: true
+          databases:
+            erry: lib/src/datenbank.dart
+          schema_dir: drift_schemas/
+          test_dir: test/

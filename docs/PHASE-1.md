@@ -1,7 +1,7 @@
 # Erry – Plan für Phase 1: Erry 0.1
 
 **Stand:** 01.12.2026
-**Status:** Freigegeben am 01.12.2026, Schritt 1 läuft
+**Status:** Freigegeben am 01.12.2026, Schritt 1 fertig, Schritt 2 als Nächstes
 **Grundlage:** [KONZEPT.md](KONZEPT.md) (Abschnitt 11), [STIL.md](STIL.md), Auswertung in [PHASE-0.md](PHASE-0.md)
 
 ## Ziel
@@ -147,7 +147,7 @@ Die erste Erry-Version, die du **im Alltag benutzt**. Sie läuft auf Mac und Win
 
 | Schritt | Ergebnis | Datum |
 |---|---|---|
-| 1 Daten | | |
+| 1 Daten | Fertig. erry_core: Modelle, IDs (UUID v7), Reihenfolge ohne Sync-Konflikte, Fortschritt, Papierkorb-Regeln (10 Tests). erry_data: lokale SQLite-Datenbank (drift), Zugriffsschicht ErryDaten, Papierkorb für Projekte und Aufgaben samt Wiederherstellen, festgehaltenes Schema v1 mit Prüfung für künftige Updates (10 Tests). | 01.12.2026 |
 | 2 Sync | | |
 | 3 Anmeldung | | |
 | 4 App-Rahmen | | |

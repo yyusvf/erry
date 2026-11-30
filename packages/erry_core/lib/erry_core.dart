@@ -1,2 +1,7 @@
 /// Modelle und Regeln von Erry, reines Dart ohne Oberfläche.
 library;
+
+export 'src/fortschritt.dart';
+export 'src/ids.dart';
+export 'src/modelle.dart';
+export 'src/reihenfolge.dart';

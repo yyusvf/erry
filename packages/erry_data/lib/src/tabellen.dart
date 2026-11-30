@@ -1,0 +1,96 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:erry_core/erry_core.dart';
+
+/// Tabellen der lokalen Datenbank (KONZEPT.md, Abschnitt 5).
+///
+/// Bewusst ohne Fremdschlüssel-Zwänge: Beim Sync kann eine Aufgabe ankommen,
+/// bevor ihr Projekt da ist. Zusammenhänge prüft die Zugriffsschicht.
+/// Gelöscht wird nie: `geloeschtAm` markiert den Papierkorb.
+
+@DataClassName('BereichZeile')
+class Bereiche extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get reihenfolge => text()();
+  DateTimeColumn get geloeschtAm => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('ProjektZeile')
+@TableIndex(name: 'projekte_bereich', columns: {#bereichId})
+class Projekte extends Table {
+  TextColumn get id => text()();
+  TextColumn get bereichId => text()();
+  TextColumn get name => text()();
+  IntColumn get farbe => integer()();
+  TextColumn get reihenfolge => text()();
+  DateTimeColumn get zieldatum => dateTime().nullable()();
+  DateTimeColumn get geloeschtAm => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('SeiteZeile')
+@TableIndex(name: 'seiten_projekt', columns: {#projektId})
+class Seiten extends Table {
+  TextColumn get id => text()();
+  TextColumn get projektId => text()();
+  TextColumn get art => textEnum<SeitenArt>()();
+  TextColumn get titel => text()();
+  TextColumn get reihenfolge => text()();
+  DateTimeColumn get geloeschtAm => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('AufgabeZeile')
+@TableIndex(name: 'aufgaben_projekt', columns: {#projektId})
+@TableIndex(name: 'aufgaben_faellig', columns: {#faelligAm})
+@TableIndex(name: 'aufgaben_geplant', columns: {#geplantFuer})
+class Aufgaben extends Table {
+  TextColumn get id => text()();
+  TextColumn get projektId => text()();
+  TextColumn get elternId => text().nullable()();
+  TextColumn get titel => text()();
+  TextColumn get notiz => text().withDefault(const Constant(''))();
+  DateTimeColumn get faelligAm => dateTime().nullable()();
+  DateTimeColumn get geplantFuer => dateTime().nullable()();
+  DateTimeColumn get erledigtAm => dateTime().nullable()();
+  TextColumn get reihenfolge => text()();
+  DateTimeColumn get geloeschtAm => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('KalenderRegelZeile')
+@TableIndex(name: 'regeln_projekt', columns: {#projektId})
+class KalenderRegeln extends Table {
+  TextColumn get id => text()();
+  TextColumn get projektId => text()();
+  TextColumn get kalender => text().nullable()();
+  TextColumn get stichworte =>
+      text().map(const ListeAlsJson()).withDefault(const Constant('[]'))();
+  DateTimeColumn get geloeschtAm => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Speichert eine Textliste als JSON.
+class ListeAlsJson extends TypeConverter<List<String>, String> {
+  const ListeAlsJson();
+
+  @override
+  List<String> fromSql(String fromDb) =>
+      (jsonDecode(fromDb) as List).cast<String>();
+
+  @override
+  String toSql(List<String> value) => jsonEncode(value);
+}
