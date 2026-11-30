@@ -1,0 +1,11 @@
+name: erry_core
+description: Modelle und Regeln von Erry, reines Dart ohne Oberfläche.
+version: 0.0.1
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dev_dependencies:
+  test: ^1.25.6

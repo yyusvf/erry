@@ -1,0 +1,78 @@
+Flutter crash report.
+Please report a bug at https://github.com/flutter/flutter/issues.
+
+## command
+
+flutter test
+
+## exception
+
+ShaderCompilerException: ShaderCompilerException: Shader compilation of "/opt/homebrew/share/flutter/packages/flutter/lib/src/material/shaders/ink_sparkle.frag" to "build/unit_test_assets/shaders/ink_sparkle.frag" failed with exit code -9.
+The shader compiler (impellerc) may have been blocked by macOS Gatekeeper or run out of memory (OOM).
+To resolve Gatekeeper issues, try running:
+  xattr -d com.apple.quarantine "/opt/homebrew/share/flutter/bin/cache/artifacts/engine/darwin-x64/impellerc"
+
+
+```
+#0      ShaderCompiler.compileShader (package:flutter_tools/src/build_system/tools/shader_compiler.dart:288:11)
+<asynchronous suspension>
+#1      writeBundle.<anonymous closure> (package:flutter_tools/src/bundle_builder.dart:231:25)
+<asynchronous suspension>
+#2      Future.wait.<anonymous closure> (dart:async/future.dart:567:21)
+<asynchronous suspension>
+#3      writeBundle (package:flutter_tools/src/bundle_builder.dart:175:3)
+<asynchronous suspension>
+#4      TestCommand._buildTestAsset (package:flutter_tools/src/commands/test.dart:864:7)
+<asynchronous suspension>
+#5      TestCommand.runCommand (package:flutter_tools/src/commands/test.dart:537:7)
+<asynchronous suspension>
+#6      FlutterCommand.run.<anonymous closure> (package:flutter_tools/src/runner/flutter_command.dart:1268:27)
+<asynchronous suspension>
+#7      AppContext.run.<anonymous closure> (package:flutter_tools/src/base/context.dart:154:19)
+<asynchronous suspension>
+#8      CommandRunner.runCommand (package:args/command_runner.dart:212:13)
+<asynchronous suspension>
+#9      FlutterCommandRunner.runCommand.<anonymous closure> (package:flutter_tools/src/runner/flutter_command_runner.dart:651:9)
+<asynchronous suspension>
+#10     AppContext.run.<anonymous closure> (package:flutter_tools/src/base/context.dart:154:19)
+<asynchronous suspension>
+#11     FlutterCommandRunner.runCommand (package:flutter_tools/src/runner/flutter_command_runner.dart:585:5)
+<asynchronous suspension>
+#12     FlutterCommandRunner.run (package:flutter_tools/src/runner/flutter_command_runner.dart:355:5)
+<asynchronous suspension>
+#13     run.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:flutter_tools/runner.dart:167:15)
+<asynchronous suspension>
+#14     AppContext.run.<anonymous closure> (package:flutter_tools/src/base/context.dart:154:19)
+<asynchronous suspension>
+#15     AppContext.run.<anonymous closure> (package:flutter_tools/src/base/context.dart:154:19)
+<asynchronous suspension>
+#16     main (package:flutter_tools/executable.dart:115:3)
+<asynchronous suspension>
+```
+
+## flutter doctor
+
+```
+[✓] Flutter (Channel stable, 3.50.1, on macOS 27.2.1 26B131 darwin-arm64, locale de-DE) [429ms]
+    • Flutter version 3.50.1 on channel stable at /opt/homebrew/share/flutter
+    • Upstream repository https://github.com/flutter/flutter.git
+    • Framework revision ae9b586f34 (12 days ago), 2026-11-18 17:01:07 -0800
+    • Engine revision 4d35714800
+    • Dart version 3.14.0
+    • DevTools version 2.61.0
+    • Feature flags: no-enable-web, enable-linux-desktop, enable-macos-desktop, enable-windows-desktop, no-enable-android, enable-ios, cli-animations, enable-native-assets, enable-record-use, enable-swift-package-manager, omit-legacy-version-file, enable-lldb-debugging, enable-uiscene-migration
+
+[!] Xcode - develop for iOS and macOS (Xcode 27.2) [982ms]
+    • Xcode at /Applications/Xcode.app/Contents/Developer
+    • Build 27B52
+    ✗ Unable to get list of installed Simulator runtimes.
+    • CocoaPods version 1.17.0
+
+[✓] Connected device (1 available) [6,7s]
+    • macOS (desktop) • macos • darwin-arm64 • macOS 27.2.1 26B131 darwin-arm64
+
+[✓] Network resources [1.523ms]
+    • All expected network resources are available.
+
+! Doctor found issues in 1 category.
+```

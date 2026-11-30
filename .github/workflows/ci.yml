@@ -1,0 +1,56 @@
+# Automatische Prüfung bei jedem Push (docs/PHASE-0.md, Schritt 2).
+# Mac-Builds laufen lokal auf dem Mac, weil Mac-Minuten auf GitHub zehnfach zählen.
+name: Prüfung
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  FLUTTER_VERSION: "3.50.1"
+
+jobs:
+  pruefen:
+    name: Code-Prüfung und Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: flutter analyze
+      - name: Tests erry_ui
+        working-directory: packages/erry_ui
+        run: flutter test
+      - name: Tests App
+        working-directory: app
+        run: flutter test
+
+  windows:
+    name: Windows-Build
+    needs: pruefen
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter config --no-enable-android --no-enable-web
+      - run: flutter pub get
+      - name: Bauen
+        working-directory: app
+        run: flutter build windows --release
+      - name: Als Download bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: Erry-Windows
+          path: app/build/windows/x64/runner/Release/
+          retention-days: 14
