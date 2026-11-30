@@ -22,5 +22,6 @@ dependencies:
   lucide_icons_flutter: ^4.0.5
 
 dev_dependencies:
+  test: ^1.25.6
   flutter_test:
     sdk: flutter

@@ -24,8 +24,6 @@ class Uebersicht extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
               children: [
                 ProjektPunkt(p.farbe),
                 const SizedBox(width: ErrySpace.x3),
@@ -109,6 +107,7 @@ class _SeitenKarteState extends State<_SeitenKarte> {
             children: [
               AnimatedContainer(
                 duration: ErryMotion.hover,
+                width: double.infinity,
                 height: 140,
                 decoration: BoxDecoration(
                   color: c.rahmen,

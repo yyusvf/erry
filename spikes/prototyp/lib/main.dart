@@ -40,11 +40,20 @@ class PrototypApp extends StatefulWidget {
 
 class _PrototypAppState extends State<PrototypApp> {
   final _zustand = AppZustand();
-  final _board = GlobalKey<BoardAnsichtState>();
+  // Ein Schlüssel pro Board-Seite: Beim Tab-Wechsel blendet der
+  // AnimatedSwitcher altes und neues Board kurz gleichzeitig ein. Ein
+  // gemeinsamer Schlüssel wäre dann doppelt im Baum.
+  final _boards = <Object, GlobalKey<BoardAnsichtState>>{};
+
+  GlobalKey<BoardAnsichtState> _schluesselFuer(Object seite) =>
+      _boards.putIfAbsent(seite, GlobalKey<BoardAnsichtState>.new);
 
   bool get _mac => Platform.isMacOS;
 
-  BoardAnsichtState? get _b => _board.currentState;
+  BoardAnsichtState? get _b {
+    final seite = _zustand.seite;
+    return seite == null ? null : _boards[seite]?.currentState;
+  }
 
   Future<void> _einfuegen() async {
     final b = _b;
@@ -247,7 +256,8 @@ class _PrototypAppState extends State<PrototypApp> {
                   child: Overlay(
                     initialEntries: [
                       OverlayEntry(
-                        builder: (_) => Fenster(boardSchluessel: _board),
+                        builder: (_) =>
+                            Fenster(schluesselFuer: _schluesselFuer),
                       ),
                     ],
                   ),

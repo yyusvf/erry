@@ -14,9 +14,10 @@ import 'seiten.dart';
 
 /// Fenster nach STIL.md, Abschnitt 2.
 class Fenster extends StatelessWidget {
-  const Fenster({required this.boardSchluessel, super.key});
+  const Fenster({required this.schluesselFuer, super.key});
 
-  final GlobalKey<BoardAnsichtState> boardSchluessel;
+  /// Liefert für jede Board-Seite einen eigenen, festen Schlüssel.
+  final GlobalKey<BoardAnsichtState> Function(Object seite) schluesselFuer;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +30,7 @@ class Fenster extends StatelessWidget {
     if (seite == null) {
       inhalt = const Uebersicht();
     } else if (seite.art == SeitenArt.board) {
-      inhalt = BoardAnsicht(key: boardSchluessel, seite: seite);
+      inhalt = BoardAnsicht(key: schluesselFuer(seite), seite: seite);
     } else {
       inhalt = TextSeite(key: ObjectKey(seite), seite: seite);
     }
@@ -70,6 +71,11 @@ class Fenster extends StatelessWidget {
                                 Positioned.fill(
                                   child: AnimatedSwitcher(
                                     duration: ErryMotion.tabWechsel,
+                                    // Seiten füllen immer die ganze Fläche.
+                                    layoutBuilder: (aktuell, vorige) => Stack(
+                                      fit: StackFit.expand,
+                                      children: [...vorige, ?aktuell],
+                                    ),
                                     child: KeyedSubtree(
                                       key: ValueKey(
                                         '${z.aktiv.name}-${z.aktiv.letzterOrt}',
@@ -120,7 +126,10 @@ class Fenster extends StatelessWidget {
 
   List<Widget> _einstellungen(BuildContext context) {
     final c = ErryTheme.of(context);
-    final e = boardSchluessel.currentState?.ausgewaehlt;
+    final seite = Zustand.of(context).seite;
+    final e = seite == null
+        ? null
+        : schluesselFuer(seite).currentState?.ausgewaehlt;
     Widget feld(String n, String w) => Expanded(
       child: Container(
         height: 28,
@@ -166,7 +175,13 @@ class Fenster extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    e.untertitel ?? e.art.name,
+                    e.untertitel ??
+                        switch (e.art) {
+                          ElementArt.bild => 'Bild',
+                          ElementArt.pdf => 'PDF',
+                          ElementArt.text => 'Text',
+                          ElementArt.notiz => 'Notiz',
+                        },
                     style: ErryText.oberflaecheAktiv,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -452,12 +467,24 @@ class _NeuesProjektDialog extends StatefulWidget {
 
 class _NeuesProjektDialogState extends State<_NeuesProjektDialog> {
   final _name = TextEditingController();
+  final _nameFokus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    // Cursor sofort ins Namensfeld (autofocus allein reicht hier nicht).
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _nameFokus.requestFocus(),
+    );
+  }
+
   String _bereich = 'Uni';
   SeitenArt _art = SeitenArt.board;
 
   @override
   void dispose() {
     _name.dispose();
+    _nameFokus.dispose();
     super.dispose();
   }
 
@@ -540,7 +567,7 @@ class _NeuesProjektDialogState extends State<_NeuesProjektDialog> {
                       const SizedBox(height: ErrySpace.x1),
                       CupertinoTextField(
                         controller: _name,
-                        autofocus: true,
+                        focusNode: _nameFokus,
                         placeholder: 'Entwerfen 4',
                         placeholderStyle: ErryText.oberflaeche.copyWith(
                           color: c.text3,

@@ -123,7 +123,11 @@ class _KnopfState extends State<Knopf> {
       ),
     );
     if (widget.tooltip != null) {
-      knopf = Semantics(label: widget.tooltip, button: true, child: knopf);
+      // Kennung, damit Prüfskripte den Knopf finden.
+      knopf = KeyedSubtree(
+        key: ValueKey('knopf:${widget.tooltip}'),
+        child: Semantics(label: widget.tooltip, button: true, child: knopf),
+      );
     }
     return knopf;
   }
