@@ -240,7 +240,7 @@ Alles andere übernehme ich. Nach jedem Schritt bekommst du eine kurze Zusammenf
 | Schritt | Ergebnis | Datum |
 |---|---|---|
 | 1 Vorbereitung | Fertig. Git-Repository und privates GitHub-Repository (yyusvf/erry) stehen, Flutter ist installiert, Apple-ID ist in Xcode angemeldet, der iOS-Simulator lädt. Windows-Weg: GitHub baut automatisch. | 30.11.2026 |
-| 2 Gerüst | | |
+| 2 Gerüst | Fast fertig. Workspace, erry_ui mit allen Tokens und Inter, Musterseite (hell und dunkel), Tests und GitHub-Prüfung stehen. Erster Lauf: Prüfung 1:40 min, Windows-Build 6 min, erfolgreich. Offen: Abgleich mit der Materialstudie durch dich, Start des Windows-Builds auf deinem PC. | 30.11.2026 |
 | 3 Prototyp | | |
 | 4 Stresstest | | |
 | 5 Google/Drive | | |
