@@ -1,0 +1,251 @@
+# Erry – Plan für Phase 0
+
+**Stand:** 30. November 2026
+**Status:** Entwurf, wartet auf Freigabe. Noch nichts begonnen.
+**Grundlage:** [KONZEPT.md](KONZEPT.md) (Abschnitt 11) und [STIL.md](STIL.md)
+
+## Worum es in Phase 0 geht
+
+Phase 0 baut noch keine Features. Sie beantwortet die Fragen, die später teuer würden, wenn sie falsch beantwortet sind:
+
+1. Fühlt sich Flutter auf dem Mac gut genug an?
+2. Bleibt das Board mit vielen großen Bildern und PDFs flüssig?
+3. Funktionieren Google-Login und Drive-Zugriff auf allen drei Geräten?
+4. Funktioniert Sync über Drive zuverlässig?
+5. Lässt sich der Apple Kalender lesen?
+
+Die Fragen 1 und 2 entscheiden über Flutter. Deshalb kommen sie zuerst. Fällt eine davon durch, halten wir an und entscheiden neu, bevor Zeit in die anderen fließt.
+
+## Was bleibt, was weggeworfen wird
+
+- **Bleibt:** das Repository, die Paketstruktur, die automatischen Builds und das Design-System-Paket mit den Tokens aus STIL.md.
+- **Wird nicht übernommen:** der Code der Tests (Schritte 3 bis 7). Er liegt im Ordner `spikes/` und dient nur zum Lernen. Phase 1 baut auf dem Gelernten sauber neu auf, statt Versuchscode weiterzuschleppen.
+
+## Ablauf
+
+```
+1 Vorbereitung
+2 Gerüst
+3 Prototyp ──┐
+4 Stresstest ┴─ Zwischenentscheidung: Flutter ja oder nein
+5 Google-Login und Drive
+6 Sync über Drive
+7 Apple Kalender
+8 Auswertung und Entscheidung
+```
+
+Jeder Schritt endet mit einem klaren „Fertig, wenn …“. Erst dann beginnt der nächste.
+
+---
+
+### Schritt 1: Vorbereitung
+
+**Ziel:** Alle Werkzeuge und Konten sind bereit.
+
+| Aufgabe | Wer |
+|---|---|
+| Git-Repository im Projektordner anlegen, erster Commit mit `docs/` und `CLAUDE.md` | Claude |
+| Privates GitHub-Repository anlegen und verbinden (nur mit deiner Zustimmung) | Claude, du stimmst zu |
+| Flutter auf dem Mac installieren (über Homebrew) und `flutter doctor` durchgehen, bis macOS und iOS grün sind | Claude, du gibst Passwort-Abfragen frei |
+| Die installierte Flutter-Version in diesem Dokument festhalten. Alle Geräte und die automatischen Builds nutzen genau diese Version. | Claude |
+| Xcode mit deiner Apple-ID verbinden, damit Erry aufs iPhone kann (kostenlos, die App läuft dann je 7 Tage) | du |
+| Windows-Weg festlegen (siehe Hinweis unten) | du entscheidest |
+
+**Fertig, wenn:**
+- `flutter doctor` für macOS und iOS keine Fehler mehr zeigt.
+- Das Repository liegt auf GitHub, und der erste Commit ist drin.
+- Der Windows-Weg ist entschieden.
+
+**Hinweis zu Windows:** Flutter baut Windows-Apps nur auf Windows. Es gibt zwei Wege:
+- **GitHub baut automatisch.** Du lädst die fertige App herunter und startest sie auf dem PC. Das kostenlose Kontingent für private Repositories reicht dafür: Windows-Minuten zählen doppelt, Mac-Minuten zehnfach. Mac-Builds machen wir deshalb auf deinem Mac.
+- **Flutter auf deinem PC.** Dafür brauchst du Visual Studio 2022 mit dem Paket „Desktopentwicklung mit C++“. Das ist schneller zum Ausprobieren, aber mehr Einrichtung.
+
+Ich empfehle, mit GitHub anzufangen. Windows meldet beim ersten Start einer nicht signierten App eine SmartScreen-Warnung. Für dich ist das unkritisch.
+
+**Hinweis zum Apple Developer Program (99 $ pro Jahr):** Für Phase 0 noch nicht nötig. Erst wenn Erry dauerhaft auf dem iPhone laufen soll (ab Phase 1).
+
+---
+
+### Schritt 2: Gerüst
+
+**Ziel:** Die Grundstruktur aus KONZEPT.md (Abschnitt 3) steht und wird automatisch geprüft.
+
+| Aufgabe | Wer |
+|---|---|
+| Repository als Dart-Workspace anlegen (eingebaut, kein Zusatzwerkzeug) mit den Paketen `erry_core`, `erry_data`, `erry_board`, `erry_drive`, `erry_ui` und der App `app` | Claude |
+| Strenge Code-Prüfregeln (Linting) und automatische Formatierung | Claude |
+| `erry_ui`: alle Tokens aus STIL.md als Code (Farben hell und dunkel, Radien, Abstände, Schriftskala, Schatten, Glas-Rezepte, Bewegungszeiten), Inter als mitgelieferte Schrift | Claude |
+| Eine kleine Musterseite in der App, die alle Tokens anzeigt (zum Abgleich mit der Materialstudie) | Claude |
+| Automatische Prüfung bei jedem Push: Code-Prüfung und Tests, Windows-Build als herunterladbare Datei | Claude |
+| Ordner `spikes/` für die Versuchs-Apps der Schritte 3 bis 7 | Claude |
+
+**Fertig, wenn:**
+- `app` startet auf dem Mac und zeigt die Musterseite.
+- Die Musterseite stimmt in Farben, Radien und Schrift sichtbar mit Variante D der Materialstudie überein. Du schaust drüber.
+- Ein Push auf GitHub erzeugt einen Windows-Build, der auf deinem PC startet.
+
+---
+
+### Schritt 3: Prototyp für das Mac-Gefühl
+
+**Ziel:** Ein Klick-Prototyp zum Anfassen, gebaut nach STIL.md. Er beantwortet die Frage, ob sich Flutter auf Mac und Windows gut genug anfühlt.
+
+**Inhalt des Prototyps**
+- Fenster nach STIL.md, Abschnitt 2:
+  - Mac: ohne Titelleiste, Ampel-Knöpfe in der Seitenleiste
+  - Windows: eigene Fensterknöpfe in der Topbar
+- Seitenleiste (einklappbar), Topbar mit Seiten-Tabs, die Projekt-Übersicht und der Arbeitsmodus
+- Ein Board mit einigen Bildern und einem PDF: verschieben, zoomen, auswählen, Elemente bewegen
+- Werkzeugpalette und Aufgaben-Panel aus Glas, Einstellungs-Panel angedockt
+- Ein Dialog „Neues Projekt“ mit unscharfem Hintergrund
+- Eine Text-Seite mit einfachem Editor (Überschrift, Absatz, Liste, Checkbox, Bild)
+- Nativer Menübalken auf dem Mac, Tastenkürzel, Rechtsklick-Menüs
+- Bilder per Drag & Drop aus Finder, Explorer und Browser sowie per Einfügen
+
+**Checkliste**, die du auf Mac und Windows ausfüllst:
+
+| Prüfpunkt | Mac | Windows |
+|---|---|---|
+| Trackpad: Scrollen mit Schwung, Pinch-Zoom, so weich wie in Freeform | | |
+| Maus: Mausrad, Zoom mit Strg bzw. ⌘ | | |
+| Menübalken und Tastenkürzel fühlen sich richtig an | | |
+| Rechtsklick-Menüs | | |
+| Fensterverhalten: Vollbild, Größe ändern, Doppelklick auf Topbar, unter Windows Snap-Layouts | | |
+| Drag & Drop aus Finder, Explorer und Browser | | |
+| Bilder per Einfügen (⌘V bzw. Strg+V) | | |
+| Text: Markieren, Kopieren, Emoji-Auswahl, Diktat | | |
+| Text: Rechtschreibprüfung (siehe Hinweis) | | |
+| Schrift wirkt scharf und sauber | | |
+| Glas, Schatten und Glow-Rand wirken wie in der Materialstudie | | |
+| Startzeit fühlt sich schnell an | | |
+| Gesamteindruck: „Das ist eine richtige App“ | | |
+
+**Fertig, wenn:** Der Prototyp läuft auf Mac und Windows, du hast ihn 2 bis 3 Tage nebenbei benutzt, und die Checkliste ist ausgefüllt.
+
+**Ehrlicher Hinweis:** Flutter unterstreicht Tippfehler auf Mac und Windows nach meinem Wissensstand nicht automatisch, sondern nur auf dem iPhone. Ob sich das mit vertretbarem Aufwand nachrüsten lässt, klärt dieser Schritt. Ist es dir sehr wichtig, ist das ein echter Minuspunkt für Flutter.
+
+---
+
+### Schritt 4: Board-Stresstest
+
+**Ziel:** Messen, ob das Board unter Last flüssig bleibt. Das ist der zweite Teil der Flutter-Entscheidung.
+
+**Das Stress-Board** (KONZEPT.md, Abschnitt 6):
+- 1000 Elemente, darunter 300 große Fotos (4000 × 3000)
+- ein 80-seitiger PDF-Plansatz
+- Text und Haftnotizen
+
+Die Testbilder und das PDF erzeugt ein kleines Programm selbst. Es muss also nichts heruntergeladen werden.
+
+**Gemessen wird** auf Mac, Windows und iPhone, jeweils mit und ohne Glas:
+
+| Messung | Ziel | Mac | Windows | iPhone |
+|---|---|---|---|---|
+| Bildrate beim Verschieben | 95 % der Bilder in der Zeit, die der Bildschirm vorgibt (16,7 ms bei 60 Hz, 8,3 ms bei 120 Hz) | | | |
+| Bildrate beim Zoomen | wie oben | | | |
+| Speicher | iPhone unter 600 MB, Mac und Windows unter 1,5 GB | | | |
+| Zeit, bis das Board steht | unter 1 Sekunde, Bilder dürfen danach scharf nachladen | | | |
+| PDF scharf nach dem Hineinzoomen | unter 0,5 Sekunden | | | |
+
+Dafür werden die Techniken aus KONZEPT.md (Abschnitt 6) bereits umgesetzt: eigene Zeichenschicht, räumlicher Index, Bilder in Detailstufen, PDF-Kacheln, getrennte Schicht für die Auswahl.
+
+**Fertig, wenn:** Die Tabelle ist ausgefüllt. Werden die Ziele verfehlt, ist entweder klar, welche Technik fehlt, oder klar, dass Flutter es nicht schafft.
+
+→ **Zwischenentscheidung:** Sind die Schritte 3 und 4 gut, bleibt es bei Flutter. Wenn nicht, halten wir hier an und entscheiden neu.
+
+---
+
+### Schritt 5: Google-Login und Drive
+
+**Ziel:** Erry kann sich auf Mac, Windows und iPhone bei deinem Google-Konto anmelden und mit Drive arbeiten.
+
+| Aufgabe | Wer |
+|---|---|
+| Google-Cloud-Projekt in deinem Konto anlegen, Drive API einschalten, Zustimmungsseite einrichten. Ich führe dich Schritt für Schritt durch, die Klicks und Bestätigungen machst du selbst. | du, mit Anleitung |
+| Anmeldedaten für Desktop (Mac und Windows) und iPhone anlegen. Sie kommen nie ins Repository. | du, mit Anleitung |
+| Versuchs-App: anmelden, Dateien auflisten, eine Datei herunterladen, im Erry-Ordner eine Datei anlegen und wieder lesen | Claude |
+| Login-Daten sicher speichern (Schlüsselbund auf Mac und iPhone, Anmeldeinformationsverwaltung unter Windows) | Claude |
+
+**Fertig, wenn:**
+- Alle vier Aktionen klappen auf allen drei Geräten.
+- Der Login gilt nach mehr als 7 Tagen noch, ohne erneute Anmeldung. Dafür einen Termin in 8 Tagen setzen.
+
+**Hinweis:** Beim Login erscheint ein Warnhinweis „Google hat diese App nicht überprüft“. Das ist für eine private App normal (KONZEPT.md, Abschnitt 10).
+
+---
+
+### Schritt 6: Sync über Drive
+
+**Ziel:** Das Sync-Prinzip aus KONZEPT.md (Abschnitt 9) funktioniert, auch offline und durcheinander.
+
+| Aufgabe | Wer |
+|---|---|
+| Lokale Datenbank, Änderungsprotokoll und Zeitlogik (Hybrid Logical Clock) als kleiner Kern | Claude |
+| Automatischer Test: drei simulierte Geräte machen zufällige Änderungen, offline und online durcheinander, und müssen am Ende denselben Stand haben | Claude |
+| Konfliktkopie: dieselbe Text-Seite auf zwei Geräten offline geändert, danach existieren beide Fassungen | Claude |
+| Versuchs-App: eine einfache Aufgabenliste, die über Drive zwischen Mac, Windows und iPhone synchronisiert | Claude |
+| Alltagstest: Aufgaben auf einem Gerät ändern, auf einem anderen nachsehen, auch mit einem Gerät im Flugmodus | du |
+
+**Fertig, wenn:**
+- Der automatische Test mit 10 000 zufälligen Änderungen immer denselben Endstand ergibt.
+- Auf den echten Geräten kommen Änderungen in unter 30 Sekunden an.
+- Offline-Änderungen gehen nicht verloren.
+
+---
+
+### Schritt 7: Apple Kalender
+
+**Ziel:** Erry liest Termine aus dem Apple Kalender und gibt sie an Windows weiter.
+
+| Aufgabe | Wer |
+|---|---|
+| Kleines Swift-Modul für den Apple Kalender (EventKit) auf Mac und iPhone | Claude |
+| Berechtigung erfragen, Termine der nächsten 8 Wochen lesen | Claude |
+| Termine über den Sync aus Schritt 6 spiegeln, Windows zeigt sie an | Claude |
+
+**Fertig, wenn:**
+- Deine echten Termine, auch die aus anderen Kalender-Diensten, erscheinen auf Mac und iPhone.
+- Nach einem Sync erscheinen sie auch unter Windows.
+
+---
+
+### Schritt 8: Auswertung und Entscheidung
+
+| Aufgabe | Wer |
+|---|---|
+| Ergebnisse aller Schritte hier eintragen | Claude |
+| Endgültige Entscheidung zu Flutter im Entscheidungsprotokoll (KONZEPT.md, Abschnitt 14) | gemeinsam |
+| STIL.md anpassen, falls Glas zu teuer war oder etwas anders wirkt als in der Studie | Claude |
+| Plan für Phase 1 schreiben | Claude |
+
+**Fertig, wenn:** Die Entscheidung steht und Phase 1 ist geplant.
+
+---
+
+## Was du in Phase 0 selbst tun musst
+
+- GitHub-Repository und Passwort-Abfragen bei der Installation freigeben (Schritt 1)
+- Xcode mit deiner Apple-ID verbinden und das iPhone anschließen (Schritt 1)
+- Den Windows-Weg wählen und die Windows-Builds auf dem PC starten (Schritte 1 und 2)
+- Den Prototyp 2 bis 3 Tage benutzen und die Checkliste ausfüllen (Schritt 3)
+- Das Google-Cloud-Projekt nach Anleitung einrichten (Schritt 5)
+- Sync und Kalender im Alltag ausprobieren (Schritte 6 und 7)
+
+Alles andere übernehme ich. Nach jedem Schritt bekommst du eine kurze Zusammenfassung, was fertig ist und was du ausprobieren sollst.
+
+## Ergebnisse
+
+*Wird während Phase 0 ausgefüllt.*
+
+| Schritt | Ergebnis | Datum |
+|---|---|---|
+| 1 Vorbereitung | | |
+| 2 Gerüst | | |
+| 3 Prototyp | | |
+| 4 Stresstest | | |
+| 5 Google/Drive | | |
+| 6 Sync | | |
+| 7 Kalender | | |
+| 8 Entscheidung | | |
+
+**Flutter-Version:** *wird in Schritt 1 eingetragen*

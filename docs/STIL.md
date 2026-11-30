@@ -1,0 +1,237 @@
+# Erry – Visueller Stil
+
+**Stand:** 30. November 2026
+**Status:** Heller Modus festgelegt. Der Dunkelmodus ist ein Entwurf und wird noch visuell geprüft.
+**Visuelle Referenz:** [Erry Materialstudie](https://claude.ai/artifact/Ap7WovDzfnmAQm83LG9N2s), Variante **D · Erry**
+
+Dieses Dokument ergänzt [KONZEPT.md](KONZEPT.md) und legt fest, wie Erry aussieht und sich bewegt. Alle Werte sind logische Pixel (Flutter), sofern nicht anders angegeben.
+
+---
+
+## 1. Grundsätze
+
+1. **Neutral.** Farbe gehört den Inhalten auf dem Board, nicht der Oberfläche.
+2. **Ruhige Struktur, Eye Candy nur im Schwebenden.** Rahmen und Flächen sind still. Glas, Blur und Glow gibt es nur bei Dingen, die über dem Inhalt schweben.
+3. **Gleich auf Mac und Windows.** Erry hat einen eigenen Look und baut keine Systemoptik nach.
+4. **Leistung vor Effekt.** Blur nur auf kleinen Flächen. Das Board muss immer flüssig bleiben.
+
+Herkunft der Mischung: die Aufteilung aus Variante C (angedockt, Haarlinien), der Charakter aus B (Rahmen, weiße Aktiv-Karten) und das Glas aus A (Blur, Glow-Rand).
+
+---
+
+## 2. Aufbau des Fensters
+
+```
+┌──────────────┬──────────────────────────────────────────────┐
+│ ● ● ●        │ ▯ ‹ Entwerfen 3  Moodboard  Grundriss + [4/9]│ ← Topbar 46
+│              ├──────────────────────────────────────────────┤
+│ Heute        │                                              │
+│ Eingang      │                 Board / Seite                │
+│ Suchen       │                                              │
+│              │        ╭───────────────────────────╮         │
+│ Uni          │        │ Werkzeugpalette (Glas)    │         │
+│ ▣ Entwerfen 3│        ╰───────────────────────────╯         │
+└──────────────┴──────────────────────────────────────────────┘
+  Seitenleiste 240
+```
+
+- **Seitenleiste** links, volle Fensterhöhe, 240 breit (per Ziehen 200 bis 320 verstellbar), einklappbar auf 0. Sie ist durch eine Haarlinie vom Rest getrennt.
+- **Topbar** über dem Inhaltsbereich, 46 hoch, durch eine Haarlinie vom Board getrennt.
+- **Einstellungs-Panel** des Boards rechts, 280 breit, angedockt wie die Seitenleiste, mit Rahmen-Material und Haarlinie. Es ist bewusst nicht aus Glas: Eine große Glasfläche über dem bewegten Board wäre zu teuer.
+- **Klappt die Seitenleiste ein**, wächst das Board. Auf dem Mac wandern die Fensterknöpfe dann in die Topbar links.
+- **Mac:** Das Fenster hat keine eigene Titelleiste. Die Ampel-Knöpfe sitzen oben links in der Seitenleiste.
+- **Windows:** Eigene Fensterknöpfe (Minimieren, Maximieren, Schließen) sitzen rechts in der Topbar, je 46 × 46, im Erry-Stil. Beim Hover über „Schließen“ wird die Fläche rot, wie es unter Windows üblich ist. Snap-Layouts von Windows 11 werden unterstützt.
+- **Doppelklick auf eine freie Stelle der Topbar** maximiert das Fenster.
+
+---
+
+## 3. Ebenen
+
+| Ebene | Was | Material | Schatten |
+|---|---|---|---|
+| 0 · Rahmen | Seitenleiste, Topbar, Einstellungs-Panel | deckend `rahmen` | keiner, Trennung durch Haarlinie |
+| 1 · Fläche | Board, Text-Seite, Übersicht, Heute | deckend `flaeche` | keiner |
+| 2 · Schwebend | Werkzeugpalette, Aufgaben- und Termin-Panel, Kontextmenüs, Tooltips, Abstands-Chips auf dem Board | Glas | `schatten-schwebend` |
+| 3 · Overlay | Dialoge, Schnellsuche (⌘K / Strg+K) | Glas stark | `schatten-overlay`, dahinter ein Schleier mit Blur |
+
+Was aktiv ist (Projekt in der Seitenleiste, Tab, gedrückter Knopf, gewählte Option), wird auf jeder Ebene zur **Aktiv-Karte**.
+
+---
+
+## 4. Material-Rezepte
+
+| Rezept | Werte |
+|---|---|
+| **Haarlinie** | `linie`, immer genau 1 Bildschirmpixel (in Flutter `1 / devicePixelRatio`) |
+| **Aktiv-Karte** | Füllung `karte` · Kante 0,5 in Schwarz 6 % · Schatten 0/1/2 in Schwarz 6 % |
+| **Glas** | Füllung `glas` · Blur-Sigma 20 · Sättigung 1,7 · Glow-Rand · Außenkante 1 Bildschirmpixel in Schwarz 8 % · `schatten-schwebend` |
+| **Glas stark** | Füllung `glas-stark` · Blur-Sigma 30 · Sättigung 1,7 · Glow-Rand · Außenkante wie Glas · `schatten-overlay` |
+| **Glow-Rand** | innen oben 1 in `glow-rand`, dazu innen umlaufend 0,5 in `glow-rand` mit 60 % Deckkraft |
+| **Schleier** (hinter Dialogen) | Füllung `schleier` · Blur-Sigma 8 |
+| `schatten-schwebend` | 0/2/6 in Schwarz 5 % + 0/14/34 in Schwarz 10 % |
+| `schatten-overlay` | 0/2/6 in Schwarz 5 % + 0/28/70 in Schwarz 18 % |
+
+Schatten sind als x/y/Unschärfe angegeben.
+
+**Regeln für Glas**
+- Der Blur ist immer auf die Form des Elements begrenzt, in Flutter mit `BackdropFilter` innerhalb eines `ClipRRect`.
+- Keine großen Glasflächen: Nichts aus Glas ist breiter als 360 oder höher als 480, Dialoge und die Schnellsuche ausgenommen.
+- Bricht beim schnellen Verschieben des Boards die Bildrate ein, fällt Glas für die Dauer der Bewegung auf eine deckende Füllung zurück (`glas-deckend`).
+- Ist die Systemeinstellung „Transparenz reduzieren“ (macOS) aktiv oder sind die Transparenzeffekte (Windows) aus, ist Glas immer deckend.
+
+---
+
+## 5. Farben
+
+| Token | Hell | Dunkel (Entwurf) | Verwendung |
+|---|---|---|---|
+| `rahmen` | #EFEFF1 | #1E1E21 | Seitenleiste, Topbar, Einstellungs-Panel |
+| `flaeche` | #FAFAF9 | #161618 | Board, Seiten |
+| `karte` | #FFFFFF | #2C2C30 | Aktiv-Karten, Eingabefelder |
+| `text-1` | #1C1C1F | #ECECEE | Haupttext, Titel, aktive Icons |
+| `text-2` | #5C5C64 | #A4A4AC | Nebentext, Icons |
+| `text-3` | #8D8D95 | #6E6E76 | nur Platzhalter, Zähler, Metadaten, nie für Wichtiges |
+| `linie` | Schwarz 8 % | Weiß 8 % | Haarlinien |
+| `hover` | Schwarz 5 % | Weiß 6 % | Hover-Fläche |
+| `glas` | Weiß 66 % | #26262A mit 62 % | schwebende Elemente |
+| `glas-stark` | Weiß 80 % | #26262A mit 78 % | Dialoge, Schnellsuche |
+| `glas-deckend` | Weiß 94 % | #26262A mit 96 % | Glas ohne Blur (Rückfall) |
+| `glow-rand` | Weiß 95 % | Weiß 10 % | Lichtkante am Glas |
+| `schleier` | #1C1C20 mit 10 % | Schwarz 35 % | hinter Dialogen |
+| `raster` | Schwarz 7 % | Weiß 6 % | Punkt-Raster auf dem Board |
+| `auswahl` | #1C1C1F | #ECECEE | Auswahlrahmen, Griffe, Hilfslinien |
+| `halo` | Weiß 80 % | Schwarz 80 % | Saum um Auswahl und Hilfslinien |
+| `ueberfaellig` | #C2483D | #E0736A | einzige Signalfarbe |
+
+**Projekt-Punkte:** 8 gedämpfte Töne für beide Modi. Sie erscheinen nur als kleiner Punkt (7 × 7, Radius 2) in der Seitenleiste, in „Heute“ und neben dem Projekttitel.
+
+| Ton | Salbei | Petrol | Taube | Sand | Rosé | Pflaume | Graphit |
+|---|---|---|---|---|---|---|---|
+| #C27B5C | #8FA684 | #4F8A8B | #7F8FA6 | #C9A86A | #C98A9B | #8C6A93 | #6E6E76 |
+
+---
+
+## 6. Formen und Abstände
+
+| Radius | Wert | Für |
+|---|---|---|
+| `r-s` | 8 | Chips, kleine Knöpfe, Tabs, Listeneinträge |
+| `r-m` | 10 | Eingabefelder, Werkzeugknöpfe, Menüeinträge |
+| `r-l` | 14 | Panels, Werkzeugpalette, Menüs |
+| `r-xl` | 20 | Dialoge, Sheets auf dem iPhone (nur oben) |
+
+Board-Elemente folgen nicht diesen Radien, sondern den Board-Standards (KONZEPT.md, Abschnitt 6).
+
+**Abstände:** 4er-Raster mit 4, 8, 12, 16, 24 und 32.
+
+**Maße**
+
+| Element | Maß |
+|---|---|
+| Seitenleiste | 240 breit (200 bis 320) |
+| Topbar | 46 hoch |
+| Einstellungs-Panel | 280 breit |
+| Listenzeile | 30 hoch |
+| Knopf | 28 hoch |
+| Werkzeugknopf | 32 × 30 |
+| Aufgaben-Panel | 240 breit |
+| Dialog | 360 breit (Standard) |
+
+---
+
+## 7. Schrift
+
+**Inter** (freie OFL-Lizenz) wird mit der App ausgeliefert. Ab 20 px wird die Display-Variante genutzt (optische Größe).
+
+| Rolle | Größe | Gewicht | Zeilenhöhe | Laufweite |
+|---|---|---|---|---|
+| Beschriftung (Gruppen, Metadaten) | 11 | 500 | 1,3 | +1 % |
+| Klein | 12 | 400 | 1,4 | 0 |
+| Oberfläche (Leisten, Listen, Panels) | 13 | 400, aktiv 500 | 1,4 | 0 |
+| Fließtext in Text-Seiten | 15 | 400 | 1,6 | 0 |
+| Zwischenüberschrift | 17 | 600 | 1,35 | −1 % |
+| Seitentitel | 22 | 600 | 1,2 | −2 % |
+| Projekttitel (Übersicht) | 30 | 600 | 1,1 | −2,5 % |
+
+- **Ziffern** stehen überall bündig untereinander (tabellarische Ziffern): Uhrzeiten, Daten, Zähler wie „4/9“, Maße.
+- **Schriften auf dem Board** sind davon getrennt und frei wählbar (Board-Standards). Welche Schriften Erry dafür mitliefert, ist noch offen (Abschnitt 14).
+
+---
+
+## 8. Zustände
+
+| Zustand | Darstellung |
+|---|---|
+| Hover | `hover`-Fläche, 120 ms |
+| Gedrückt | doppelte `hover`-Fläche, Knopf skaliert auf 0,98 |
+| Aktiv / ausgewählt | Aktiv-Karte |
+| Fokus (Tastatur) | Ring 2 in `text-1` mit 2 Abstand plus weicher Glow 4 in `text-1` 8 % |
+| Deaktiviert | Text und Icon in `text-3`, kein Hover |
+| Überfällig | Datum oder Punkt in `ueberfaellig`. Der Aufgaben-Knopf in der Topbar zeigt die Zahl rot. |
+
+---
+
+## 9. Board-Details
+
+- **Fläche:** `flaeche` mit Punkt-Raster (`raster`) alle 22, pro Seite abschaltbar. Beim Herauszoomen wird das Raster ausgedünnt, damit es nicht flimmert.
+- **Auswahl:** Rahmen 1,25 in `auswahl` mit 2 `halo` außen herum. So ist er auf hellen und dunklen Bildern gleich gut sichtbar.
+- **Griffe:** 8 × 8, Radius 2, weiß gefüllt, Rand 1,25 in `auswahl`. Der Drehgriff ist rund und sitzt über der Oberkante.
+- **Lasso (Mehrfachauswahl):** Rahmen 1 gestrichelt in `auswahl`, Füllung `auswahl` 4 %.
+- **Hilfslinien beim Einrasten:** 1 in `auswahl` mit `halo`. Abstandsmaße erscheinen als kleine Glas-Chips mit der Zahl in 11 px.
+- **Werkzeugpalette:** Glas, unten mittig über dem Board, 16 vom unteren Rand.
+
+---
+
+## 10. Icons
+
+- **Lucide** (freie ISC-Lizenz) als Grundlage, Linienstärke 1,6.
+- Größen: 16 in Leisten und Listen, 18 in der Werkzeugpalette.
+- Farbe `text-2`, aktiv `text-1`.
+- Fehlende Icons werden im selben Raster und mit derselben Linienstärke selbst gezeichnet.
+
+---
+
+## 11. Bewegung
+
+| Was | Dauer | Kurve |
+|---|---|---|
+| Hover, Farbwechsel | 120 ms | ausklingend |
+| Knopf drücken | 90 ms | ausklingend, Skalierung 0,98 |
+| Panel oder Menü öffnen | 200 ms | ausklingend, 6 hochgleiten, Skalierung 0,98 → 1 |
+| Panel oder Menü schließen | 150 ms | nur ausblenden |
+| Dialog öffnen | 240 ms | leichtes Überschwingen, cubic-bezier(0.2, 0.9, 0.3, 1.1) |
+| Seitenleiste ein- oder ausklappen | 300 ms | cubic-bezier(0.2, 0.9, 0.3, 1) |
+| Wechsel zwischen Seiten-Tabs | 180 ms | Überblenden |
+| Board verschieben und zoomen | direkt | Schwung physikalisch nachlaufend; Zoom per Tastatur 200 ms |
+
+Ist die Systemeinstellung „Bewegung reduzieren“ aktiv, wird nur noch überblendet, höchstens 120 ms.
+
+---
+
+## 12. Plattformen
+
+- **Mac:** Ampel-Knöpfe in der Seitenleiste. Der native Menübalken bleibt unverändert. Trackpad-Gesten wie in Freeform.
+- **Windows:** eigene Fensterknöpfe in der Topbar (Abschnitt 2). Strg statt ⌘ in allen Kürzeln.
+- **iPhone:**
+  - Dieselben Farben, Materialien und Schriften.
+  - Tab-Leiste unten aus Glas mit Heute, Projekte, Eingang und Suche.
+  - Panels werden zu Sheets von unten (Glas stark, oben Radius 20).
+  - Schriftgrößen folgen der Systemeinstellung für Textgröße.
+
+---
+
+## 13. Barrierefreiheit
+
+- `text-1` und `text-2` erreichen auf `rahmen`, `flaeche` und `karte` mindestens Kontrast 4,5 : 1. `text-3` erreicht das nicht und ist deshalb nur für Nebensächliches erlaubt.
+- Text auf Glas muss auch über dunklen Bildern lesbar bleiben. Das wird im Prototyp geprüft. Notfalls wird die Glas-Füllung erhöht.
+- Alles ist per Tastatur erreichbar und hat einen sichtbaren Fokus (Abschnitt 8).
+- Die Systemeinstellungen „Transparenz reduzieren“ und „Bewegung reduzieren“ werden respektiert (Abschnitte 4 und 11).
+
+---
+
+## 14. Offene Punkte
+
+- Dunkelmodus visuell prüfen: die Materialstudie um eine dunkle Fassung von D erweitern
+- Leistung von Glas über einem bewegten Board im Prototyp messen (Phase 0)
+- App-Icon
+- Welche Schriften Erry für das Board mitliefert

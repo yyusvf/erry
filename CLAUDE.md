@@ -1,0 +1,21 @@
+# Erry
+
+Persönliche App (Mac, Windows, iPhone) für Uni, eigene Projekte und Alltag. Das Board ist der Kern.
+
+**Das Konzept steht in [docs/KONZEPT.md](docs/KONZEPT.md), der visuelle Stil in [docs/STIL.md](docs/STIL.md). Beide sind verbindlich.** Vor größeren Änderungen lesen. Wenn sich eine Entscheidung ändert, dort anpassen und im Entscheidungsprotokoll (Abschnitt 14) vermerken. Den aktuellen Stand zeigt der Kopf des Dokuments. Der laufende Arbeitsplan steht in [docs/PHASE-0.md](docs/PHASE-0.md): Schritte der Reihe nach abarbeiten, Ergebnisse dort eintragen, und Code aus `spikes/` nicht in die eigentlichen Pakete übernehmen.
+
+## Zusammenarbeit
+
+- Mit dem Nutzer auf Deutsch kommunizieren.
+- Der Nutzer denkt stark in App-Konzepten und visuell, ist aber kein erfahrener Entwickler. Entscheidungen verständlich begründen, Fachbegriffe erklären und ehrlich auf Widersprüche hinweisen.
+- Bei Fragen zu Oberfläche und Struktur Skizzen zeigen statt nur zu beschreiben.
+- Claude schreibt den Code, der Nutzer testet im Alltag.
+
+## Leitplanken
+
+- Die Begriffsliste ist fest (KONZEPT.md, Abschnitt 4). Neue Konzepte oder Features nur nach Rücksprache. Erry soll produktiv machen und kein Bastelprojekt werden.
+- Viele Optionen beim Gestalten (Board), wenige beim Organisieren.
+- Local-first. Keine Lösungen mit laufenden Serverkosten: Sync und Dateien laufen über das eigene Google Drive.
+- Mac und Windows haben denselben eigenen Look. Keine Nachbauten der Apple-Optik. Farben, Materialien, Radien, Schrift und Bewegung kommen ausschließlich aus den Tokens in docs/STIL.md, keine Werte im Code erfinden.
+- Die Board-Leistung wird am Stress-Board gemessen (KONZEPT.md, Abschnitt 6).
+- Daten nie endgültig löschen: Papierkorb und Konfliktkopien statt stillem Überschreiben.

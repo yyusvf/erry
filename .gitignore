@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+
+# Editoren
+.idea/
+.vscode/
+*.iml
+
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+coverage/
+
+# iOS / macOS
+**/Pods/
+**/xcuserdata/
+**/DerivedData/
+
+# Windows
+**/windows/flutter/ephemeral/
+
+# Geheimnisse: Google-Anmeldedaten und lokale Einstellungen nie einchecken
+*.env
+.env*
+**/google_oauth*.json
+**/client_secret*.json
+.claude/settings.local.json
