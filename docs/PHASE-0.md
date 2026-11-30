@@ -1,7 +1,7 @@
 # Erry – Plan für Phase 0
 
 **Stand:** 30. November 2026
-**Status:** Ausgewertet am 01.12.2026. Empfehlung: bei Flutter bleiben. Einige Tests mit dir stehen noch aus (siehe „Noch offen“), sie werden nachgetragen.
+**Status:** Abgeschlossen am 01.12.2026. Entscheidung: Flutter (ohne auf die Checkliste zu warten). Einige Tests mit dir stehen noch aus (siehe „Noch offen“), sie werden nachgetragen.
 **Grundlage:** [KONZEPT.md](KONZEPT.md) (Abschnitt 11) und [STIL.md](STIL.md)
 
 ## Worum es in Phase 0 geht

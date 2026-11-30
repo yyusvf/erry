@@ -1,7 +1,7 @@
 # Erry – Plan für Phase 1: Erry 0.1
 
 **Stand:** 01.12.2026
-**Status:** Entwurf, wartet auf Freigabe
+**Status:** Freigegeben am 01.12.2026, Schritt 1 läuft
 **Grundlage:** [KONZEPT.md](KONZEPT.md) (Abschnitt 11), [STIL.md](STIL.md), Auswertung in [PHASE-0.md](PHASE-0.md)
 
 ## Ziel
@@ -84,7 +84,7 @@ Die erste Erry-Version, die du **im Alltag benutzt**. Sie läuft auf Mac und Win
 - Bausteine in `erry_ui`: Knopf, Listeneintrag, Textfeld, Dialog, Panel aus Glas, Kontextmenü
 - Hell und Dunkel. Der Dunkelmodus wird dabei visuell geprüft, STIL.md wird festgelegt.
 
-**Fertig, wenn:** Die leere App sich auf Mac und Windows wie der Prototyp anfühlt, mit deinen Rückmeldungen aus der Checkliste eingearbeitet.
+**Fertig, wenn:** Die leere App sich auf Mac und Windows wie der Prototyp anfühlt und deine bis dahin gesammelten Rückmeldungen eingearbeitet sind.
 
 ### Schritt 5: Projekte, Übersicht und Aufgaben
 
@@ -138,7 +138,7 @@ Die erste Erry-Version, die du **im Alltag benutzt**. Sie läuft auf Mac und Win
 
 ## Was du in Phase 1 tun musst
 
-- Rückmeldungen aus der Prototyp-Checkliste geben (vor Schritt 4)
+- Rückmeldungen zum Prototyp, wann immer dir etwas auffällt
 - Den Editor mit aussuchen (Schritt 6)
 - Echte Projekte und Aufgaben eintragen und Erry benutzen (ab Schritt 5)
 - Entscheiden, ob und wann du dem Apple Developer Program beitrittst (Schritt 10)

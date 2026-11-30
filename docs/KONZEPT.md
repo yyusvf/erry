@@ -1,7 +1,7 @@
 # Erry – Konzept
 
 **Stand:** 30. November 2026
-**Status:** Phase 0 ausgewertet (siehe PHASE-0.md), Empfehlung: bei Flutter bleiben. Nächster Schritt ist Phase 1 (PHASE-1.md).
+**Status:** Phase 0 abgeschlossen, Flutter ist entschieden. Phase 1 läuft (PHASE-1.md).
 
 Dieses Dokument ist die verbindliche Grundlage für Erry. Ändert sich eine Entscheidung, wird sie hier geändert und im Entscheidungsprotokoll (Abschnitt 14) vermerkt, nicht nur im Chat.
 
@@ -45,7 +45,7 @@ Mac und Windows bekommen denselben eigenen Erry-Look. Wie er aussieht, legt [STI
 
 ## 3. Tech-Stack
 
-**Entscheidung: Flutter**, also eine Codebasis für Mac, Windows und iPhone. Sie gilt unter dem Vorbehalt, dass der Prototyp in Phase 0 überzeugt.
+**Entscheidung: Flutter**, also eine Codebasis für Mac, Windows und iPhone. Endgültig bestätigt am 01.12.2026 nach Phase 0.
 
 Gründe:
 - Windows ist gleichwertig. Für eine Person ist eine einzige Codebasis die einzige auf Dauer wartbare Lösung.
@@ -407,3 +407,4 @@ Ausführlicher Plan: [PHASE-1.md](PHASE-1.md).
 | 30.11.2026 | Schrift der Oberfläche: Inter | am klarsten bei kleinen Größen, tritt hinter den Inhalt zurück, freie Lizenz für Mac und Windows |
 | 30.11.2026 | Oberfläche graustufig, nur Projekt-Punkte in 8 gedämpften Tönen und Rot für Überfälliges | Farbe gehört den Inhalten, die Punkte helfen beim Wiederfinden |
 | 30.11.2026 | Einstellungs-Panel des Boards angedockt statt aus Glas | eine große Glasfläche über dem bewegten Board kostet zu viel Leistung |
+| 01.12.2026 | Flutter endgültig, ohne auf die Prototyp-Checkliste zu warten | alle messbaren Ziele aus Phase 0 deutlich erreicht; der Nutzer vertraut dem Ergebnis, Rückmeldungen zum Gefühl fließen in Phase 1 ein |
