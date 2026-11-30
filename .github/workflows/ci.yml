@@ -1,4 +1,5 @@
 # Automatische Prüfung bei jedem Push (docs/PHASE-0.md, Schritt 2).
+# Der Windows-Build läuft nur auf Abruf (Knopf „Run workflow“).
 # Mac-Builds laufen lokal auf dem Mac, weil Mac-Minuten auf GitHub zehnfach zählen.
 name: Prüfung
 
@@ -16,7 +17,7 @@ jobs:
     name: Code-Prüfung und Tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -34,10 +35,12 @@ jobs:
 
   windows:
     name: Windows-Build
+    # Nur auf Abruf: GitHub → Actions → Prüfung → Run workflow.
+    if: github.event_name == 'workflow_dispatch'
     needs: pruefen
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -49,7 +52,7 @@ jobs:
         working-directory: app
         run: flutter build windows --release
       - name: Als Download bereitstellen
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Erry-Windows
           path: app/build/windows/x64/runner/Release/

@@ -76,13 +76,13 @@ Ich empfehle, mit GitHub anzufangen. Windows meldet beim ersten Start einer nich
 | Strenge Code-Prüfregeln (Linting) und automatische Formatierung | Claude |
 | `erry_ui`: alle Tokens aus STIL.md als Code (Farben hell und dunkel, Radien, Abstände, Schriftskala, Schatten, Glas-Rezepte, Bewegungszeiten), Inter als mitgelieferte Schrift | Claude |
 | Eine kleine Musterseite in der App, die alle Tokens anzeigt (zum Abgleich mit der Materialstudie) | Claude |
-| Automatische Prüfung bei jedem Push: Code-Prüfung und Tests, Windows-Build als herunterladbare Datei | Claude |
+| Automatische Prüfung bei jedem Push: Code-Prüfung und Tests. Windows-Build als herunterladbare Datei nur auf Abruf („Run workflow“ auf GitHub). | Claude |
 | Ordner `spikes/` für die Versuchs-Apps der Schritte 3 bis 7 | Claude |
 
 **Fertig, wenn:**
 - `app` startet auf dem Mac und zeigt die Musterseite.
 - Die Musterseite stimmt in Farben, Radien und Schrift sichtbar mit Variante D der Materialstudie überein. Du schaust drüber.
-- Ein Push auf GitHub erzeugt einen Windows-Build, der auf deinem PC startet.
+- Ein auf Abruf gestarteter Build auf GitHub erzeugt eine Windows-Version, die auf deinem PC startet.
 
 ---
 
@@ -240,7 +240,7 @@ Alles andere übernehme ich. Nach jedem Schritt bekommst du eine kurze Zusammenf
 | Schritt | Ergebnis | Datum |
 |---|---|---|
 | 1 Vorbereitung | Fertig. Git-Repository und privates GitHub-Repository (yyusvf/erry) stehen, Flutter ist installiert, Apple-ID ist in Xcode angemeldet, der iOS-Simulator lädt. Windows-Weg: GitHub baut automatisch. | 30.11.2026 |
-| 2 Gerüst | Fast fertig. Workspace, erry_ui mit allen Tokens und Inter, Musterseite (hell und dunkel), Tests und GitHub-Prüfung stehen. Erster Lauf: Prüfung 1:40 min, Windows-Build 6 min, erfolgreich. Offen: Abgleich mit der Materialstudie durch dich, Start des Windows-Builds auf deinem PC. | 30.11.2026 |
+| 2 Gerüst | Fast fertig. Workspace, erry_ui mit allen Tokens und Inter, Musterseite (hell und dunkel), Tests und GitHub-Prüfung stehen. Erster Lauf: Prüfung 1:40 min, Windows-Build 6 min, erfolgreich. Windows-Build danach auf „nur auf Abruf“ umgestellt. Offen: Abgleich mit der Materialstudie durch dich, Start des Windows-Builds auf deinem PC. | 30.11.2026 |
 | 3 Prototyp | | |
 | 4 Stresstest | | |
 | 5 Google/Drive | | |
