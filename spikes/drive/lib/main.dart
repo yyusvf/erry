@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:erry_ui/erry_ui.dart';
+import 'package:extension_google_sign_in_as_googleapis_auth/extension_google_sign_in_as_googleapis_auth.dart';
 import 'package:flutter/widgets.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:googleapis_auth/auth_io.dart';
 import 'package:http/http.dart' as http;
@@ -18,6 +20,7 @@ import 'sync_test_ansicht.dart';
 /// (`--dart-define-from-file=google_oauth.json`) und stehen nie im Code.
 const _clientId = String.fromEnvironment('desktopClientId');
 const _clientSecret = String.fromEnvironment('desktopClientSecret');
+const _iosClientId = String.fromEnvironment('iosClientId');
 
 /// Erry-eigene Dateien plus Lesen bestehender Dateien (KONZEPT.md, 10).
 const _scopes = [
@@ -57,7 +60,7 @@ class DriveSeite extends StatefulWidget {
 
 class _DriveSeiteState extends State<DriveSeite> {
   final List<(bool, String)> _protokoll = [];
-  AutoRefreshingAuthClient? _client;
+  http.Client? _client;
   DateTime? _angemeldetSeit;
   bool _laeuft = false;
 
@@ -80,6 +83,17 @@ class _DriveSeiteState extends State<DriveSeite> {
       setState(() => _protokoll.add((ok, t)));
 
   Future<void> _gespeicherteAnmeldung() async {
+    if (Platform.isIOS) {
+      await GoogleSignIn.instance.initialize(clientId: _iosClientId);
+      _client = await _iosClient(interaktiv: false);
+      _log(
+        _client == null
+            ? 'Noch nicht angemeldet.'
+            : 'Gespeicherte Anmeldung geladen (iPhone).',
+      );
+      if (_client != null) await _pruefen();
+      return;
+    }
     if (_clientId.isEmpty) {
       _log(
         'Keine Zugangsdaten eingebaut (google_oauth.json fehlt).',
@@ -119,8 +133,36 @@ class _DriveSeiteState extends State<DriveSeite> {
     return c;
   }
 
+  /// iPhone: kein Browser-Rücksprung über localhost möglich, daher der
+  /// Google-eigene Anmeldeweg. Die Anmeldung merkt sich iOS im Schlüsselbund.
+  Future<http.Client?> _iosClient({required bool interaktiv}) async {
+    final s = GoogleSignIn.instance;
+    var konto = await s.attemptLightweightAuthentication();
+    if (konto == null && interaktiv) {
+      konto = await s.authenticate(scopeHint: _scopes);
+    }
+    if (konto == null) return null;
+    var auth = await konto.authorizationClient.authorizationForScopes(_scopes);
+    if (auth == null && interaktiv) {
+      auth = await konto.authorizationClient.authorizeScopes(_scopes);
+    }
+    return auth?.authClient(scopes: _scopes);
+  }
+
   Future<void> _anmelden() async {
     setState(() => _laeuft = true);
+    if (Platform.isIOS) {
+      try {
+        _client = await _iosClient(interaktiv: true);
+        _log(_client == null ? 'Anmeldung abgebrochen.' : 'Angemeldet.');
+        await _pruefen();
+      } catch (e) {
+        _log('Anmeldung fehlgeschlagen: $e', ok: false);
+      } finally {
+        setState(() => _laeuft = false);
+      }
+      return;
+    }
     try {
       final c = await clientViaUserConsent(
         _id,
@@ -148,6 +190,7 @@ class _DriveSeiteState extends State<DriveSeite> {
   Future<void> _abmelden() async {
     _client?.close();
     _client = null;
+    if (Platform.isIOS) await GoogleSignIn.instance.signOut();
     final f = await _datei;
     if (f.existsSync()) await f.delete();
     _log('Abgemeldet.');
@@ -282,44 +325,47 @@ class _DriveSeiteState extends State<DriveSeite> {
     );
     return ColoredBox(
       color: c.flaeche,
-      child: ListView(
-        padding: const EdgeInsets.all(ErrySpace.x8),
-        children: [
-          Text('Google Drive', style: ErryText.projekttitel),
-          const SizedBox(height: ErrySpace.x4),
-          Row(
-            children: [
-              if (_client == null)
-                knopf('Mit Google anmelden', _anmelden)
-              else ...[
-                knopf('Nochmal prüfen', _pruefen),
-                knopf('Abmelden', _abmelden),
+      // Auf dem iPhone nicht unter Statusleiste und Home-Balken rutschen.
+      child: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(ErrySpace.x8),
+          children: [
+            Text('Google Drive', style: ErryText.projekttitel),
+            const SizedBox(height: ErrySpace.x4),
+            Row(
+              children: [
+                if (_client == null)
+                  knopf('Mit Google anmelden', _anmelden)
+                else ...[
+                  knopf('Nochmal prüfen', _pruefen),
+                  knopf('Abmelden', _abmelden),
+                ],
+                if (_laeuft) Text('läuft …', style: TextStyle(color: c.text3)),
               ],
-              if (_laeuft) Text('läuft …', style: TextStyle(color: c.text3)),
-            ],
-          ),
-          const SizedBox(height: ErrySpace.x6),
-          if (_client != null) ...[
-            const SizedBox(height: ErrySpace.x2),
-            SyncTestAnsicht(api: drive.DriveApi(_client!)),
-            const SizedBox(height: ErrySpace.x8),
-            Text(
-              'Protokoll Drive-Prüfung',
-              style: ErryText.zwischenueberschrift,
             ),
-            const SizedBox(height: ErrySpace.x2),
-          ],
-          for (final (ok, t) in _protokoll)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Text(
-                t,
-                style: ErryText.fliesstext.copyWith(
-                  color: ok ? c.text1 : c.ueberfaellig,
+            const SizedBox(height: ErrySpace.x6),
+            if (_client != null) ...[
+              const SizedBox(height: ErrySpace.x2),
+              SyncTestAnsicht(api: drive.DriveApi(_client!)),
+              const SizedBox(height: ErrySpace.x8),
+              Text(
+                'Protokoll Drive-Prüfung',
+                style: ErryText.zwischenueberschrift,
+              ),
+              const SizedBox(height: ErrySpace.x2),
+            ],
+            for (final (ok, t) in _protokoll)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Text(
+                  t,
+                  style: ErryText.fliesstext.copyWith(
+                    color: ok ? c.text1 : c.ueberfaellig,
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

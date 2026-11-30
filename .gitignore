@@ -28,3 +28,6 @@ coverage/
 **/google_oauth*.json
 **/client_secret*.json
 .claude/settings.local.json
+
+# Lokal erzeugte Google-Einstellungen für iOS
+**/Google.xcconfig
