@@ -1,7 +1,7 @@
 # Erry – Plan für Phase 0
 
 **Stand:** 30. November 2026
-**Status:** Freigegeben. Schritt 1 fertig, Schritt 2 ist als Nächstes dran.
+**Status:** Freigegeben. Schritte 1 und 2 fertig, Schritt 3 läuft.
 **Grundlage:** [KONZEPT.md](KONZEPT.md) (Abschnitt 11) und [STIL.md](STIL.md)
 
 ## Worum es in Phase 0 geht
@@ -240,8 +240,8 @@ Alles andere übernehme ich. Nach jedem Schritt bekommst du eine kurze Zusammenf
 | Schritt | Ergebnis | Datum |
 |---|---|---|
 | 1 Vorbereitung | Fertig. Git-Repository und privates GitHub-Repository (yyusvf/erry) stehen, Flutter ist installiert, Apple-ID ist in Xcode angemeldet, der iOS-Simulator lädt. Windows-Weg: GitHub baut automatisch. | 30.11.2026 |
-| 2 Gerüst | Fast fertig. Workspace, erry_ui mit allen Tokens und Inter, Musterseite (hell und dunkel), Tests und GitHub-Prüfung stehen. Erster Lauf: Prüfung 1:40 min, Windows-Build 6 min, erfolgreich. Windows-Build danach auf „nur auf Abruf“ umgestellt. Offen: Abgleich mit der Materialstudie durch dich, Start des Windows-Builds auf deinem PC. | 30.11.2026 |
-| 3 Prototyp | | |
+| 2 Gerüst | Fertig. Workspace, erry_ui mit allen Tokens und Inter, Musterseite (hell und dunkel), Tests und GitHub-Prüfung stehen. Erster Lauf: Prüfung 1:40 min, Windows-Build 6 min, erfolgreich. Windows-Build danach auf „nur auf Abruf“ umgestellt. Musterseite von dir auf dem Mac abgenommen. Start auf dem PC noch nicht bestätigt. | 30.11.2026 |
+| 3 Prototyp | Gebaut, läuft auf dem Mac. Wartet auf deinen Test mit der Checkliste (Mac und Windows). Hinweis: Das Paket für Zwischenablage (super_native_extensions) unterstützt den neuen Swift Package Manager noch nicht. Flutter warnt, dass das künftig ein Fehler wird. | 30.11.2026 |
 | 4 Stresstest | | |
 | 5 Google/Drive | | |
 | 6 Sync | | |
