@@ -41,6 +41,9 @@ jobs:
       - name: Tests App
         working-directory: app
         run: flutter test
+      - name: Tests Sync-Kern
+        working-directory: spikes/sync
+        run: dart test
 
   windows:
     name: Windows-Build

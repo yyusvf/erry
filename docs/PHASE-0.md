@@ -243,8 +243,8 @@ Alles andere übernehme ich. Nach jedem Schritt bekommst du eine kurze Zusammenf
 | 2 Gerüst | Fertig. Workspace, erry_ui mit allen Tokens und Inter, Musterseite (hell und dunkel), Tests und GitHub-Prüfung stehen. Erster Lauf: Prüfung 1:40 min, Windows-Build 6 min, erfolgreich. Windows-Build danach auf „nur auf Abruf“ umgestellt. Musterseite von dir auf dem Mac abgenommen. Start auf dem PC noch nicht bestätigt. | 30.11.2026 |
 | 3 Prototyp | Gebaut, läuft auf dem Mac. Wartet auf deinen Test mit der Checkliste (Mac und Windows). Hinweis: Das Paket für Zwischenablage (super_native_extensions) unterstützt den neuen Swift Package Manager noch nicht. Flutter warnt, dass das künftig ein Fehler wird. | 30.11.2026 |
 | 4 Stresstest | Mac fertig (30.11.2026): alle Ziele erreicht, siehe unten. Offen: Windows (Build auf Abruf „stresstest“) und iPhone (braucht echtes Gerät). | 30.11.2026 |
-| 5 Google/Drive | | |
-| 6 Sync | | |
+| 5 Google/Drive | Anleitung steht in docs/ANLEITUNG-GOOGLE.md. Wartet darauf, dass du das Google-Projekt einrichtest. | 30.11.2026 |
+| 6 Sync | Kern fertig und getestet (spikes/sync): Zeitlogik, Änderungsprotokoll, „letzter gewinnt“ pro Feld, Konfliktkopien für Text-Seiten, Papierkorb statt Löschen. 5 × 10 000 zufällige Änderungen auf 3 Geräten mit bis zu ±2 Stunden falscher Uhr: immer derselbe Endstand. Offen: echte Ablage im Drive (braucht Schritt 5) und Alltagstest. | 30.11.2026 |
 | 7 Kalender | | |
 | 8 Entscheidung | | |
 
