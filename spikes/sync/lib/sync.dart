@@ -252,6 +252,12 @@ class Geraet {
   Object? lesen(String tabelle, String id, String feld) =>
       _felder[_schluessel(tabelle, id)]?[feld]?.wert;
 
+  /// Alle bekannten IDs einer Tabelle (auch gelöschte, siehe [feldGeloescht]).
+  List<String> ids(String tabelle) => [
+    for (final k in _felder.keys)
+      if (k.startsWith('$tabelle/')) k.substring(tabelle.length + 1),
+  ]..sort();
+
   /// Aktuelle (gewinnende) Fassung eines Text-Dokuments.
   String? dokument(String tabelle, String id) {
     final k = _koepfe(_schluessel(tabelle, id));
@@ -346,6 +352,23 @@ class Geraet {
       _gelesen[e.key] = e.value;
     }
     return neu;
+  }
+
+  /// Beim Start (z. B. nach einem Neustart der App): den ganzen Stand aus
+  /// der Ablage einlesen – auch die eigenen früheren Bündel – und mit der
+  /// eigenen Nummerierung dort weitermachen, wo das Gerät aufgehört hat.
+  Future<void> starten() async {
+    final anzahl = await ablage.buendelAnzahl();
+    _eigeneBuendel = anzahl[name] ?? 0;
+    for (var n = 0; n < _eigeneBuendel; n++) {
+      final liste = jsonDecode(await ablage.buendelLesen(name, n)) as List;
+      for (final j in liste) {
+        final a = Aenderung.ausJson((j as Map).cast<String, Object?>());
+        uhr.empfangen(a.hlc);
+        _anwenden(a);
+      }
+    }
+    await abholen();
   }
 
   Future<void> abgleichen() async {

@@ -9,6 +9,8 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'sync_test_ansicht.dart';
+
 /// Phase 0, Schritt 5: Google-Login und Drive (docs/PHASE-0.md).
 /// Wird nicht in die eigentliche App übernommen.
 ///
@@ -297,6 +299,16 @@ class _DriveSeiteState extends State<DriveSeite> {
             ],
           ),
           const SizedBox(height: ErrySpace.x6),
+          if (_client != null) ...[
+            const SizedBox(height: ErrySpace.x2),
+            SyncTestAnsicht(api: drive.DriveApi(_client!)),
+            const SizedBox(height: ErrySpace.x8),
+            Text(
+              'Protokoll Drive-Prüfung',
+              style: ErryText.zwischenueberschrift,
+            ),
+            const SizedBox(height: ErrySpace.x2),
+          ],
           for (final (ok, t) in _protokoll)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),

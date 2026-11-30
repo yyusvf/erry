@@ -12,6 +12,8 @@ dependencies:
     sdk: flutter
   erry_ui:
     path: ../../packages/erry_ui
+  sync:
+    path: ../sync
   googleapis: ^19.0.0
   googleapis_auth: ^2.3.7
   url_launcher: ^6.3.3

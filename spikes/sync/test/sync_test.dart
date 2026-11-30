@@ -147,4 +147,28 @@ void main() {
     expect(neu.lesen('element', '7', 'x'), 7);
     expect(neu.fingerabdruck, a.fingerabdruck);
   });
+
+  test(
+    'Neustart: Gerät kennt seine alten Änderungen und nummeriert weiter',
+    () async {
+      final ablage = SpeicherAblage();
+      final a = Geraet('mac', ablage);
+      a.setzen('aufgabe', '1', 'titel', 'Grundriss');
+      await a.abgleichen();
+      final b = Geraet('pc', ablage);
+      b.setzen('aufgabe', '2', 'titel', 'Collage');
+      await b.abgleichen();
+
+      // „mac“ startet neu: neues Objekt, gleicher Name, leerer Speicher.
+      final neu = Geraet('mac', ablage);
+      await neu.starten();
+      expect(neu.lesen('aufgabe', '1', 'titel'), 'Grundriss');
+      expect(neu.lesen('aufgabe', '2', 'titel'), 'Collage');
+      neu.setzen('aufgabe', '1', 'erledigt', true);
+      await neu.abgleichen(); // darf Bündel 0 nicht überschreiben
+      expect(ablage.dateien['mac'], hasLength(2));
+      await b.abgleichen();
+      expect(b.lesen('aufgabe', '1', 'erledigt'), true);
+    },
+  );
 }
