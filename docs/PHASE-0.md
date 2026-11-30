@@ -1,7 +1,7 @@
 # Erry – Plan für Phase 0
 
 **Stand:** 30. November 2026
-**Status:** Entwurf, wartet auf Freigabe. Noch nichts begonnen.
+**Status:** Freigegeben. Schritt 1 läuft.
 **Grundlage:** [KONZEPT.md](KONZEPT.md) (Abschnitt 11) und [STIL.md](STIL.md)
 
 ## Worum es in Phase 0 geht
@@ -239,7 +239,7 @@ Alles andere übernehme ich. Nach jedem Schritt bekommst du eine kurze Zusammenf
 
 | Schritt | Ergebnis | Datum |
 |---|---|---|
-| 1 Vorbereitung | | |
+| 1 Vorbereitung | Läuft. Git-Repository und privates GitHub-Repository (yyusvf/erry) stehen, Flutter ist installiert, macOS-Builds sind bereit. Offen: iOS-Simulator, Apple-ID in Xcode, Windows-Weg. | 30.11.2026 |
 | 2 Gerüst | | |
 | 3 Prototyp | | |
 | 4 Stresstest | | |
@@ -248,4 +248,4 @@ Alles andere übernehme ich. Nach jedem Schritt bekommst du eine kurze Zusammenf
 | 7 Kalender | | |
 | 8 Entscheidung | | |
 
-**Flutter-Version:** *wird in Schritt 1 eingetragen*
+**Flutter-Version:** 3.50.1 (stable, Dart 3.14.0), installiert am 30.11.2026 über Homebrew. Android und Web sind abgeschaltet, CocoaPods 1.17.0 ist installiert.
