@@ -1,0 +1,152 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:erry/dienste.dart';
+import 'package:erry/main.dart';
+import 'package:erry/navigation.dart';
+import 'package:erry_core/erry_core.dart';
+import 'package:erry_data/erry_data.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'rahmen_test.dart' show warten;
+
+/// Screenshots ohne Bildschirm: rendert die App im Test und speichert PNGs
+/// in build/bilder. Nützlich, wenn der Mac gesperrt ist und das
+/// Prüfskript (flutter drive) keine Bilder bekommt.
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  final ordner = Directory('build/bilder')..createSync(recursive: true);
+
+  Future<void> bild(WidgetTester t, GlobalKey k, String name) async {
+    final rb = k.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final png = (await t.runAsync(() async {
+      final img = await rb.toImage(pixelRatio: 2);
+      final daten = await img.toByteData(format: ui.ImageByteFormat.png);
+      return daten!.buffer.asUint8List();
+    }))!;
+    File('${ordner.path}/$name.png').writeAsBytesSync(png);
+  }
+
+  for (final dunkel in [false, true]) {
+    testWidgets('Bilder Text-Seite ${dunkel ? 'dunkel' : 'hell'}', (t) async {
+      t.view.physicalSize = const Size(2400, 1500);
+      t.view.devicePixelRatio = 2;
+      addTearDown(t.view.reset);
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      final daten = (await t.runAsync(
+        () => ErryDaten.oeffnen(ErryDatenbank(NativeDatabase.memory())),
+      ))!;
+      final dienste = Dienste.ohneGoogle(daten);
+      final nav = Navigation(dienste);
+      final k = GlobalKey();
+
+      late Seite s;
+      late Projekt p;
+      await t.runAsync(() async {
+        final b = await daten.neuerBereich('Uni');
+        p = await daten.neuesProjekt(b.id, 'Baukonstruktion', farbe: 2);
+        await daten.neueSeite(p.id, SeitenArt.board, 'Details');
+        s = await daten.neueSeite(p.id, SeitenArt.text, 'Vorlesung 3');
+        final a = await daten.neueAufgabe(p.id, 'Detail 1:5 nachzeichnen');
+        await daten.neueAufgabe(p.id, 'Literatur ausleihen');
+        await daten.textSpeichern(
+          s.id,
+          TextDokument([
+            const TextBlock(
+              id: '1',
+              art: BlockArt.ueberschrift1,
+              text: 'Wandaufbauten im Bestand',
+            ),
+            const TextBlock(
+              id: '2',
+              art: BlockArt.absatz,
+              text:
+                  'Innendämmung ist im Bestand oft die einzige Möglichkeit, '
+                  'wenn die Fassade erhalten bleiben soll. Entscheidend ist '
+                  'der Tauwasserschutz.',
+              marken: [Marke(MarkenArt.fett, 118, 133)],
+            ),
+            const TextBlock(
+              id: '3',
+              art: BlockArt.ueberschrift2,
+              text: 'Systeme',
+            ),
+            const TextBlock(
+              id: '4',
+              art: BlockArt.punkt,
+              text: 'Kapillaraktive Platten (Kalziumsilikat)',
+            ),
+            const TextBlock(
+              id: '5',
+              art: BlockArt.punkt,
+              text: 'Mit Dampfbremse, raumseitig',
+            ),
+            const TextBlock(
+              id: '6',
+              art: BlockArt.punkt,
+              text: 'Fugen dicht anschließen',
+              einzug: 1,
+            ),
+            const TextBlock(
+              id: '7',
+              art: BlockArt.zitat,
+              text: 'Erst das Feuchteproblem lösen, dann dämmen.',
+            ),
+            const TextBlock(
+              id: '8',
+              art: BlockArt.ueberschrift2,
+              text: 'Bis nächste Woche',
+            ),
+            TextBlock(
+              id: '9',
+              art: BlockArt.checkbox,
+              text: 'Detail 1:5 nachzeichnen',
+              aufgabeId: a.id,
+            ),
+            const TextBlock(
+              id: '10',
+              art: BlockArt.checkbox,
+              text: 'Skript Kapitel 4 lesen',
+              erledigt: true,
+            ),
+            const TextBlock(id: '11', art: BlockArt.absatz),
+          ]),
+          basis: null,
+        );
+      });
+
+      await t.pumpWidget(
+        RepaintBoundary(
+          key: k,
+          child: ErryApp(
+            dienste: dienste,
+            navigation: nav,
+            modus: dunkel ? Brightness.dark : Brightness.light,
+          ),
+        ),
+      );
+      nav.seiteOeffnen(p.id, s.id);
+      await warten(t);
+      await warten(t);
+      await bild(t, k, 'text_seite_${dunkel ? 'dunkel' : 'hell'}');
+
+      // Leere Seite mit Hinweis.
+      final leer = (await t.runAsync(
+        () => daten.neueSeite(p.id, SeitenArt.text, 'Notizen'),
+      ))!;
+      nav.seiteOeffnen(p.id, leer.id);
+      await warten(t);
+      await warten(t);
+      await bild(t, k, 'text_leer_${dunkel ? 'dunkel' : 'hell'}');
+
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 1));
+      debugDefaultTargetPlatformOverride = null;
+    });
+  }
+}

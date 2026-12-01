@@ -61,6 +61,13 @@ abstract final class ErryText {
     height: 1.6,
   );
 
+  /// Überschrift 3 in Text-Seiten: Fließtext in 600.
+  static final TextStyle fliesstextFett = _style(
+    size: 15,
+    weight: 600,
+    height: 1.6,
+  );
+
   static final TextStyle zwischenueberschrift = _style(
     size: 17,
     weight: 600,

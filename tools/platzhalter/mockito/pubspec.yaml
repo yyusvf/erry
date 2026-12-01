@@ -1,0 +1,6 @@
+name: mockito
+description: Leerer Platzhalter. super_editor listet mockito nur für seine mitgelieferten Test-Werkzeuge, die Erry nie lädt; das echte Paket kollidiert mit build_runner (drift).
+version: 5.4.6
+publish_to: none
+environment:
+  sdk: ^3.14.0

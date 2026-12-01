@@ -23,6 +23,7 @@ final class ErryColors {
     required this.auswahl,
     required this.halo,
     required this.ueberfaellig,
+    required this.markierung,
   });
 
   /// Seitenleiste, Topbar, Einstellungs-Panel.
@@ -76,6 +77,9 @@ final class ErryColors {
   /// Einzige Signalfarbe.
   final Color ueberfaellig;
 
+  /// Textmarkierung in Text-Seiten.
+  final Color markierung;
+
   /// Heller Modus (festgelegt).
   static const ErryColors light = ErryColors._(
     rahmen: Color(0xFFEFEFF1),
@@ -95,6 +99,7 @@ final class ErryColors {
     auswahl: Color(0xFF1C1C1F),
     halo: Color(0xCCFFFFFF), // Weiß 80 %
     ueberfaellig: Color(0xFFC2483D),
+    markierung: Color(0x241C1C1F), // text-1 mit 14 %
   );
 
   /// Dunkler Modus (Entwurf, noch visuell zu prüfen).
@@ -116,6 +121,7 @@ final class ErryColors {
     auswahl: Color(0xFFECECEE),
     halo: Color(0xCC000000), // Schwarz 80 %
     ueberfaellig: Color(0xFFE0736A),
+    markierung: Color(0x3DECECEE), // text-1 mit 24 %
   );
 }
 

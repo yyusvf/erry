@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 
 import 'colors.dart';
 import 'materials.dart';
@@ -479,4 +480,64 @@ class ErryDialogKnoepfe extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Runder Haken zum Abhaken (Aufgaben, Checkboxen in Text-Seiten).
+class ErryHaken extends StatefulWidget {
+  const ErryHaken({
+    required this.erledigt,
+    required this.onTap,
+    this.hoehe = ErrySize.listenzeile,
+    super.key,
+  });
+
+  final bool erledigt;
+  final VoidCallback onTap;
+
+  /// Höhe der Klickfläche (Listenzeile bzw. Zeilenhöhe im Text).
+  final double hoehe;
+
+  @override
+  State<ErryHaken> createState() => _ErryHakenState();
+}
+
+class _ErryHakenState extends State<ErryHaken> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ErryTheme.of(context);
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: SizedBox(
+          width: 22,
+          height: widget.hoehe,
+          child: Center(
+            child: AnimatedContainer(
+              duration: ErryMotion.hover,
+              width: ErrySize.haken,
+              height: ErrySize.haken,
+              decoration: BoxDecoration(
+                color: widget.erledigt ? c.text2 : null,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: widget.erledigt
+                      ? c.text2
+                      : (_hover ? c.text2 : c.text3),
+                ),
+              ),
+              child: widget.erledigt
+                  ? Icon(LucideIcons300.check, size: 10, color: c.karte)
+                  : null,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

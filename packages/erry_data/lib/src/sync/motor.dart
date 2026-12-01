@@ -145,24 +145,58 @@ class SyncMotor {
   // Text-Dokumente mit Konfliktkopien
   // -------------------------------------------------------------------------
 
-  /// Speichert eine neue Fassung, bearbeitet von der aktuellen Fassung aus.
-  Future<void> dokumentSpeichern(String tabelle, String id, String text) =>
-      db.transaction(() async {
-        final koepfe = await _koepfe(tabelle, id);
-        final a = Aenderung(
-          tabelle: tabelle,
-          id: id,
-          feld: 'dokument',
-          wert: text,
-          hlc: uhr.jetzt(),
-          basis: koepfe.isEmpty ? Hlc.null_ : Hlc.parse(koepfe.first.hlc),
-        );
-        await _fassungSchreiben(a);
-        await db
-            .into(db.ausgang)
-            .insert(AusgangCompanion.insert(aenderung: jsonEncode(a.json)));
-        await _uhrMerken();
-      });
+  /// Speichert eine neue Fassung und gibt ihre Kennung (HLC) zurück.
+  ///
+  /// [basis] ist die Fassung, von der aus bearbeitet wurde. Ein Editor gibt
+  /// hier die Fassung an, die er geladen bzw. zuletzt gespeichert hat. Kam
+  /// inzwischen eine andere Fassung vom Sync an, entsteht so eine
+  /// Konfliktkopie, statt sie still zu überschreiben. Ohne [basis] gilt die
+  /// aktuelle Fassung.
+  Future<String> dokumentSpeichern(
+    String tabelle,
+    String id,
+    String text, {
+    String? basis,
+  }) => db.transaction(() async {
+    final Hlc b;
+    if (basis != null) {
+      b = Hlc.parse(basis);
+    } else {
+      final koepfe = await _koepfe(tabelle, id);
+      b = koepfe.isEmpty ? Hlc.null_ : Hlc.parse(koepfe.first.hlc);
+    }
+    final a = Aenderung(
+      tabelle: tabelle,
+      id: id,
+      feld: 'dokument',
+      wert: text,
+      hlc: uhr.jetzt(),
+      basis: b,
+    );
+    await _fassungSchreiben(a);
+    await db
+        .into(db.ausgang)
+        .insert(AusgangCompanion.insert(aenderung: jsonEncode(a.json)));
+    await _uhrMerken();
+    return a.hlc.toString();
+  });
+
+  /// Aktuelle Fassungen („Köpfe“), die gewinnende zuerst. Mehr als eine
+  /// heißt: Es gibt Konfliktkopien.
+  Future<List<({String hlc, String wert})>> dokumentKoepfe(
+    String tabelle,
+    String id,
+  ) async => [
+    for (final f in await _koepfe(tabelle, id)) (hlc: f.hlc, wert: f.wert),
+  ];
+
+  /// Meldet sich, wenn sich die Fassungen eines Dokuments ändern
+  /// (eigene oder vom Sync).
+  Stream<void> dokumentBeobachten(String tabelle, String id) =>
+      (db.select(db.fassungen)
+            ..where((t) => t.tabelle.equals(tabelle) & t.eintrag.equals(id)))
+          .watch()
+          .map((_) {});
 
   /// Aktuelle (gewinnende) Fassung.
   Future<String?> dokument(String tabelle, String id) async {

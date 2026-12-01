@@ -102,6 +102,7 @@ Schatten sind als x/y/Unschärfe angegeben.
 | `auswahl` | #1C1C1F | #ECECEE | Auswahlrahmen, Griffe, Hilfslinien |
 | `halo` | Weiß 80 % | Schwarz 80 % | Saum um Auswahl und Hilfslinien |
 | `ueberfaellig` | #C2483D | #E0736A | einzige Signalfarbe |
+| `markierung` | `text-1` 14 % | `text-1` 24 % | Textmarkierung in Text-Seiten |
 
 **Projekt-Punkte:** 8 gedämpfte Töne für beide Modi. Sie erscheinen nur als kleiner Punkt (7 × 7, Radius 2) in der Seitenleiste, in „Heute“ und neben dem Projekttitel.
 
@@ -154,6 +155,13 @@ Board-Elemente folgen nicht diesen Radien, sondern den Board-Standards (KONZEPT.
 | Projekttitel (Übersicht) | 30 | 600 | 1,1 | −2,5 % |
 
 - **Ziffern** stehen bündig untereinander (tabellarische Ziffern), aber nur dort, wo Zahlen untereinanderstehen: Uhrzeiten, Daten, Zähler wie „4/9“, Maße. Nicht im Fließtext, weil Inter damit auch Bindestriche verbreitert („Text - Seiten“).
+- **Text-Seiten** (festgelegt 01.12.2026):
+  - Lesebreite höchstens 680, mittig, Seitenränder 32
+  - Überschrift 1 = Seitentitel, Überschrift 2 = Zwischenüberschrift, Überschrift 3 = Fließtext in 600
+  - Abstand zwischen Absätzen 8, vor Überschriften 24, nach Überschriften 4
+  - Listen und Checkboxen: Einzug 24 pro Ebene, Punkt in `text-2`, Checkbox wie bei Aufgaben (Kreis 15, erledigt gefüllt `text-2`, Text dann `text-3` durchgestrichen)
+  - Zitat: Fließtext in `text-2` mit Linie 2 in `linie` links
+  - Textmarkierung: `markierung` (neutral grau statt Systemblau), Cursor 2 breit in `text-1`
 - **Schriften auf dem Board** sind davon getrennt und frei wählbar (Board-Standards). Welche Schriften Erry dafür mitliefert, ist noch offen (Abschnitt 14).
 
 ---

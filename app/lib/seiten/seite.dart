@@ -3,10 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 
 import '../umgebung.dart';
+import '../text/text_seite.dart';
 import 'gemeinsam.dart';
 
-/// Arbeitsmodus einer Seite. Text-Seiten kommen in Schritt 6,
-/// das Board in Phase 2.
+/// Arbeitsmodus einer Seite: Text-Seite oder (ab Phase 2) Board.
 class SeiteAnsicht extends StatelessWidget {
   const SeiteAnsicht({
     required this.projektId,
@@ -33,13 +33,7 @@ class SeiteAnsicht extends StatelessWidget {
                     'Die Seite ist angelegt und synchronisiert. Bilder, '
                     'PDFs und Notizen auf dem Board folgen nach Erry 0.1.',
               )
-            : const LeerHinweis(
-                icon: LucideIcons300.fileText,
-                titel: 'Text-Seiten kommen in Schritt 6',
-                text:
-                    'Die Seite ist angelegt und synchronisiert. Schreiben '
-                    'kannst du hier, sobald der Editor ausgewählt ist.',
-              );
+            : TextSeite(daten: daten, projektId: projektId, seiteId: seiteId);
       },
     );
   }

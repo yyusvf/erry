@@ -1,3 +1,5 @@
+import 'package:erry_core/erry_core.dart';
+
 import 'dart:math';
 
 import 'package:drift/native.dart';
@@ -158,6 +160,35 @@ void main() {
         'Lobby, Bar 40 m²',
       ]);
     }
+  });
+
+  test('Text-Seite: Änderung kommt an, während der Editor offen ist – '
+      'nichts wird still überschrieben', () async {
+    final ablage = SpeicherAblage();
+    final mac = TestGeraet('mac', uhr);
+    final pc = TestGeraet('pc', uhr);
+    await mac.oeffnen();
+    await pc.oeffnen();
+    TextDokument doc(String t) =>
+        TextDokument([TextBlock(id: 'b', art: BlockArt.absatz, text: t)]);
+    var basis = await mac.daten.textSpeichern('s1', doc('A'), basis: null);
+    await mac.daten.sync.abgleichen(ablage);
+    await pc.daten.sync.abgleichen(ablage);
+
+    // Der Mac hat die Seite offen (Basis = A). Der PC ändert, der Mac
+    // bekommt das per Sync, tippt aber im offenen Editor weiter.
+    final pcStand = (await pc.daten.textLesen('s1'))!;
+    zeit = zeit.add(const Duration(minutes: 1));
+    await pc.daten.textSpeichern('s1', doc('A vom PC'), basis: pcStand.fassung);
+    await pc.daten.sync.abgleichen(ablage);
+    await mac.daten.sync.abgleichen(ablage);
+    zeit = zeit.add(const Duration(minutes: 1));
+    basis = await mac.daten.textSpeichern('s1', doc('A vom Mac'), basis: basis);
+
+    final stand = (await mac.daten.textLesen('s1'))!;
+    expect(stand.dokument.klartext, 'A vom Mac');
+    expect(stand.fassung, basis);
+    expect(stand.konflikte.single.klartext, 'A vom PC');
   });
 
   test('3 Geräte, zufällige Änderungen, Ausfälle und Abstürze – '

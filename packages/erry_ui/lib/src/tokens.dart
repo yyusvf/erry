@@ -40,6 +40,15 @@ abstract final class ErrySize {
   static const double dialog = 360;
   static const double projektPunkt = 7;
 
+  /// Höchste Lesebreite einer Text-Seite.
+  static const double lesebreite = 680;
+
+  /// Einzug pro Ebene bei Listen und Checkboxen in Text-Seiten.
+  static const double texteinzug = 24;
+
+  /// Checkbox-Kreis bei Aufgaben und in Text-Seiten.
+  static const double haken = 15;
+
   /// Glas darf (außer Dialogen und Schnellsuche) nicht größer werden.
   static const Size glasMax = Size(360, 480);
 }

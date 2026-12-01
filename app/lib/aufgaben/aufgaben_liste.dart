@@ -328,7 +328,7 @@ class _ZeileState extends State<_Zeile> {
                         ),
                       ),
               ),
-              _Haken(
+              ErryHaken(
                 key: ValueKey('haken:${a.titel}'),
                 erledigt: a.erledigt,
                 onTap: _abhaken,
@@ -445,58 +445,6 @@ class _DatumMarke extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// Runder Haken zum Abhaken.
-class _Haken extends StatefulWidget {
-  const _Haken({required this.erledigt, required this.onTap, super.key});
-
-  final bool erledigt;
-  final VoidCallback onTap;
-
-  @override
-  State<_Haken> createState() => _HakenState();
-}
-
-class _HakenState extends State<_Haken> {
-  bool _hover = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ErryTheme.of(context);
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        child: SizedBox(
-          width: 22,
-          height: ErrySize.listenzeile,
-          child: Center(
-            child: AnimatedContainer(
-              duration: ErryMotion.hover,
-              width: 15,
-              height: 15,
-              decoration: BoxDecoration(
-                color: widget.erledigt ? c.text2 : null,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: widget.erledigt
-                      ? c.text2
-                      : (_hover ? c.text2 : c.text3),
-                ),
-              ),
-              child: widget.erledigt
-                  ? Icon(LucideIcons300.check, size: 10, color: c.karte)
-                  : null,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// Titel direkt in der Zeile bearbeiten. Enter oder Klick daneben sichert,

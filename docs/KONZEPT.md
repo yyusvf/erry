@@ -407,4 +407,5 @@ Ausführlicher Plan: [PHASE-1.md](PHASE-1.md).
 | 30.11.2026 | Schrift der Oberfläche: Inter | am klarsten bei kleinen Größen, tritt hinter den Inhalt zurück, freie Lizenz für Mac und Windows |
 | 30.11.2026 | Oberfläche graustufig, nur Projekt-Punkte in 8 gedämpften Tönen und Rot für Überfälliges | Farbe gehört den Inhalten, die Punkte helfen beim Wiederfinden |
 | 30.11.2026 | Einstellungs-Panel des Boards angedockt statt aus Glas | eine große Glasfläche über dem bewegten Board kostet zu viel Leistung |
+| 01.12.2026 | Text-Editor: super_editor, gestaltet nach STIL.md | im Vergleich das bessere Tippgefühl und läuft mit aktuellem Flutter; AppFlowy sah von Haus aus schöner aus, baute aber nur mit dem GitHub-Stand. Die Optik kommt bei super_editor komplett aus Errys Tokens |
 | 01.12.2026 | Flutter endgültig, ohne auf die Prototyp-Checkliste zu warten | alle messbaren Ziele aus Phase 0 deutlich erreicht; der Nutzer vertraut dem Ergebnis, Rückmeldungen zum Gefühl fließen in Phase 1 ein |

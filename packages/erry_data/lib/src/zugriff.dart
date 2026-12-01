@@ -2,8 +2,27 @@ import 'package:drift/drift.dart';
 import 'package:erry_core/erry_core.dart';
 
 import 'datenbank.dart';
+import 'sync/hlc.dart';
 import 'sync/kodierung.dart';
 import 'sync/motor.dart';
+
+/// Inhalt einer Text-Seite samt Fassung, von der aus bearbeitet wird.
+class TextStand {
+  const TextStand({
+    required this.dokument,
+    required this.fassung,
+    this.konflikte = const [],
+  });
+
+  final TextDokument dokument;
+
+  /// Kennung der Fassung; beim nächsten Speichern als Basis mitgeben.
+  final String fassung;
+
+  /// Parallel auf einem anderen Gerät entstandene Fassungen, die verloren
+  /// haben. Sie bleiben erhalten (Grundregel: nichts still überschreiben).
+  final List<TextDokument> konflikte;
+}
 
 /// Zugriffsschicht: der einzige Weg, wie die App Daten liest und schreibt.
 ///
@@ -218,6 +237,36 @@ class ErryDaten {
   // ---------------------------------------------------------------------
   // Papierkorb (KONZEPT.md, 9): nie endgültig löschen
   // ---------------------------------------------------------------------
+
+  /// Aktueller Inhalt einer Text-Seite; `null`, solange noch nie
+  /// gespeichert wurde.
+  Future<TextStand?> textLesen(String seiteId) async {
+    final k = await sync.dokumentKoepfe(Kodierung.seite, seiteId);
+    if (k.isEmpty) return null;
+    return TextStand(
+      dokument: TextDokument.lesen(k.first.wert),
+      fassung: k.first.hlc,
+      konflikte: [for (final f in k.skip(1)) TextDokument.lesen(f.wert)],
+    );
+  }
+
+  /// Speichert den Inhalt einer Text-Seite. [basis] ist die Fassung, von der
+  /// aus bearbeitet wurde (siehe [TextStand.fassung]). Gibt die neue
+  /// Fassung zurück.
+  Future<String> textSpeichern(
+    String seiteId,
+    TextDokument dokument, {
+    required String? basis,
+  }) => sync.dokumentSpeichern(
+    Kodierung.seite,
+    seiteId,
+    dokument.kodieren(),
+    basis: basis ?? Hlc.null_.toString(),
+  );
+
+  /// Meldet sich, wenn sich der Inhalt einer Text-Seite ändert.
+  Stream<void> textBeobachten(String seiteId) =>
+      sync.dokumentBeobachten(Kodierung.seite, seiteId);
 
   /// Legt ein Projekt samt Seiten und Aufgaben in den Papierkorb.
   Future<void> projektInPapierkorb(String id) => db.transaction(() async {
