@@ -155,6 +155,7 @@ class ErryEingabe extends StatelessWidget {
     this.fokus,
     this.autofokus = false,
     this.onSubmitted,
+    this.schlicht = false,
     super.key,
   });
 
@@ -163,6 +164,10 @@ class ErryEingabe extends StatelessWidget {
   final FocusNode? fokus;
   final bool autofokus;
   final ValueChanged<String>? onSubmitted;
+
+  /// Ohne Fläche und Innenabstand, z. B. zum Umbenennen direkt in einer
+  /// Listenzeile.
+  final bool schlicht;
 
   @override
   Widget build(BuildContext context) {
@@ -175,11 +180,15 @@ class ErryEingabe extends StatelessWidget {
       placeholderStyle: ErryText.oberflaeche.copyWith(color: c.text3),
       style: ErryText.oberflaeche.copyWith(color: c.text1),
       cursorColor: c.text1,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: c.hover,
-        borderRadius: BorderRadius.circular(ErryRadius.m),
-      ),
+      padding: schlicht
+          ? EdgeInsets.zero
+          : const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: schlicht
+          ? null
+          : BoxDecoration(
+              color: c.hover,
+              borderRadius: BorderRadius.circular(ErryRadius.m),
+            ),
       onSubmitted: onSubmitted,
     );
   }

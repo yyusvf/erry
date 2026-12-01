@@ -62,6 +62,9 @@ class Seitenleiste extends StatelessWidget {
                         ))
                           _ProjektEintrag(
                             projekt: p,
+                            geschwister: projekte
+                                .where((x) => x.bereichId == b.id)
+                                .toList(),
                             aktiv:
                                 ziel is ZielProjekt && ziel.projektId == p.id,
                           ),
@@ -211,15 +214,46 @@ class _BereichKopf extends StatelessWidget {
 }
 
 class _ProjektEintrag extends StatelessWidget {
-  const _ProjektEintrag({required this.projekt, required this.aktiv});
+  const _ProjektEintrag({
+    required this.projekt,
+    required this.geschwister,
+    required this.aktiv,
+  });
 
   final Projekt projekt;
+
+  /// Alle Projekte im selben Bereich, in ihrer Reihenfolge.
+  final List<Projekt> geschwister;
   final bool aktiv;
+
+  /// Verschiebt das Projekt um eine Stelle. Nur das Projekt selbst bekommt
+  /// einen neuen Reihenfolge-Schlüssel (sync-freundlich).
+  Future<void> _verschieben(BuildContext context, int richtung) async {
+    final daten = Umgebung.daten(context);
+    final i = geschwister.indexWhere((x) => x.id == projekt.id);
+    final (vor, nach) = richtung < 0
+        ? (i >= 2 ? geschwister[i - 2] : null, geschwister[i - 1])
+        : (
+            geschwister[i + 1],
+            i + 2 < geschwister.length ? geschwister[i + 2] : null,
+          );
+    try {
+      final r = zwischen(vor?.reihenfolge, nach?.reihenfolge);
+      await daten.speichernProjekt(projekt.kopie(reihenfolge: r));
+    } on ArgumentError {
+      // Gleiche Schlüssel (z. B. nach Sync): ans Ende bzw. an den Anfang.
+      final r = richtung < 0
+          ? zwischen(null, geschwister.first.reihenfolge)
+          : zwischen(geschwister.last.reihenfolge, null);
+      await daten.speichernProjekt(projekt.kopie(reihenfolge: r));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final nav = Umgebung.nav(context);
     final daten = Umgebung.daten(context);
+    final i = geschwister.indexWhere((x) => x.id == projekt.id);
     return _Eintrag(
       text: projekt.name,
       punkt: ProjektFarbe.values[projekt.farbe % ProjektFarbe.values.length],
@@ -236,6 +270,18 @@ class _ProjektEintrag extends StatelessWidget {
           () => projektFarbeDialog(context, projekt),
           icon: LucideIcons300.palette,
         ),
+        if (i > 0)
+          MenueEintrag(
+            'Nach oben',
+            () => _verschieben(context, -1),
+            icon: LucideIcons300.arrowUp,
+          ),
+        if (i >= 0 && i < geschwister.length - 1)
+          MenueEintrag(
+            'Nach unten',
+            () => _verschieben(context, 1),
+            icon: LucideIcons300.arrowDown,
+          ),
         MenueEintrag(
           'In den Papierkorb',
           () {

@@ -1,7 +1,7 @@
 # Erry – Plan für Phase 1: Erry 0.1
 
 **Stand:** 01.12.2026
-**Status:** Freigegeben am 01.12.2026, Schritte 1 bis 3 fertig, Schritt 4 weitgehend
+**Status:** Freigegeben am 01.12.2026, Schritte 1 bis 3 fertig, 4 weitgehend, 5 umgesetzt (Alltagstest offen)
 **Grundlage:** [KONZEPT.md](KONZEPT.md) (Abschnitt 11), [STIL.md](STIL.md), Auswertung in [PHASE-0.md](PHASE-0.md)
 
 ## Ziel
@@ -151,7 +151,7 @@ Die erste Erry-Version, die du **im Alltag benutzt**. Sie läuft auf Mac und Win
 | 2 Sync | Fertig (Logik, Ablage folgt in Schritt 3). Sync-Motor in erry_data: Feldspeicher als Wahrheit, Lese-Tabellen daraus, Ausgang auf der Festplatte, „letzter gewinnt“ pro Feld, Konfliktkopien für Text-Dokumente, Gesamtstände, Start neuer Geräte daraus, Aufräumen alter Bündel. Schema 1 → 2 mit geprüfter Migration (übernimmt bestehende Daten in den Sync; die Prüfung fand dabei einen vergessenen Index). Simulation: 3 × 1500 zufällige Änderungen auf 3 Geräten mit Ausfällen, Abstürzen und falschen Uhren, danach Aufräumen und ein neues Gerät – immer derselbe Stand. Gegenprobe: ein absichtlich eingebauter Fehler wird erkannt. 16 Tests. | 01.12.2026 |
 | 3 Anmeldung | Fertig, bis auf den Test in der App. erry_drive: Anmeldung Desktop (Browser) und iPhone (Google Sign-In), gespeichert im Schlüsselbund bzw. in der Windows-Anmeldeinformationsverwaltung; Drive-Ablage für den Sync-Motor mit Änderungsmeldungen statt Auflisten; verständliche Fehler (offline, Anmeldung abgelaufen, Drive voll, Drosselung). Test gegen das echte Drive (Testordner): zwei Geräte, Stände, Aufräumen, neues Gerät – bestanden. Drive meldet Änderungen mit rund 10 s Verzögerung; sichtbar nach 12,5 s. Abgleich ohne Neues: höchstens 2 Anfragen. Offen: Schlüsselbund und Windows-Speicher im echten App-Betrieb prüfen (Schritt 4). | 01.12.2026 |
 | 4 App-Rahmen | Weitgehend fertig: echte App mit Datenbank, Sync und Google-Anmeldung. Fensterleiste Mac (Ampel-Knöpfe mittig) und Windows (eigene Knöpfe, Snap-Layouts), Seitenleiste mit Bereichen und Projekten, Topbar mit Seiten-Tabs, letzter Ort pro Projekt, Übersicht, Papierkorb, Dialoge (Neues Projekt, Umbenennen, Farbe), Kontextmenüs, Tastenkürzel, Menübalken, Sync-Anzeige. Hell und dunkel geprüft (Prüfskript mit eigener Datenbank, ohne Google). Gefunden und behoben: zu breite Knöpfe, breite Bindestriche durch bündige Ziffern. Offen: Anmeldung über die App und Schlüsselbund im Alltag, Windows-Test. | 01.12.2026 |
-| 5 Projekte und Aufgaben | | |
+| 5 Projekte und Aufgaben | Umgesetzt: Aufgabenliste in der Übersicht (neben den Seiten, bei schmalem Fenster darunter) mit Unteraufgaben beliebig tief, Ein- und Ausklappen, Abhaken, Fortschritt (Projekt und Aufgabe), Titel direkt umbenennen, Eintippen mit Enter (bleibt offen für die nächste). Kontextmenü und „…“-Knopf: fällig am, geplant für, Unteraufgabe, Papierkorb. Eigener Kalender-Dialog mit Schnellwahl. Überfälliges rot. Abgabedatum oben rechts in der Übersicht. Aufgaben-Knopf „1/3“ in der Topbar im Arbeitsmodus öffnet das Panel aus Glas (rot bei Überfälligem). Projekte im Kontextmenü nach oben/unten sortieren. Gefunden und behoben: Kalender-Raster ließ Tage aus, Absturz beim Abbau des Aufgaben-Knopfs. Offen: Alltagstest mit echten Uni-Projekten und Ankunft auf dem zweiten Gerät. | 01.12.2026 |
 | 6 Text-Seiten | | |
 | 7 Heute und Kalender | | |
 | 8 Suche | | |

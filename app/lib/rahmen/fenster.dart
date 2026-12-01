@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../aufgaben/aufgaben_knopf.dart';
 import '../navigation.dart';
 import '../seiten/heute.dart';
 import '../seiten/papierkorb.dart';
@@ -214,6 +215,10 @@ class _ProjektLeiste extends StatelessWidget {
           )
         else
           const Spacer(),
+        if (seiteId != null) ...[
+          const SizedBox(width: ErrySpace.x2),
+          AufgabenKnopf(projektId: projekt.id),
+        ],
       ],
     );
   }

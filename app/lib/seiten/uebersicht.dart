@@ -3,11 +3,17 @@ import 'package:erry_ui/erry_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 
+import '../aufgaben/aufgaben_liste.dart';
+import '../datum.dart';
 import '../dialoge/dialoge.dart';
 import '../umgebung.dart';
 
-/// Leichte Projekt-Übersicht (KONZEPT.md, 4): Seiten groß; Aufgaben und
-/// Termine kommen in den Schritten 5 und 7 in die schmale Spalte.
+/// Ab dieser Breite steht die Aufgaben-Spalte neben den Seiten, sonst
+/// darunter.
+const _spalteAb = 720.0;
+
+/// Leichte Projekt-Übersicht (KONZEPT.md, 4): Seiten groß, daneben eine
+/// schmale Spalte mit Aufgaben (Termine folgen in Schritt 7).
 class UebersichtSeite extends StatelessWidget {
   const UebersichtSeite({required this.projektId, super.key});
 
@@ -27,37 +33,62 @@ class UebersichtSeite extends StatelessWidget {
           stream: daten.seiten(p.id),
           builder: (context, ss) {
             final seiten = ss.data ?? const <Seite>[];
-            return ListView(
-              padding: const EdgeInsets.all(ErrySpace.x8),
+            final kopf = Row(
               children: [
-                Row(
-                  children: [
-                    ErryProjektPunkt(
-                      ProjektFarbe.values[p.farbe % ProjektFarbe.values.length],
-                    ),
-                    const SizedBox(width: ErrySpace.x3),
-                    Expanded(
-                      child: Text(
-                        p.name,
-                        style: ErryText.projekttitel.copyWith(color: c.text1),
-                      ),
-                    ),
-                  ],
+                ErryProjektPunkt(
+                  ProjektFarbe.values[p.farbe % ProjektFarbe.values.length],
                 ),
-                const SizedBox(height: ErrySpace.x6),
-                Wrap(
-                  spacing: ErrySpace.x4,
-                  runSpacing: ErrySpace.x4,
-                  children: [
-                    for (final s in seiten)
-                      _SeitenKarte(
-                        seite: s,
-                        onTap: () => nav.seiteOeffnen(p.id, s.id),
-                      ),
-                    _NeueSeite(projektId: p.id),
-                  ],
+                const SizedBox(width: ErrySpace.x3),
+                Expanded(
+                  child: Text(
+                    p.name,
+                    style: ErryText.projekttitel.copyWith(color: c.text1),
+                  ),
                 ),
+                _Abgabe(projekt: p),
               ],
+            );
+            final seitenRaster = Wrap(
+              spacing: ErrySpace.x4,
+              runSpacing: ErrySpace.x4,
+              children: [
+                for (final s in seiten)
+                  _SeitenKarte(
+                    seite: s,
+                    onTap: () => nav.seiteOeffnen(p.id, s.id),
+                  ),
+                _NeueSeite(projektId: p.id),
+              ],
+            );
+            final aufgaben = AufgabenListe(projektId: p.id);
+            return LayoutBuilder(
+              builder: (context, groesse) {
+                final nebeneinander = groesse.maxWidth >= _spalteAb;
+                return ListView(
+                  padding: const EdgeInsets.all(ErrySpace.x8),
+                  children: [
+                    kopf,
+                    const SizedBox(height: ErrySpace.x6),
+                    if (nebeneinander)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: seitenRaster),
+                          const SizedBox(width: ErrySpace.x8),
+                          SizedBox(
+                            width: ErrySize.aufgabenPanel,
+                            child: aufgaben,
+                          ),
+                        ],
+                      )
+                    else ...[
+                      seitenRaster,
+                      const SizedBox(height: ErrySpace.x8),
+                      aufgaben,
+                    ],
+                  ],
+                );
+              },
             );
           },
         );
@@ -204,6 +235,39 @@ class _NeueSeite extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// „Abgabe 18. Jan“ oben rechts; Klick öffnet den Kalender.
+class _Abgabe extends StatelessWidget {
+  const _Abgabe({required this.projekt});
+
+  final Projekt projekt;
+
+  @override
+  Widget build(BuildContext context) {
+    final daten = Umgebung.daten(context);
+    final c = ErryTheme.of(context);
+    final z = projekt.zieldatum;
+    final vorbei = z != null && tag(z).isBefore(tag(DateTime.now()));
+    return ErryKnopf(
+      icon: z == null ? LucideIcons300.flag : null,
+      label: z == null ? 'Abgabe' : 'Abgabe ${datumKurz(z)}',
+      farbe: z == null ? c.text3 : (vorbei ? c.ueberfaellig : c.text2),
+      hinweis: 'Abgabe',
+      onTap: () async {
+        final w = await datumWaehlen(context, titel: 'Abgabe', aktuell: z);
+        switch (w) {
+          case DatumGesetzt(:final datum):
+            await daten.speichernProjekt(projekt.kopie(zieldatum: datum));
+          case DatumEntfernt():
+            await daten.speichernProjekt(
+              projekt.kopie(zieldatumEntfernen: true),
+            );
+          case null:
+        }
+      },
     );
   }
 }

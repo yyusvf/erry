@@ -4,7 +4,9 @@ import 'package:erry/dienste.dart';
 import 'package:erry/main.dart';
 import 'package:erry/navigation.dart';
 import 'package:erry_data/erry_data.dart';
+import 'package:erry/datum.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -84,6 +86,54 @@ void main() {
     nav.papierkorb();
     await warten(t);
     expect(find.text('Papierkorb ist leer'), findsOneWidget);
+    await beenden(t, daten);
+  });
+
+  test('datumKurz', () {
+    final jetzt = DateTime(2026, 12, 1, 15); // Dienstag
+    expect(datumKurz(DateTime(2026, 12, 1), jetzt), 'heute');
+    expect(datumKurz(DateTime(2026, 12, 2), jetzt), 'morgen');
+    expect(datumKurz(DateTime(2026, 11, 30), jetzt), 'gestern');
+    expect(datumKurz(DateTime(2026, 12, 4), jetzt), 'Fr');
+    expect(datumKurz(DateTime(2026, 12, 18), jetzt), '18. Dez');
+    expect(datumKurz(DateTime(2027, 1, 18), jetzt), '18. Jan 2027');
+  });
+
+  testWidgets('Aufgaben: anlegen, Unteraufgabe, abhaken, Fortschritt', (
+    t,
+  ) async {
+    final (daten, nav) = await starten(t);
+    final b = (await t.runAsync(() => daten.neuerBereich('Uni')))!;
+    final p = (await t.runAsync(() => daten.neuesProjekt(b.id, 'Entwerfen')))!;
+    nav.uebersicht(p.id);
+    await warten(t);
+
+    Future<void> eintippen(String text) async {
+      await t.enterText(find.byKey(const ValueKey('feld:Aufgabe')), text);
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await warten(t);
+    }
+
+    await t.tap(find.text('Aufgabe'));
+    await warten(t);
+    await eintippen('Grundriss');
+    await eintippen('Collage');
+    expect(find.text('Grundriss'), findsOneWidget);
+    expect(find.text('Collage'), findsOneWidget);
+    expect(find.text('0/2'), findsOneWidget);
+
+    // Unteraufgabe direkt in der Datenbank, dann abhaken über die Oberfläche.
+    final alle = (await t.runAsync(() => daten.aufgaben(p.id).first))!;
+    final g = alle.firstWhere((a) => a.titel == 'Grundriss');
+    await t.runAsync(() => daten.neueAufgabe(p.id, 'Maße', elternId: g.id));
+    await warten(t);
+    expect(find.text('Maße'), findsOneWidget);
+    expect(find.text('0/1'), findsOneWidget); // Fortschritt der Aufgabe
+
+    await t.tap(find.byKey(const ValueKey('haken:Collage')));
+    await warten(t);
+    expect(find.text('1/2'), findsOneWidget);
+    expect(t.takeException(), isNull);
     await beenden(t, daten);
   });
 }

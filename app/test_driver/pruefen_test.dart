@@ -38,7 +38,30 @@ void main() {
     await d.tap(find.byValueKey('knopf:Anlegen'));
     await bild('uebersicht');
 
+    // Aufgaben eintippen (Enter legt an und bleibt offen).
+    await d.tap(find.byValueKey('knopf:+ Aufgabe'));
+    for (final a in ['Grundriss 1:50', 'Collage', 'Modell bauen']) {
+      await d.tap(find.byValueKey('feld:Aufgabe'));
+      await d.enterText(a);
+      await d.sendTextInputAction(TextInputAction.done);
+    }
+    await d.sendTextInputAction(TextInputAction.done); // leer = schließen
+    await d.tap(find.byValueKey('haken:Collage'));
+    // Titel antippen = direkt umbenennen.
+    await d.tap(find.byValueKey('aufgabe:Grundriss 1:50'));
+    await d.tap(find.byValueKey('feld:Titel'));
+    await d.enterText('Grundriss 1:50 zeichnen');
+    await d.sendTextInputAction(TextInputAction.done);
+    // Abgabe festlegen.
+    await d.tap(find.byValueKey('knopf:Abgabe'));
+    await bild('kalender');
+    await d.tap(find.byValueKey('knopf:Morgen'));
+    await bild('uebersicht_aufgaben');
+
     await d.tap(find.byValueKey('knopf:Neuer Text'));
+    await d.tap(find.byValueKey('knopf:Aufgaben'));
+    await bild('aufgaben_panel');
+    await d.tap(find.byValueKey('panel-schliessen'));
     await bild('text_seite_mit_tabs');
     await d.tap(find.byValueKey('knopf:zur Übersicht'));
 
