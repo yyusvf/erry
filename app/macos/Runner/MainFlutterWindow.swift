@@ -1,4 +1,5 @@
 import Cocoa
+import EventKit
 import FlutterMacOS
 
 class MainFlutterWindow: NSWindow {
@@ -6,6 +7,7 @@ class MainFlutterWindow: NSWindow {
   /// senkrecht mittig darin.
   private let topbarHoehe: CGFloat = 46
   private let ampelLinks: CGFloat = 16
+  private var kalender: ErryKalender?
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
@@ -14,6 +16,7 @@ class MainFlutterWindow: NSWindow {
     self.setFrame(windowFrame, display: true)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    kalender = ErryKalender(messenger: flutterViewController.engine.binaryMessenger)
 
     super.awakeFromNib()
 
@@ -55,5 +58,77 @@ class MainFlutterWindow: NSWindow {
         y: (topbarHoehe - knopf.frame.height) / 2
       ))
     }
+  }
+}
+
+/// Liest den Apple Kalender (EventKit) für Erry (KONZEPT.md, 8).
+/// Dart spricht über den Kanal „erry/kalender“:
+///   status   → "voll" | "verweigert" | "offen"
+///   zugriff  → Bool (fragt einmal nach der Erlaubnis)
+///   termine  → Liste von Terminen zwischen {von, bis} (Millisekunden)
+/// Ändert sich der Kalender, ruft das Modul „geaendert“ in Dart auf.
+final class ErryKalender {
+  private let store = EKEventStore()
+  private let kanal: FlutterMethodChannel
+
+  init(messenger: FlutterBinaryMessenger) {
+    kanal = FlutterMethodChannel(name: "erry/kalender", binaryMessenger: messenger)
+    kanal.setMethodCallHandler { [weak self] aufruf, antwort in
+      self?.behandeln(aufruf, antwort)
+    }
+    NotificationCenter.default.addObserver(
+      forName: .EKEventStoreChanged, object: store, queue: .main
+    ) { [weak self] _ in
+      self?.kanal.invokeMethod("geaendert", arguments: nil)
+    }
+  }
+
+  private func behandeln(_ aufruf: FlutterMethodCall, _ antwort: @escaping FlutterResult) {
+    switch aufruf.method {
+    case "status":
+      let s = EKEventStore.authorizationStatus(for: .event)
+      antwort(s == .fullAccess ? "voll" : (s == .notDetermined ? "offen" : "verweigert"))
+    case "zugriff":
+      store.requestFullAccessToEvents { ok, _ in
+        DispatchQueue.main.async { antwort(ok) }
+      }
+    case "termine":
+      guard let a = aufruf.arguments as? [String: Any],
+            let von = a["von"] as? Int, let bis = a["bis"] as? Int else {
+        antwort(FlutterError(code: "argumente", message: "von/bis fehlen", details: nil))
+        return
+      }
+      let suche = store.predicateForEvents(
+        withStart: Date(timeIntervalSince1970: Double(von) / 1000),
+        end: Date(timeIntervalSince1970: Double(bis) / 1000),
+        calendars: nil)
+      antwort(store.events(matching: suche).map(Self.alsKarte))
+    default:
+      antwort(FlutterMethodNotImplemented)
+    }
+  }
+
+  private static func alsKarte(_ e: EKEvent) -> [String: Any] {
+    let anfang = Int(e.startDate.timeIntervalSince1970 * 1000)
+    // Die externe Kennung ist auf Mac und iPhone gleich; der Beginn
+    // unterscheidet die Vorkommen einer Serie.
+    let basis = e.calendarItemExternalIdentifier ?? e.eventIdentifier ?? UUID().uuidString
+    var farbe = ""
+    if let c = e.calendar.cgColor?.converted(
+         to: CGColorSpace(name: CGColorSpace.sRGB)!, intent: .defaultIntent, options: nil
+       )?.components, c.count >= 3 {
+      farbe = String(format: "#%02X%02X%02X",
+                     Int(c[0] * 255), Int(c[1] * 255), Int(c[2] * 255))
+    }
+    return [
+      "id": "\(basis)@\(anfang)",
+      "titel": e.title ?? "",
+      "start": anfang,
+      "ende": Int(e.endDate.timeIntervalSince1970 * 1000),
+      "ganztaegig": e.isAllDay,
+      "ort": e.location ?? "",
+      "kalender": e.calendar.title,
+      "farbe": farbe,
+    ]
   }
 }

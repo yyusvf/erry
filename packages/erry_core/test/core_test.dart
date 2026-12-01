@@ -132,4 +132,31 @@ void main() {
     expect(r.passt('Grundlagen Möbelentwurf', 'Arbeit'), isFalse);
     expect(r.passt('Marketing', 'Privat'), isFalse);
   });
+
+  test('Termin einem Projekt zuordnen: von Hand vor Regel', () {
+    final t = Termin(
+      id: 'k1@1',
+      titel: 'Korrektur Entwerfen',
+      start: DateTime(2026, 12, 2, 10),
+      ende: DateTime(2026, 12, 2, 12),
+      kalender: 'Uni',
+    );
+    const leer = KalenderRegel(id: 'x', projektId: 'falsch');
+    const regel = KalenderRegel(
+      id: 'r',
+      projektId: 'e3',
+      stichworte: ['korrektur'],
+    );
+    expect(leer.passt(t.titel, t.kalender), isFalse);
+    expect(projektFuerTermin(t, [leer, regel]), 'e3');
+    expect(
+      projektFuerTermin(t, [
+        regel,
+        const KalenderRegel(id: 'h', projektId: 'gym', terminId: 'k1@1'),
+      ]),
+      'gym',
+    );
+    expect(t.amTag(DateTime(2026, 12, 2)), isTrue);
+    expect(t.amTag(DateTime(2026, 12, 3)), isFalse);
+  });
 }

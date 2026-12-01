@@ -78,7 +78,7 @@ void main() {
 
   testWidgets('Seitenleiste ein- und ausklappen, Heute, Papierkorb', (t) async {
     final (daten, nav) = await starten(t);
-    expect(find.text('Hier steht bald dein Tag'), findsOneWidget);
+    expect(find.text('Nichts geplant'), findsOneWidget);
     nav.seitenleisteUmschalten();
     await warten(t);
     expect(nav.seitenleiste, isFalse);

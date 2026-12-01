@@ -49,6 +49,9 @@ String datumKurz(DateTime d, [DateTime? jetzt]) {
   return '${t.day}. ${_monate[t.month - 1]}$jahr';
 }
 
+/// „3. Dez“ ohne Jahr.
+String tagUndMonat(DateTime d) => '${d.day}. ${_monate[d.month - 1]}';
+
 /// Was ein Datums-Dialog zurückgibt.
 sealed class DatumWahl {
   const DatumWahl();

@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:erry/datum.dart';
 import 'package:erry/dienste.dart';
 import 'package:erry/main.dart';
 import 'package:erry/navigation.dart';
@@ -149,4 +150,127 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
   }
+
+  testWidgets('Bilder Heute und Übersicht mit Terminen', (t) async {
+    t.view.physicalSize = const Size(2400, 1500);
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    final daten = (await t.runAsync(
+      () => ErryDaten.oeffnen(ErryDatenbank(NativeDatabase.memory())),
+    ))!;
+    final dienste = Dienste.ohneGoogle(daten);
+    final nav = Navigation(dienste);
+    final k = GlobalKey();
+    final heute = tag(DateTime.now());
+    DateTime um(int tage, int h, [int m = 0]) =>
+        heute.add(Duration(days: tage, hours: h, minutes: m));
+    late Projekt e3;
+    late Seite s;
+    await t.runAsync(() async {
+      final uni = await daten.neuerBereich('Uni');
+      final leben = await daten.neuerBereich('Leben');
+      e3 = await daten.neuesProjekt(uni.id, 'Entwerfen 3', farbe: 0);
+      final bk = await daten.neuesProjekt(uni.id, 'Baukonstruktion', farbe: 2);
+      final gym = await daten.neuesProjekt(leben.id, 'Gym', farbe: 4);
+      s = await daten.neueSeite(e3.id, SeitenArt.board, 'Moodboard');
+      await daten.neueSeite(e3.id, SeitenArt.text, 'Recherche');
+      await daten.neueRegel(e3.id, stichworte: ['Entwerfen', 'Korrektur']);
+      await daten.neueRegel(bk.id, stichworte: ['Baukon']);
+      await daten.neueRegel(gym.id, kalender: 'Privat', stichworte: ['Gym']);
+      final a1 = await daten.neueAufgabe(e3.id, 'Grundriss 1:50');
+      await daten.speichernAufgabe(
+        a1.kopie(faelligAm: heute.subtract(const Duration(days: 1))),
+      );
+      final a2 = await daten.neueAufgabe(e3.id, 'Collage Material');
+      await daten.speichernAufgabe(a2.kopie(geplantFuer: heute));
+      final a3 = await daten.neueAufgabe(bk.id, 'Detail 1:5 nachzeichnen');
+      await daten.speichernAufgabe(
+        a3.kopie(faelligAm: heute.add(const Duration(days: 2))),
+      );
+      final a4 = await daten.neueAufgabe(gym.id, 'Trainingsplan anpassen');
+      await daten.speichernAufgabe(a4.kopie(geplantFuer: heute));
+      await daten.termineSpiegeln(
+        [
+          Termin(
+            id: '1',
+            titel: 'Baukon Vorlesung',
+            start: um(0, 8, 15),
+            ende: um(0, 9, 45),
+            ort: 'Hörsaal 2',
+            kalender: 'Uni',
+          ),
+          Termin(
+            id: '2',
+            titel: 'Korrektur Entwerfen',
+            start: um(0, 14),
+            ende: um(0, 16),
+            ort: 'Atelier',
+            kalender: 'Uni',
+          ),
+          Termin(
+            id: '3',
+            titel: 'Gym',
+            start: um(0, 19),
+            ende: um(0, 20, 30),
+            kalender: 'Privat',
+          ),
+          Termin(
+            id: '4',
+            titel: 'Entwerfen Plenum',
+            start: um(1, 10),
+            ende: um(1, 12),
+            kalender: 'Uni',
+          ),
+          Termin(
+            id: '5',
+            titel: 'Geburtstag Lea',
+            start: um(3, 0),
+            ende: um(4, 0),
+            ganztaegig: true,
+            kalender: 'Privat',
+          ),
+          Termin(
+            id: '6',
+            titel: 'Korrektur Entwerfen',
+            start: um(7, 14),
+            ende: um(7, 16),
+            kalender: 'Uni',
+          ),
+        ],
+        von: heute,
+        bis: heute.add(const Duration(days: 56)),
+      );
+    });
+
+    await t.pumpWidget(
+      RepaintBoundary(
+        key: k,
+        child: ErryApp(
+          dienste: dienste,
+          navigation: nav,
+          modus: Brightness.light,
+        ),
+      ),
+    );
+    await warten(t);
+    await warten(t);
+    await bild(t, k, 'heute');
+
+    nav.uebersicht(e3.id);
+    await warten(t);
+    await warten(t);
+    await bild(t, k, 'uebersicht_termine');
+
+    nav.seiteOeffnen(e3.id, s.id);
+    await warten(t);
+    await t.tap(find.byKey(const ValueKey('knopf:Termine')));
+    await warten(t);
+    await warten(t);
+    await bild(t, k, 'termin_panel');
+
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 1));
+    debugDefaultTargetPlatformOverride = null;
+  });
 }

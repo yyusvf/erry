@@ -83,7 +83,25 @@ Future<void> zeileSchreiben(
               projektId: r.projektId,
               kalender: Value(r.kalender),
               stichworte: Value(r.stichworte),
+              terminId: Value(r.terminId),
               geloeschtAm: Value(r.geloeschtAm),
+            ),
+          );
+    case Kodierung.termin:
+      final t = Kodierung.zuTermin(id, f);
+      await db
+          .into(db.termine)
+          .insertOnConflictUpdate(
+            TermineCompanion.insert(
+              id: t.id,
+              titel: t.titel,
+              start: t.start,
+              ende: t.ende,
+              ganztaegig: Value(t.ganztaegig),
+              ort: Value(t.ort),
+              kalender: Value(t.kalender),
+              farbe: Value(t.farbe),
+              geloeschtAm: Value(t.geloeschtAm),
             ),
           );
   }
@@ -167,6 +185,7 @@ Future<List<(String, String, Map<String, Object?>)>> alleZeilenAlsFelder(
           projektId: z.projektId,
           kalender: z.kalender,
           stichworte: z.stichworte,
+          terminId: z.terminId,
           geloeschtAm: z.geloeschtAm,
         ),
       ),

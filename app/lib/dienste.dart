@@ -6,6 +6,8 @@ import 'package:erry_data/erry_data.dart';
 import 'package:erry_drive/erry_drive.dart';
 import 'package:flutter/foundation.dart';
 
+import 'kalender/kalender_dienst.dart';
+
 /// Wie es um den Sync steht – für die Anzeige unten in der Seitenleiste.
 enum SyncPhase { nichtVerbunden, aktuell, gleichtAb, offline, fehler }
 
@@ -23,10 +25,14 @@ class SyncZustand {
 
 /// Alles, was die App im Hintergrund braucht: Daten, Anmeldung, Sync.
 class Dienste {
-  Dienste._(this.daten, this.zugang);
+  Dienste._(this.daten, this.zugang, {bool kalender = true})
+    : kalender = KalenderDienst(daten, aktiv: kalender);
 
   final ErryDaten daten;
   final GoogleZugang? zugang;
+
+  /// Apple Kalender (Mac, iPhone); auf Windows nur gespiegelt.
+  final KalenderDienst kalender;
   final zustand = ValueNotifier(const SyncZustand(SyncPhase.nichtVerbunden));
 
   DriveAblage? _ablage;
@@ -58,7 +64,9 @@ class Dienste {
     final zugang = google && projekt.vollstaendig
         ? GoogleZugang(projekt)
         : null;
-    final d = Dienste._(daten, zugang);
+    // Die Prüffassung liest nie deinen echten Kalender.
+    final d = Dienste._(daten, zugang, kalender: datenbank == 'erry');
+    unawaited(d.kalender.starten());
     try {
       if (await zugang?.wiederherstellen() ?? false) d._verbunden();
     } catch (_) {
@@ -69,7 +77,8 @@ class Dienste {
 
   /// Für Tests: ohne Google, mit fertiger Datenbank.
   @visibleForTesting
-  static Dienste ohneGoogle(ErryDaten daten) => Dienste._(daten, null);
+  static Dienste ohneGoogle(ErryDaten daten) =>
+      Dienste._(daten, null, kalender: false);
 
   bool get angemeldet => zugang?.angemeldet ?? false;
 

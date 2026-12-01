@@ -1,0 +1,1080 @@
+{
+  "_meta": {
+    "description": "This file contains a serialized version of schema entities for drift.",
+    "version": "1.3.0"
+  },
+  "options": {
+    "store_date_time_values_as_text": true
+  },
+  "entities": [
+    {
+      "id": 0,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "bereiche",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "name",
+            "getter_name": "name",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "reihenfolge",
+            "getter_name": "reihenfolge",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "geloescht_am",
+            "getter_name": "geloeschtAm",
+            "moor_type": "dateTime",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": 1,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "projekte",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "bereich_id",
+            "getter_name": "bereichId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "name",
+            "getter_name": "name",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "farbe",
+            "getter_name": "farbe",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "reihenfolge",
+            "getter_name": "reihenfolge",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "zieldatum",
+            "getter_name": "zieldatum",
+            "moor_type": "dateTime",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "geloescht_am",
+            "getter_name": "geloeschtAm",
+            "moor_type": "dateTime",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "seiten",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "projekt_id",
+            "getter_name": "projektId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "art",
+            "getter_name": "art",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EnumNameConverter<SeitenArt>(SeitenArt.values)",
+              "dart_type_name": "SeitenArt"
+            }
+          },
+          {
+            "name": "titel",
+            "getter_name": "titel",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "reihenfolge",
+            "getter_name": "reihenfolge",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "geloescht_am",
+            "getter_name": "geloeschtAm",
+            "moor_type": "dateTime",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "aufgaben",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "projekt_id",
+            "getter_name": "projektId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "eltern_id",
+            "getter_name": "elternId",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "titel",
+            "getter_name": "titel",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "notiz",
+            "getter_name": "notiz",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('\\'\\'')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "faellig_am",
+            "getter_name": "faelligAm",
+            "moor_type": "dateTime",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "geplant_fuer",
+            "getter_name": "geplantFuer",
+            "moor_type": "dateTime",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "erledigt_am",
+            "getter_name": "erledigtAm",
+            "moor_type": "dateTime",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "reihenfolge",
+            "getter_name": "reihenfolge",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "geloescht_am",
+            "getter_name": "geloeschtAm",
+            "moor_type": "dateTime",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "kalender_regeln",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "projekt_id",
+            "getter_name": "projektId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "kalender",
+            "getter_name": "kalender",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "stichworte",
+            "getter_name": "stichworte",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('\\'[]\\'')",
+            "default_client_dart": null,
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const ListeAlsJson()",
+              "dart_type_name": "List<String>"
+            }
+          },
+          {
+            "name": "termin_id",
+            "getter_name": "terminId",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "geloescht_am",
+            "getter_name": "geloeschtAm",
+            "moor_type": "dateTime",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "termine",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "titel",
+            "getter_name": "titel",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "start",
+            "getter_name": "start",
+            "moor_type": "dateTime",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "ende",
+            "getter_name": "ende",
+            "moor_type": "dateTime",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "ganztaegig",
+            "getter_name": "ganztaegig",
+            "moor_type": "bool",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "CHECK (\"ganztaegig\" IN (0, 1))",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "CHECK (\"ganztaegig\" IN (0, 1))"
+            },
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "ort",
+            "getter_name": "ort",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('\\'\\'')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "kalender",
+            "getter_name": "kalender",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('\\'\\'')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "farbe",
+            "getter_name": "farbe",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('\\'\\'')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "geloescht_am",
+            "getter_name": "geloeschtAm",
+            "moor_type": "dateTime",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "felder",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "tabelle",
+            "getter_name": "tabelle",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "eintrag",
+            "getter_name": "eintrag",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "feld",
+            "getter_name": "feld",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "wert",
+            "getter_name": "wert",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "hlc",
+            "getter_name": "hlc",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "tabelle",
+          "eintrag",
+          "feld"
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "ausgang",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "nr",
+            "getter_name": "nr",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "PRIMARY KEY AUTOINCREMENT",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "PRIMARY KEY AUTOINCREMENT"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "aenderung",
+            "getter_name": "aenderung",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 8,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "sync_werte",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "schluessel",
+            "getter_name": "schluessel",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "wert",
+            "getter_name": "wert",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "schluessel"
+        ]
+      }
+    },
+    {
+      "id": 9,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "fassungen",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "tabelle",
+            "getter_name": "tabelle",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "eintrag",
+            "getter_name": "eintrag",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "hlc",
+            "getter_name": "hlc",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "basis",
+            "getter_name": "basis",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "wert",
+            "getter_name": "wert",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "tabelle",
+          "eintrag",
+          "hlc"
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "references": [
+        1
+      ],
+      "type": "index",
+      "data": {
+        "on": 1,
+        "name": "projekte_bereich",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "bereich_id",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "references": [
+        2
+      ],
+      "type": "index",
+      "data": {
+        "on": 2,
+        "name": "seiten_projekt",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "projekt_id",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "references": [
+        3
+      ],
+      "type": "index",
+      "data": {
+        "on": 3,
+        "name": "aufgaben_projekt",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "projekt_id",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "references": [
+        3
+      ],
+      "type": "index",
+      "data": {
+        "on": 3,
+        "name": "aufgaben_faellig",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "faellig_am",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "references": [
+        3
+      ],
+      "type": "index",
+      "data": {
+        "on": 3,
+        "name": "aufgaben_geplant",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "geplant_fuer",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "references": [
+        4
+      ],
+      "type": "index",
+      "data": {
+        "on": 4,
+        "name": "regeln_projekt",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "projekt_id",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "references": [
+        5
+      ],
+      "type": "index",
+      "data": {
+        "on": 5,
+        "name": "termine_start",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "start",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 17,
+      "references": [
+        6
+      ],
+      "type": "index",
+      "data": {
+        "on": 6,
+        "name": "felder_eintrag",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "tabelle",
+            "order_by": null
+          },
+          {
+            "column": "eintrag",
+            "order_by": null
+          }
+        ]
+      }
+    }
+  ],
+  "fixed_sql": [
+    {
+      "name": "bereiche",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"bereiche\" (\"id\" TEXT NOT NULL, \"name\" TEXT NOT NULL, \"reihenfolge\" TEXT NOT NULL, \"geloescht_am\" TEXT NULL, PRIMARY KEY (\"id\"));"
+        }
+      ]
+    },
+    {
+      "name": "projekte",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"projekte\" (\"id\" TEXT NOT NULL, \"bereich_id\" TEXT NOT NULL, \"name\" TEXT NOT NULL, \"farbe\" INTEGER NOT NULL, \"reihenfolge\" TEXT NOT NULL, \"zieldatum\" TEXT NULL, \"geloescht_am\" TEXT NULL, PRIMARY KEY (\"id\"));"
+        }
+      ]
+    },
+    {
+      "name": "seiten",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"seiten\" (\"id\" TEXT NOT NULL, \"projekt_id\" TEXT NOT NULL, \"art\" TEXT NOT NULL, \"titel\" TEXT NOT NULL, \"reihenfolge\" TEXT NOT NULL, \"geloescht_am\" TEXT NULL, PRIMARY KEY (\"id\"));"
+        }
+      ]
+    },
+    {
+      "name": "aufgaben",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"aufgaben\" (\"id\" TEXT NOT NULL, \"projekt_id\" TEXT NOT NULL, \"eltern_id\" TEXT NULL, \"titel\" TEXT NOT NULL, \"notiz\" TEXT NOT NULL DEFAULT '', \"faellig_am\" TEXT NULL, \"geplant_fuer\" TEXT NULL, \"erledigt_am\" TEXT NULL, \"reihenfolge\" TEXT NOT NULL, \"geloescht_am\" TEXT NULL, PRIMARY KEY (\"id\"));"
+        }
+      ]
+    },
+    {
+      "name": "kalender_regeln",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"kalender_regeln\" (\"id\" TEXT NOT NULL, \"projekt_id\" TEXT NOT NULL, \"kalender\" TEXT NULL, \"stichworte\" TEXT NOT NULL DEFAULT '[]', \"termin_id\" TEXT NULL, \"geloescht_am\" TEXT NULL, PRIMARY KEY (\"id\"));"
+        }
+      ]
+    },
+    {
+      "name": "termine",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"termine\" (\"id\" TEXT NOT NULL, \"titel\" TEXT NOT NULL, \"start\" TEXT NOT NULL, \"ende\" TEXT NOT NULL, \"ganztaegig\" INTEGER NOT NULL DEFAULT 0 CHECK (\"ganztaegig\" IN (0, 1)), \"ort\" TEXT NOT NULL DEFAULT '', \"kalender\" TEXT NOT NULL DEFAULT '', \"farbe\" TEXT NOT NULL DEFAULT '', \"geloescht_am\" TEXT NULL, PRIMARY KEY (\"id\"));"
+        }
+      ]
+    },
+    {
+      "name": "felder",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"felder\" (\"tabelle\" TEXT NOT NULL, \"eintrag\" TEXT NOT NULL, \"feld\" TEXT NOT NULL, \"wert\" TEXT NOT NULL, \"hlc\" TEXT NOT NULL, PRIMARY KEY (\"tabelle\", \"eintrag\", \"feld\"));"
+        }
+      ]
+    },
+    {
+      "name": "ausgang",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"ausgang\" (\"nr\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"aenderung\" TEXT NOT NULL);"
+        }
+      ]
+    },
+    {
+      "name": "sync_werte",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"sync_werte\" (\"schluessel\" TEXT NOT NULL, \"wert\" TEXT NOT NULL, PRIMARY KEY (\"schluessel\"));"
+        }
+      ]
+    },
+    {
+      "name": "fassungen",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"fassungen\" (\"tabelle\" TEXT NOT NULL, \"eintrag\" TEXT NOT NULL, \"hlc\" TEXT NOT NULL, \"basis\" TEXT NOT NULL, \"wert\" TEXT NOT NULL, PRIMARY KEY (\"tabelle\", \"eintrag\", \"hlc\"));"
+        }
+      ]
+    },
+    {
+      "name": "projekte_bereich",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX projekte_bereich ON projekte (bereich_id)"
+        }
+      ]
+    },
+    {
+      "name": "seiten_projekt",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX seiten_projekt ON seiten (projekt_id)"
+        }
+      ]
+    },
+    {
+      "name": "aufgaben_projekt",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX aufgaben_projekt ON aufgaben (projekt_id)"
+        }
+      ]
+    },
+    {
+      "name": "aufgaben_faellig",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX aufgaben_faellig ON aufgaben (faellig_am)"
+        }
+      ]
+    },
+    {
+      "name": "aufgaben_geplant",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX aufgaben_geplant ON aufgaben (geplant_fuer)"
+        }
+      ]
+    },
+    {
+      "name": "regeln_projekt",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX regeln_projekt ON kalender_regeln (projekt_id)"
+        }
+      ]
+    },
+    {
+      "name": "termine_start",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX termine_start ON termine (start)"
+        }
+      ]
+    },
+    {
+      "name": "felder_eintrag",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX felder_eintrag ON felder (tabelle, eintrag)"
+        }
+      ]
+    }
+  ]
+}

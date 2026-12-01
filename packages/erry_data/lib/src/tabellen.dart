@@ -77,6 +77,28 @@ class KalenderRegeln extends Table {
   TextColumn get kalender => text().nullable()();
   TextColumn get stichworte =>
       text().map(const ListeAlsJson()).withDefault(const Constant('[]'))();
+
+  /// Ab Schema 3: Zuordnung eines einzelnen Termins von Hand.
+  TextColumn get terminId => text().nullable()();
+  DateTimeColumn get geloeschtAm => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Gespiegelte Termine aus dem Apple Kalender (ab Schema 3). Mac und iPhone
+/// schreiben sie, Windows liest sie (KONZEPT.md, 8).
+@DataClassName('TerminZeile')
+@TableIndex(name: 'termine_start', columns: {#start})
+class Termine extends Table {
+  TextColumn get id => text()();
+  TextColumn get titel => text()();
+  DateTimeColumn get start => dateTime()();
+  DateTimeColumn get ende => dateTime()();
+  BoolColumn get ganztaegig => boolean().withDefault(const Constant(false))();
+  TextColumn get ort => text().withDefault(const Constant(''))();
+  TextColumn get kalender => text().withDefault(const Constant(''))();
+  TextColumn get farbe => text().withDefault(const Constant(''))();
   DateTimeColumn get geloeschtAm => dateTime().nullable()();
 
   @override

@@ -117,10 +117,34 @@ class ErryDaten {
           .watch()
           .map((z) => z.map(_aufgabe).toList());
 
+  /// Alle Aufgaben aller Projekte (ohne Papierkorb), für „Heute“.
+  Stream<List<Aufgabe>> alleAufgaben() =>
+      (db.select(db.aufgaben)
+            ..where((t) => t.geloeschtAm.isNull())
+            ..orderBy([(t) => OrderingTerm(expression: t.reihenfolge)]))
+          .watch()
+          .map((z) => z.map(_aufgabe).toList());
+
   Stream<List<KalenderRegel>> kalenderRegeln() =>
       (db.select(db.kalenderRegeln)..where((t) => t.geloeschtAm.isNull()))
           .watch()
           .map((z) => z.map(_regel).toList());
+
+  /// Termine, die (teilweise) zwischen [von] und [bis] liegen, nach Beginn.
+  Stream<List<Termin>> termine({
+    required DateTime von,
+    required DateTime bis,
+  }) =>
+      (db.select(db.termine)
+            ..where(
+              (t) =>
+                  t.geloeschtAm.isNull() &
+                  t.start.isSmallerThanValue(bis) &
+                  t.ende.isBiggerThanValue(von),
+            )
+            ..orderBy([(t) => OrderingTerm(expression: t.start)]))
+          .watch()
+          .map((z) => z.map(_termin).toList());
 
   /// Schlüssel für ein neues Element am Ende einer Liste.
   Future<String> reihenfolgeAmEnde<T extends Table, D>(
@@ -237,6 +261,84 @@ class ErryDaten {
   // ---------------------------------------------------------------------
   // Papierkorb (KONZEPT.md, 9): nie endgültig löschen
   // ---------------------------------------------------------------------
+
+  /// Neue Kalender-Regel für ein Projekt.
+  Future<KalenderRegel> neueRegel(
+    String projektId, {
+    String? kalender,
+    List<String> stichworte = const [],
+  }) async {
+    final r = KalenderRegel(
+      id: neueId(),
+      projektId: projektId,
+      kalender: kalender,
+      stichworte: stichworte,
+    );
+    await speichernRegel(r);
+    return r;
+  }
+
+  /// Ordnet einen Termin von Hand einem Projekt zu (`null` = Zuordnung von
+  /// Hand lösen; dann gelten wieder die Regeln).
+  Future<void> terminZuordnen(String terminId, String? projektId) =>
+      db.transaction(() async {
+        final alt =
+            await (db.select(db.kalenderRegeln)..where(
+                  (t) => t.terminId.equals(terminId) & t.geloeschtAm.isNull(),
+                ))
+                .get();
+        for (final z in alt) {
+          final r = _regel(z);
+          await speichernRegel(r.kopie(geloeschtAm: _uhr()));
+        }
+        if (projektId != null) {
+          await speichernRegel(
+            KalenderRegel(
+              id: neueId(),
+              projektId: projektId,
+              terminId: terminId,
+            ),
+          );
+        }
+      });
+
+  /// Spiegelt die Termine aus dem Apple Kalender für den Zeitraum [von] bis
+  /// [bis] in den Sync (KONZEPT.md, 8). Geschrieben wird nur Geändertes;
+  /// was im Zeitraum nicht mehr im Kalender steht, wird als entfallen
+  /// markiert.
+  Future<int> termineSpiegeln(
+    List<Termin> aktuell, {
+    required DateTime von,
+    required DateTime bis,
+  }) => db.transaction(() async {
+    final bisher = {
+      for (final z
+          in await (db.select(db.termine)..where(
+                (t) =>
+                    t.start.isSmallerThanValue(bis) &
+                    t.ende.isBiggerThanValue(von),
+              ))
+              .get())
+        z.id: _termin(z),
+    };
+    var geschrieben = 0;
+    final ids = <String>{};
+    for (final t in aktuell) {
+      ids.add(t.id);
+      final b = bisher[t.id];
+      if (b != null && b.gleich(t)) continue;
+      await sync.setzen(Kodierung.termin, t.id, Kodierung.vonTermin(t));
+      geschrieben++;
+    }
+    for (final b in bisher.values) {
+      if (ids.contains(b.id) || b.geloeschtAm != null) continue;
+      await sync.setzen(Kodierung.termin, b.id, {
+        'geloeschtAm': _uhr().toIso8601String(),
+      });
+      geschrieben++;
+    }
+    return geschrieben;
+  });
 
   /// Aktueller Inhalt einer Text-Seite; `null`, solange noch nie
   /// gespeichert wurde.
@@ -442,6 +544,19 @@ class ErryDaten {
     projektId: z.projektId,
     kalender: z.kalender,
     stichworte: z.stichworte,
+    terminId: z.terminId,
+    geloeschtAm: z.geloeschtAm,
+  );
+
+  Termin _termin(TerminZeile z) => Termin(
+    id: z.id,
+    titel: z.titel,
+    start: z.start,
+    ende: z.ende,
+    ganztaegig: z.ganztaegig,
+    ort: z.ort,
+    kalender: z.kalender,
+    farbe: z.farbe,
     geloeschtAm: z.geloeschtAm,
   );
 }

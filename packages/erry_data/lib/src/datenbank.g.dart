@@ -1884,6 +1884,17 @@ class $KalenderRegelnTable extends KalenderRegeln
         requiredDuringInsert: false,
         defaultValue: const Constant('[]'),
       ).withConverter<List<String>>($KalenderRegelnTable.$converterstichworte);
+  static const VerificationMeta _terminIdMeta = const VerificationMeta(
+    'terminId',
+  );
+  @override
+  late final GeneratedColumn<String> terminId = GeneratedColumn<String>(
+    'termin_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _geloeschtAmMeta = const VerificationMeta(
     'geloeschtAm',
   );
@@ -1901,6 +1912,7 @@ class $KalenderRegelnTable extends KalenderRegeln
     projektId,
     kalender,
     stichworte,
+    terminId,
     geloeschtAm,
   ];
   @override
@@ -1932,6 +1944,12 @@ class $KalenderRegelnTable extends KalenderRegeln
       context.handle(
         _kalenderMeta,
         kalender.isAcceptableOrUnknown(data['kalender']!, _kalenderMeta),
+      );
+    }
+    if (data.containsKey('termin_id')) {
+      context.handle(
+        _terminIdMeta,
+        terminId.isAcceptableOrUnknown(data['termin_id']!, _terminIdMeta),
       );
     }
     if (data.containsKey('geloescht_am')) {
@@ -1970,6 +1988,10 @@ class $KalenderRegelnTable extends KalenderRegeln
           data['${effectivePrefix}stichworte'],
         )!,
       ),
+      terminId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}termin_id'],
+      ),
       geloeschtAm: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}geloescht_am'],
@@ -1992,12 +2014,16 @@ class KalenderRegelZeile extends DataClass
   final String projektId;
   final String? kalender;
   final List<String> stichworte;
+
+  /// Ab Schema 3: Zuordnung eines einzelnen Termins von Hand.
+  final String? terminId;
   final DateTime? geloeschtAm;
   const KalenderRegelZeile({
     required this.id,
     required this.projektId,
     this.kalender,
     required this.stichworte,
+    this.terminId,
     this.geloeschtAm,
   });
   @override
@@ -2013,6 +2039,9 @@ class KalenderRegelZeile extends DataClass
         $KalenderRegelnTable.$converterstichworte.toSql(stichworte),
       );
     }
+    if (!nullToAbsent || terminId != null) {
+      map['termin_id'] = Variable<String>(terminId);
+    }
     if (!nullToAbsent || geloeschtAm != null) {
       map['geloescht_am'] = Variable<DateTime>(geloeschtAm);
     }
@@ -2027,6 +2056,9 @@ class KalenderRegelZeile extends DataClass
           ? const Value.absent()
           : Value(kalender),
       stichworte: Value(stichworte),
+      terminId: terminId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(terminId),
       geloeschtAm: geloeschtAm == null && nullToAbsent
           ? const Value.absent()
           : Value(geloeschtAm),
@@ -2043,6 +2075,7 @@ class KalenderRegelZeile extends DataClass
       projektId: serializer.fromJson<String>(json['projektId']),
       kalender: serializer.fromJson<String?>(json['kalender']),
       stichworte: serializer.fromJson<List<String>>(json['stichworte']),
+      terminId: serializer.fromJson<String?>(json['terminId']),
       geloeschtAm: serializer.fromJson<DateTime?>(json['geloeschtAm']),
     );
   }
@@ -2054,6 +2087,7 @@ class KalenderRegelZeile extends DataClass
       'projektId': serializer.toJson<String>(projektId),
       'kalender': serializer.toJson<String?>(kalender),
       'stichworte': serializer.toJson<List<String>>(stichworte),
+      'terminId': serializer.toJson<String?>(terminId),
       'geloeschtAm': serializer.toJson<DateTime?>(geloeschtAm),
     };
   }
@@ -2063,12 +2097,14 @@ class KalenderRegelZeile extends DataClass
     String? projektId,
     Value<String?> kalender = const Value.absent(),
     List<String>? stichworte,
+    Value<String?> terminId = const Value.absent(),
     Value<DateTime?> geloeschtAm = const Value.absent(),
   }) => KalenderRegelZeile(
     id: id ?? this.id,
     projektId: projektId ?? this.projektId,
     kalender: kalender.present ? kalender.value : this.kalender,
     stichworte: stichworte ?? this.stichworte,
+    terminId: terminId.present ? terminId.value : this.terminId,
     geloeschtAm: geloeschtAm.present ? geloeschtAm.value : this.geloeschtAm,
   );
   KalenderRegelZeile copyWithCompanion(KalenderRegelnCompanion data) {
@@ -2079,6 +2115,7 @@ class KalenderRegelZeile extends DataClass
       stichworte: data.stichworte.present
           ? data.stichworte.value
           : this.stichworte,
+      terminId: data.terminId.present ? data.terminId.value : this.terminId,
       geloeschtAm: data.geloeschtAm.present
           ? data.geloeschtAm.value
           : this.geloeschtAm,
@@ -2092,6 +2129,7 @@ class KalenderRegelZeile extends DataClass
           ..write('projektId: $projektId, ')
           ..write('kalender: $kalender, ')
           ..write('stichworte: $stichworte, ')
+          ..write('terminId: $terminId, ')
           ..write('geloeschtAm: $geloeschtAm')
           ..write(')'))
         .toString();
@@ -2099,7 +2137,7 @@ class KalenderRegelZeile extends DataClass
 
   @override
   int get hashCode =>
-      Object.hash(id, projektId, kalender, stichworte, geloeschtAm);
+      Object.hash(id, projektId, kalender, stichworte, terminId, geloeschtAm);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2108,6 +2146,7 @@ class KalenderRegelZeile extends DataClass
           other.projektId == this.projektId &&
           other.kalender == this.kalender &&
           other.stichworte == this.stichworte &&
+          other.terminId == this.terminId &&
           other.geloeschtAm == this.geloeschtAm);
 }
 
@@ -2116,6 +2155,7 @@ class KalenderRegelnCompanion extends UpdateCompanion<KalenderRegelZeile> {
   final Value<String> projektId;
   final Value<String?> kalender;
   final Value<List<String>> stichworte;
+  final Value<String?> terminId;
   final Value<DateTime?> geloeschtAm;
   final Value<int> rowid;
   const KalenderRegelnCompanion({
@@ -2123,6 +2163,7 @@ class KalenderRegelnCompanion extends UpdateCompanion<KalenderRegelZeile> {
     this.projektId = const Value.absent(),
     this.kalender = const Value.absent(),
     this.stichworte = const Value.absent(),
+    this.terminId = const Value.absent(),
     this.geloeschtAm = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -2131,6 +2172,7 @@ class KalenderRegelnCompanion extends UpdateCompanion<KalenderRegelZeile> {
     required String projektId,
     this.kalender = const Value.absent(),
     this.stichworte = const Value.absent(),
+    this.terminId = const Value.absent(),
     this.geloeschtAm = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -2140,6 +2182,7 @@ class KalenderRegelnCompanion extends UpdateCompanion<KalenderRegelZeile> {
     Expression<String>? projektId,
     Expression<String>? kalender,
     Expression<String>? stichworte,
+    Expression<String>? terminId,
     Expression<DateTime>? geloeschtAm,
     Expression<int>? rowid,
   }) {
@@ -2148,6 +2191,7 @@ class KalenderRegelnCompanion extends UpdateCompanion<KalenderRegelZeile> {
       if (projektId != null) 'projekt_id': projektId,
       if (kalender != null) 'kalender': kalender,
       if (stichworte != null) 'stichworte': stichworte,
+      if (terminId != null) 'termin_id': terminId,
       if (geloeschtAm != null) 'geloescht_am': geloeschtAm,
       if (rowid != null) 'rowid': rowid,
     });
@@ -2158,6 +2202,7 @@ class KalenderRegelnCompanion extends UpdateCompanion<KalenderRegelZeile> {
     Value<String>? projektId,
     Value<String?>? kalender,
     Value<List<String>>? stichworte,
+    Value<String?>? terminId,
     Value<DateTime?>? geloeschtAm,
     Value<int>? rowid,
   }) {
@@ -2166,6 +2211,7 @@ class KalenderRegelnCompanion extends UpdateCompanion<KalenderRegelZeile> {
       projektId: projektId ?? this.projektId,
       kalender: kalender ?? this.kalender,
       stichworte: stichworte ?? this.stichworte,
+      terminId: terminId ?? this.terminId,
       geloeschtAm: geloeschtAm ?? this.geloeschtAm,
       rowid: rowid ?? this.rowid,
     );
@@ -2188,6 +2234,9 @@ class KalenderRegelnCompanion extends UpdateCompanion<KalenderRegelZeile> {
         $KalenderRegelnTable.$converterstichworte.toSql(stichworte.value),
       );
     }
+    if (terminId.present) {
+      map['termin_id'] = Variable<String>(terminId.value);
+    }
     if (geloeschtAm.present) {
       map['geloescht_am'] = Variable<DateTime>(geloeschtAm.value);
     }
@@ -2204,6 +2253,559 @@ class KalenderRegelnCompanion extends UpdateCompanion<KalenderRegelZeile> {
           ..write('projektId: $projektId, ')
           ..write('kalender: $kalender, ')
           ..write('stichworte: $stichworte, ')
+          ..write('terminId: $terminId, ')
+          ..write('geloeschtAm: $geloeschtAm, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TermineTable extends Termine with TableInfo<$TermineTable, TerminZeile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TermineTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titelMeta = const VerificationMeta('titel');
+  @override
+  late final GeneratedColumn<String> titel = GeneratedColumn<String>(
+    'titel',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startMeta = const VerificationMeta('start');
+  @override
+  late final GeneratedColumn<DateTime> start = GeneratedColumn<DateTime>(
+    'start',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endeMeta = const VerificationMeta('ende');
+  @override
+  late final GeneratedColumn<DateTime> ende = GeneratedColumn<DateTime>(
+    'ende',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ganztaegigMeta = const VerificationMeta(
+    'ganztaegig',
+  );
+  @override
+  late final GeneratedColumn<bool> ganztaegig = GeneratedColumn<bool>(
+    'ganztaegig',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("ganztaegig" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _ortMeta = const VerificationMeta('ort');
+  @override
+  late final GeneratedColumn<String> ort = GeneratedColumn<String>(
+    'ort',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _kalenderMeta = const VerificationMeta(
+    'kalender',
+  );
+  @override
+  late final GeneratedColumn<String> kalender = GeneratedColumn<String>(
+    'kalender',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _farbeMeta = const VerificationMeta('farbe');
+  @override
+  late final GeneratedColumn<String> farbe = GeneratedColumn<String>(
+    'farbe',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _geloeschtAmMeta = const VerificationMeta(
+    'geloeschtAm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> geloeschtAm = GeneratedColumn<DateTime>(
+    'geloescht_am',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    titel,
+    start,
+    ende,
+    ganztaegig,
+    ort,
+    kalender,
+    farbe,
+    geloeschtAm,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'termine';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TerminZeile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('titel')) {
+      context.handle(
+        _titelMeta,
+        titel.isAcceptableOrUnknown(data['titel']!, _titelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titelMeta);
+    }
+    if (data.containsKey('start')) {
+      context.handle(
+        _startMeta,
+        start.isAcceptableOrUnknown(data['start']!, _startMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startMeta);
+    }
+    if (data.containsKey('ende')) {
+      context.handle(
+        _endeMeta,
+        ende.isAcceptableOrUnknown(data['ende']!, _endeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endeMeta);
+    }
+    if (data.containsKey('ganztaegig')) {
+      context.handle(
+        _ganztaegigMeta,
+        ganztaegig.isAcceptableOrUnknown(data['ganztaegig']!, _ganztaegigMeta),
+      );
+    }
+    if (data.containsKey('ort')) {
+      context.handle(
+        _ortMeta,
+        ort.isAcceptableOrUnknown(data['ort']!, _ortMeta),
+      );
+    }
+    if (data.containsKey('kalender')) {
+      context.handle(
+        _kalenderMeta,
+        kalender.isAcceptableOrUnknown(data['kalender']!, _kalenderMeta),
+      );
+    }
+    if (data.containsKey('farbe')) {
+      context.handle(
+        _farbeMeta,
+        farbe.isAcceptableOrUnknown(data['farbe']!, _farbeMeta),
+      );
+    }
+    if (data.containsKey('geloescht_am')) {
+      context.handle(
+        _geloeschtAmMeta,
+        geloeschtAm.isAcceptableOrUnknown(
+          data['geloescht_am']!,
+          _geloeschtAmMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TerminZeile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TerminZeile(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      titel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}titel'],
+      )!,
+      start: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}start'],
+      )!,
+      ende: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ende'],
+      )!,
+      ganztaegig: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}ganztaegig'],
+      )!,
+      ort: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ort'],
+      )!,
+      kalender: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kalender'],
+      )!,
+      farbe: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}farbe'],
+      )!,
+      geloeschtAm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}geloescht_am'],
+      ),
+    );
+  }
+
+  @override
+  $TermineTable createAlias(String alias) {
+    return $TermineTable(attachedDatabase, alias);
+  }
+}
+
+class TerminZeile extends DataClass implements Insertable<TerminZeile> {
+  final String id;
+  final String titel;
+  final DateTime start;
+  final DateTime ende;
+  final bool ganztaegig;
+  final String ort;
+  final String kalender;
+  final String farbe;
+  final DateTime? geloeschtAm;
+  const TerminZeile({
+    required this.id,
+    required this.titel,
+    required this.start,
+    required this.ende,
+    required this.ganztaegig,
+    required this.ort,
+    required this.kalender,
+    required this.farbe,
+    this.geloeschtAm,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['titel'] = Variable<String>(titel);
+    map['start'] = Variable<DateTime>(start);
+    map['ende'] = Variable<DateTime>(ende);
+    map['ganztaegig'] = Variable<bool>(ganztaegig);
+    map['ort'] = Variable<String>(ort);
+    map['kalender'] = Variable<String>(kalender);
+    map['farbe'] = Variable<String>(farbe);
+    if (!nullToAbsent || geloeschtAm != null) {
+      map['geloescht_am'] = Variable<DateTime>(geloeschtAm);
+    }
+    return map;
+  }
+
+  TermineCompanion toCompanion(bool nullToAbsent) {
+    return TermineCompanion(
+      id: Value(id),
+      titel: Value(titel),
+      start: Value(start),
+      ende: Value(ende),
+      ganztaegig: Value(ganztaegig),
+      ort: Value(ort),
+      kalender: Value(kalender),
+      farbe: Value(farbe),
+      geloeschtAm: geloeschtAm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(geloeschtAm),
+    );
+  }
+
+  factory TerminZeile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TerminZeile(
+      id: serializer.fromJson<String>(json['id']),
+      titel: serializer.fromJson<String>(json['titel']),
+      start: serializer.fromJson<DateTime>(json['start']),
+      ende: serializer.fromJson<DateTime>(json['ende']),
+      ganztaegig: serializer.fromJson<bool>(json['ganztaegig']),
+      ort: serializer.fromJson<String>(json['ort']),
+      kalender: serializer.fromJson<String>(json['kalender']),
+      farbe: serializer.fromJson<String>(json['farbe']),
+      geloeschtAm: serializer.fromJson<DateTime?>(json['geloeschtAm']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'titel': serializer.toJson<String>(titel),
+      'start': serializer.toJson<DateTime>(start),
+      'ende': serializer.toJson<DateTime>(ende),
+      'ganztaegig': serializer.toJson<bool>(ganztaegig),
+      'ort': serializer.toJson<String>(ort),
+      'kalender': serializer.toJson<String>(kalender),
+      'farbe': serializer.toJson<String>(farbe),
+      'geloeschtAm': serializer.toJson<DateTime?>(geloeschtAm),
+    };
+  }
+
+  TerminZeile copyWith({
+    String? id,
+    String? titel,
+    DateTime? start,
+    DateTime? ende,
+    bool? ganztaegig,
+    String? ort,
+    String? kalender,
+    String? farbe,
+    Value<DateTime?> geloeschtAm = const Value.absent(),
+  }) => TerminZeile(
+    id: id ?? this.id,
+    titel: titel ?? this.titel,
+    start: start ?? this.start,
+    ende: ende ?? this.ende,
+    ganztaegig: ganztaegig ?? this.ganztaegig,
+    ort: ort ?? this.ort,
+    kalender: kalender ?? this.kalender,
+    farbe: farbe ?? this.farbe,
+    geloeschtAm: geloeschtAm.present ? geloeschtAm.value : this.geloeschtAm,
+  );
+  TerminZeile copyWithCompanion(TermineCompanion data) {
+    return TerminZeile(
+      id: data.id.present ? data.id.value : this.id,
+      titel: data.titel.present ? data.titel.value : this.titel,
+      start: data.start.present ? data.start.value : this.start,
+      ende: data.ende.present ? data.ende.value : this.ende,
+      ganztaegig: data.ganztaegig.present
+          ? data.ganztaegig.value
+          : this.ganztaegig,
+      ort: data.ort.present ? data.ort.value : this.ort,
+      kalender: data.kalender.present ? data.kalender.value : this.kalender,
+      farbe: data.farbe.present ? data.farbe.value : this.farbe,
+      geloeschtAm: data.geloeschtAm.present
+          ? data.geloeschtAm.value
+          : this.geloeschtAm,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TerminZeile(')
+          ..write('id: $id, ')
+          ..write('titel: $titel, ')
+          ..write('start: $start, ')
+          ..write('ende: $ende, ')
+          ..write('ganztaegig: $ganztaegig, ')
+          ..write('ort: $ort, ')
+          ..write('kalender: $kalender, ')
+          ..write('farbe: $farbe, ')
+          ..write('geloeschtAm: $geloeschtAm')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    titel,
+    start,
+    ende,
+    ganztaegig,
+    ort,
+    kalender,
+    farbe,
+    geloeschtAm,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TerminZeile &&
+          other.id == this.id &&
+          other.titel == this.titel &&
+          other.start == this.start &&
+          other.ende == this.ende &&
+          other.ganztaegig == this.ganztaegig &&
+          other.ort == this.ort &&
+          other.kalender == this.kalender &&
+          other.farbe == this.farbe &&
+          other.geloeschtAm == this.geloeschtAm);
+}
+
+class TermineCompanion extends UpdateCompanion<TerminZeile> {
+  final Value<String> id;
+  final Value<String> titel;
+  final Value<DateTime> start;
+  final Value<DateTime> ende;
+  final Value<bool> ganztaegig;
+  final Value<String> ort;
+  final Value<String> kalender;
+  final Value<String> farbe;
+  final Value<DateTime?> geloeschtAm;
+  final Value<int> rowid;
+  const TermineCompanion({
+    this.id = const Value.absent(),
+    this.titel = const Value.absent(),
+    this.start = const Value.absent(),
+    this.ende = const Value.absent(),
+    this.ganztaegig = const Value.absent(),
+    this.ort = const Value.absent(),
+    this.kalender = const Value.absent(),
+    this.farbe = const Value.absent(),
+    this.geloeschtAm = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TermineCompanion.insert({
+    required String id,
+    required String titel,
+    required DateTime start,
+    required DateTime ende,
+    this.ganztaegig = const Value.absent(),
+    this.ort = const Value.absent(),
+    this.kalender = const Value.absent(),
+    this.farbe = const Value.absent(),
+    this.geloeschtAm = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       titel = Value(titel),
+       start = Value(start),
+       ende = Value(ende);
+  static Insertable<TerminZeile> custom({
+    Expression<String>? id,
+    Expression<String>? titel,
+    Expression<DateTime>? start,
+    Expression<DateTime>? ende,
+    Expression<bool>? ganztaegig,
+    Expression<String>? ort,
+    Expression<String>? kalender,
+    Expression<String>? farbe,
+    Expression<DateTime>? geloeschtAm,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (titel != null) 'titel': titel,
+      if (start != null) 'start': start,
+      if (ende != null) 'ende': ende,
+      if (ganztaegig != null) 'ganztaegig': ganztaegig,
+      if (ort != null) 'ort': ort,
+      if (kalender != null) 'kalender': kalender,
+      if (farbe != null) 'farbe': farbe,
+      if (geloeschtAm != null) 'geloescht_am': geloeschtAm,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TermineCompanion copyWith({
+    Value<String>? id,
+    Value<String>? titel,
+    Value<DateTime>? start,
+    Value<DateTime>? ende,
+    Value<bool>? ganztaegig,
+    Value<String>? ort,
+    Value<String>? kalender,
+    Value<String>? farbe,
+    Value<DateTime?>? geloeschtAm,
+    Value<int>? rowid,
+  }) {
+    return TermineCompanion(
+      id: id ?? this.id,
+      titel: titel ?? this.titel,
+      start: start ?? this.start,
+      ende: ende ?? this.ende,
+      ganztaegig: ganztaegig ?? this.ganztaegig,
+      ort: ort ?? this.ort,
+      kalender: kalender ?? this.kalender,
+      farbe: farbe ?? this.farbe,
+      geloeschtAm: geloeschtAm ?? this.geloeschtAm,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (titel.present) {
+      map['titel'] = Variable<String>(titel.value);
+    }
+    if (start.present) {
+      map['start'] = Variable<DateTime>(start.value);
+    }
+    if (ende.present) {
+      map['ende'] = Variable<DateTime>(ende.value);
+    }
+    if (ganztaegig.present) {
+      map['ganztaegig'] = Variable<bool>(ganztaegig.value);
+    }
+    if (ort.present) {
+      map['ort'] = Variable<String>(ort.value);
+    }
+    if (kalender.present) {
+      map['kalender'] = Variable<String>(kalender.value);
+    }
+    if (farbe.present) {
+      map['farbe'] = Variable<String>(farbe.value);
+    }
+    if (geloeschtAm.present) {
+      map['geloescht_am'] = Variable<DateTime>(geloeschtAm.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TermineCompanion(')
+          ..write('id: $id, ')
+          ..write('titel: $titel, ')
+          ..write('start: $start, ')
+          ..write('ende: $ende, ')
+          ..write('ganztaegig: $ganztaegig, ')
+          ..write('ort: $ort, ')
+          ..write('kalender: $kalender, ')
+          ..write('farbe: $farbe, ')
           ..write('geloeschtAm: $geloeschtAm, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -3342,6 +3944,7 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
   late final $SeitenTable seiten = $SeitenTable(this);
   late final $AufgabenTable aufgaben = $AufgabenTable(this);
   late final $KalenderRegelnTable kalenderRegeln = $KalenderRegelnTable(this);
+  late final $TermineTable termine = $TermineTable(this);
   late final $FelderTable felder = $FelderTable(this);
   late final $AusgangTable ausgang = $AusgangTable(this);
   late final $SyncWerteTable syncWerte = $SyncWerteTable(this);
@@ -3370,6 +3973,10 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
     'regeln_projekt',
     'CREATE INDEX regeln_projekt ON kalender_regeln (projekt_id)',
   );
+  late final Index termineStart = Index(
+    'termine_start',
+    'CREATE INDEX termine_start ON termine (start)',
+  );
   late final Index felderEintrag = Index(
     'felder_eintrag',
     'CREATE INDEX felder_eintrag ON felder (tabelle, eintrag)',
@@ -3384,6 +3991,7 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
     seiten,
     aufgaben,
     kalenderRegeln,
+    termine,
     felder,
     ausgang,
     syncWerte,
@@ -3394,6 +4002,7 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
     aufgabenFaellig,
     aufgabenGeplant,
     regelnProjekt,
+    termineStart,
     felderEintrag,
   ];
   @override
@@ -4386,6 +4995,7 @@ typedef $$KalenderRegelnTableCreateCompanionBuilder =
       required String projektId,
       Value<String?> kalender,
       Value<List<String>> stichworte,
+      Value<String?> terminId,
       Value<DateTime?> geloeschtAm,
       Value<int> rowid,
     });
@@ -4395,6 +5005,7 @@ typedef $$KalenderRegelnTableUpdateCompanionBuilder =
       Value<String> projektId,
       Value<String?> kalender,
       Value<List<String>> stichworte,
+      Value<String?> terminId,
       Value<DateTime?> geloeschtAm,
       Value<int> rowid,
     });
@@ -4427,6 +5038,11 @@ class $$KalenderRegelnTableFilterComposer
   get stichworte => $composableBuilder(
     column: $table.stichworte,
     builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get terminId => $composableBuilder(
+    column: $table.terminId,
+    builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<DateTime> get geloeschtAm => $composableBuilder(
@@ -4464,6 +5080,11 @@ class $$KalenderRegelnTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get terminId => $composableBuilder(
+    column: $table.terminId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get geloeschtAm => $composableBuilder(
     column: $table.geloeschtAm,
     builder: (column) => ColumnOrderings(column),
@@ -4493,6 +5114,9 @@ class $$KalenderRegelnTableAnnotationComposer
         column: $table.stichworte,
         builder: (column) => column,
       );
+
+  GeneratedColumn<String> get terminId =>
+      $composableBuilder(column: $table.terminId, builder: (column) => column);
 
   GeneratedColumn<DateTime> get geloeschtAm => $composableBuilder(
     column: $table.geloeschtAm,
@@ -4541,6 +5165,7 @@ class $$KalenderRegelnTableTableManager
                 Value<String> projektId = const Value.absent(),
                 Value<String?> kalender = const Value.absent(),
                 Value<List<String>> stichworte = const Value.absent(),
+                Value<String?> terminId = const Value.absent(),
                 Value<DateTime?> geloeschtAm = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => KalenderRegelnCompanion(
@@ -4548,6 +5173,7 @@ class $$KalenderRegelnTableTableManager
                 projektId: projektId,
                 kalender: kalender,
                 stichworte: stichworte,
+                terminId: terminId,
                 geloeschtAm: geloeschtAm,
                 rowid: rowid,
               ),
@@ -4557,6 +5183,7 @@ class $$KalenderRegelnTableTableManager
                 required String projektId,
                 Value<String?> kalender = const Value.absent(),
                 Value<List<String>> stichworte = const Value.absent(),
+                Value<String?> terminId = const Value.absent(),
                 Value<DateTime?> geloeschtAm = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => KalenderRegelnCompanion.insert(
@@ -4564,6 +5191,7 @@ class $$KalenderRegelnTableTableManager
                 projektId: projektId,
                 kalender: kalender,
                 stichworte: stichworte,
+                terminId: terminId,
                 geloeschtAm: geloeschtAm,
                 rowid: rowid,
               ),
@@ -4603,6 +5231,293 @@ typedef $$KalenderRegelnTableProcessedTableManager =
         >,
       ),
       KalenderRegelZeile,
+      PrefetchHooks Function()
+    >;
+typedef $$TermineTableCreateCompanionBuilder = TermineCompanion Function({
+  required String id,
+  required String titel,
+  required DateTime start,
+  required DateTime ende,
+  Value<bool> ganztaegig,
+  Value<String> ort,
+  Value<String> kalender,
+  Value<String> farbe,
+  Value<DateTime?> geloeschtAm,
+  Value<int> rowid,
+});
+typedef $$TermineTableUpdateCompanionBuilder = TermineCompanion Function({
+  Value<String> id,
+  Value<String> titel,
+  Value<DateTime> start,
+  Value<DateTime> ende,
+  Value<bool> ganztaegig,
+  Value<String> ort,
+  Value<String> kalender,
+  Value<String> farbe,
+  Value<DateTime?> geloeschtAm,
+  Value<int> rowid,
+});
+
+class $$TermineTableFilterComposer
+    extends Composer<_$ErryDatenbank, $TermineTable> {
+  $$TermineTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get titel => $composableBuilder(
+    column: $table.titel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get start => $composableBuilder(
+    column: $table.start,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get ende => $composableBuilder(
+    column: $table.ende,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get ganztaegig => $composableBuilder(
+    column: $table.ganztaegig,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ort => $composableBuilder(
+    column: $table.ort,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kalender => $composableBuilder(
+    column: $table.kalender,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get farbe => $composableBuilder(
+    column: $table.farbe,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get geloeschtAm => $composableBuilder(
+    column: $table.geloeschtAm,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TermineTableOrderingComposer
+    extends Composer<_$ErryDatenbank, $TermineTable> {
+  $$TermineTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get titel => $composableBuilder(
+    column: $table.titel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get start => $composableBuilder(
+    column: $table.start,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get ende => $composableBuilder(
+    column: $table.ende,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get ganztaegig => $composableBuilder(
+    column: $table.ganztaegig,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ort => $composableBuilder(
+    column: $table.ort,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kalender => $composableBuilder(
+    column: $table.kalender,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get farbe => $composableBuilder(
+    column: $table.farbe,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get geloeschtAm => $composableBuilder(
+    column: $table.geloeschtAm,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TermineTableAnnotationComposer
+    extends Composer<_$ErryDatenbank, $TermineTable> {
+  $$TermineTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get titel =>
+      $composableBuilder(column: $table.titel, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get start =>
+      $composableBuilder(column: $table.start, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get ende =>
+      $composableBuilder(column: $table.ende, builder: (column) => column);
+
+  GeneratedColumn<bool> get ganztaegig => $composableBuilder(
+    column: $table.ganztaegig,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ort =>
+      $composableBuilder(column: $table.ort, builder: (column) => column);
+
+  GeneratedColumn<String> get kalender =>
+      $composableBuilder(column: $table.kalender, builder: (column) => column);
+
+  GeneratedColumn<String> get farbe =>
+      $composableBuilder(column: $table.farbe, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get geloeschtAm => $composableBuilder(
+    column: $table.geloeschtAm,
+    builder: (column) => column,
+  );
+}
+
+class $$TermineTableTableManager
+    extends
+        RootTableManager<
+          _$ErryDatenbank,
+          $TermineTable,
+          TerminZeile,
+          $$TermineTableFilterComposer,
+          $$TermineTableOrderingComposer,
+          $$TermineTableAnnotationComposer,
+          $$TermineTableCreateCompanionBuilder,
+          $$TermineTableUpdateCompanionBuilder,
+          (
+            TerminZeile,
+            BaseReferences<_$ErryDatenbank, $TermineTable, TerminZeile>,
+          ),
+          TerminZeile,
+          PrefetchHooks Function()
+        > {
+  $$TermineTableTableManager(_$ErryDatenbank db, $TermineTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TermineTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TermineTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TermineTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> titel = const Value.absent(),
+                Value<DateTime> start = const Value.absent(),
+                Value<DateTime> ende = const Value.absent(),
+                Value<bool> ganztaegig = const Value.absent(),
+                Value<String> ort = const Value.absent(),
+                Value<String> kalender = const Value.absent(),
+                Value<String> farbe = const Value.absent(),
+                Value<DateTime?> geloeschtAm = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TermineCompanion(
+                id: id,
+                titel: titel,
+                start: start,
+                ende: ende,
+                ganztaegig: ganztaegig,
+                ort: ort,
+                kalender: kalender,
+                farbe: farbe,
+                geloeschtAm: geloeschtAm,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String titel,
+                required DateTime start,
+                required DateTime ende,
+                Value<bool> ganztaegig = const Value.absent(),
+                Value<String> ort = const Value.absent(),
+                Value<String> kalender = const Value.absent(),
+                Value<String> farbe = const Value.absent(),
+                Value<DateTime?> geloeschtAm = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TermineCompanion.insert(
+                id: id,
+                titel: titel,
+                start: start,
+                ende: ende,
+                ganztaegig: ganztaegig,
+                ort: ort,
+                kalender: kalender,
+                farbe: farbe,
+                geloeschtAm: geloeschtAm,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TermineTable, TerminZeile>(table),
+                  BaseReferences<_$ErryDatenbank, $TermineTable, TerminZeile>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TermineTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ErryDatenbank,
+      $TermineTable,
+      TerminZeile,
+      $$TermineTableFilterComposer,
+      $$TermineTableOrderingComposer,
+      $$TermineTableAnnotationComposer,
+      $$TermineTableCreateCompanionBuilder,
+      $$TermineTableUpdateCompanionBuilder,
+      (
+        TerminZeile,
+        BaseReferences<_$ErryDatenbank, $TermineTable, TerminZeile>,
+      ),
+      TerminZeile,
       PrefetchHooks Function()
     >;
 typedef $$FelderTableCreateCompanionBuilder = FelderCompanion Function({
@@ -5315,6 +6230,8 @@ class $ErryDatenbankManager {
       $$AufgabenTableTableManager(_db, _db.aufgaben);
   $$KalenderRegelnTableTableManager get kalenderRegeln =>
       $$KalenderRegelnTableTableManager(_db, _db.kalenderRegeln);
+  $$TermineTableTableManager get termine =>
+      $$TermineTableTableManager(_db, _db.termine);
   $$FelderTableTableManager get felder =>
       $$FelderTableTableManager(_db, _db.felder);
   $$AusgangTableTableManager get ausgang =>

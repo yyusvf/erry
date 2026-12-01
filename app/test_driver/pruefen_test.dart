@@ -81,7 +81,7 @@ void main() {
       await d.tap(find.byValueKey('knopf:Neuer Text'));
       await d.tap(find.byValueKey('knopf:Aufgaben'));
       await bild('aufgaben_panel');
-      await d.tap(find.byValueKey('panel-schliessen'));
+      await d.tap(find.byValueKey('aufgaben-schliessen'));
       await bild('text_seite_leer');
       await d.tap(find.byValueKey('text-editor'));
       await d.enterText('Vorlesung Baukonstruktion');

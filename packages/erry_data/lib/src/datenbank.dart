@@ -23,6 +23,7 @@ part 'datenbank.g.dart';
     Seiten,
     Aufgaben,
     KalenderRegeln,
+    Termine,
     Felder,
     Ausgang,
     SyncWerte,
@@ -33,7 +34,7 @@ class ErryDatenbank extends _$ErryDatenbank {
   ErryDatenbank(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -72,6 +73,15 @@ class ErryDatenbank extends _$ErryDatenbank {
                 .insert(AusgangCompanion.insert(aenderung: jsonEncode(a.json)));
           }
         }
+      },
+      from2To3: (m, schema) async {
+        // Termine aus dem Apple Kalender und Zuordnung von Hand.
+        await m.createTable(schema.termine);
+        await m.createIndex(schema.termineStart);
+        await m.addColumn(
+          schema.kalenderRegeln,
+          schema.kalenderRegeln.terminId,
+        );
       },
     ),
   );

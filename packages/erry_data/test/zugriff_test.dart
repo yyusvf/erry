@@ -155,4 +155,51 @@ void main() {
     expect(r.stichworte, ['Möbel', 'Entwurf']);
     expect(r.passt('Grundlagen Möbelentwurf', 'Privat'), isTrue);
   });
+
+  test('Termine spiegeln: nur Geändertes, Entfallenes markiert, '
+      'Zuordnung von Hand vor Regel', () async {
+    final von = DateTime(2026, 12, 1);
+    final bis = DateTime(2026, 12, 29);
+    Termin t(String id, String titel, int tag, {String kalender = 'Uni'}) =>
+        Termin(
+          id: id,
+          titel: titel,
+          start: DateTime(2026, 12, tag, 10),
+          ende: DateTime(2026, 12, tag, 12),
+          kalender: kalender,
+        );
+    final erst = [t('a', 'Korrektur Entwerfen', 2), t('b', 'Gym', 3)];
+    expect(await daten.termineSpiegeln(erst, von: von, bis: bis), 2);
+    expect(await daten.termineSpiegeln(erst, von: von, bis: bis), 0);
+    final ausgang = await daten.sync.wartend();
+
+    // „Gym“ entfällt, „Korrektur“ wird verschoben.
+    expect(
+      await daten.termineSpiegeln(
+        [t('a', 'Korrektur Entwerfen', 4)],
+        von: von,
+        bis: bis,
+      ),
+      2,
+    );
+    expect(await daten.sync.wartend(), greaterThan(ausgang));
+    final sichtbar = await daten.termine(von: von, bis: bis).first;
+    expect(sichtbar.map((x) => x.id), ['a']);
+    expect(sichtbar.single.start, DateTime(2026, 12, 4, 10));
+
+    final uni = await daten.neuerBereich('Uni');
+    final e3 = await daten.neuesProjekt(uni.id, 'Entwerfen 3');
+    final gym = await daten.neuesProjekt(uni.id, 'Gym');
+    await daten.neueRegel(e3.id, stichworte: ['korrektur']);
+    var regeln = await daten.kalenderRegeln().first;
+    expect(projektFuerTermin(sichtbar.single, regeln), e3.id);
+
+    await daten.terminZuordnen('a', gym.id);
+    regeln = await daten.kalenderRegeln().first;
+    expect(projektFuerTermin(sichtbar.single, regeln), gym.id);
+
+    await daten.terminZuordnen('a', null);
+    regeln = await daten.kalenderRegeln().first;
+    expect(projektFuerTermin(sichtbar.single, regeln), e3.id);
+  });
 }

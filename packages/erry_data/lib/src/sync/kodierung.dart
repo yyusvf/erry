@@ -10,8 +10,9 @@ abstract final class Kodierung {
   static const seite = 'seite';
   static const aufgabe = 'aufgabe';
   static const regel = 'regel';
+  static const termin = 'termin';
 
-  static const tabellen = [bereich, projekt, seite, aufgabe, regel];
+  static const tabellen = [bereich, projekt, seite, aufgabe, regel, termin];
 
   static String? _datum(DateTime? d) => d?.toIso8601String();
   static DateTime? _alsDatum(Object? w) =>
@@ -56,7 +57,21 @@ abstract final class Kodierung {
     'projektId': r.projektId,
     'kalender': r.kalender,
     'stichworte': r.stichworte,
+    'terminId': r.terminId,
     'geloeschtAm': _datum(r.geloeschtAm),
+  };
+
+  /// Zeiten als Millisekunden (UTC), damit Geräte in anderen Zeitzonen
+  /// denselben Zeitpunkt lesen.
+  static Map<String, Object?> vonTermin(Termin t) => {
+    'titel': t.titel,
+    'start': t.start.millisecondsSinceEpoch,
+    'ende': t.ende.millisecondsSinceEpoch,
+    'ganztaegig': t.ganztaegig,
+    'ort': t.ort,
+    'kalender': t.kalender,
+    'farbe': t.farbe,
+    'geloeschtAm': _datum(t.geloeschtAm),
   };
 
   /// Pflichtfelder je Tabelle: Erst wenn alle da sind, wird der Eintrag
@@ -67,6 +82,7 @@ abstract final class Kodierung {
     seite: ['projektId', 'art', 'titel', 'reihenfolge'],
     aufgabe: ['projektId', 'titel', 'reihenfolge'],
     regel: ['projektId'],
+    termin: ['titel', 'start', 'ende'],
   };
 
   static bool vollstaendig(String tabelle, Map<String, Object?> f) =>
@@ -117,6 +133,19 @@ abstract final class Kodierung {
         projektId: f['projektId']! as String,
         kalender: f['kalender'] as String?,
         stichworte: [...?(f['stichworte'] as List?)?.cast<String>()],
+        terminId: f['terminId'] as String?,
         geloeschtAm: _alsDatum(f['geloeschtAm']),
       );
+
+  static Termin zuTermin(String id, Map<String, Object?> f) => Termin(
+    id: id,
+    titel: f['titel']! as String,
+    start: DateTime.fromMillisecondsSinceEpoch((f['start']! as num).toInt()),
+    ende: DateTime.fromMillisecondsSinceEpoch((f['ende']! as num).toInt()),
+    ganztaegig: f['ganztaegig'] as bool? ?? false,
+    ort: f['ort'] as String? ?? '',
+    kalender: f['kalender'] as String? ?? '',
+    farbe: f['farbe'] as String? ?? '',
+    geloeschtAm: _alsDatum(f['geloeschtAm']),
+  );
 }

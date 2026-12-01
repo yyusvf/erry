@@ -189,13 +189,15 @@ class Aufgabe with Papierkorbfaehig {
 }
 
 /// Welche Termine aus dem Apple Kalender zu einem Projekt gehören
-/// (KONZEPT.md, 8): Kalender und/oder Stichworte im Titel.
+/// (KONZEPT.md, 8): Kalender und/oder Stichworte im Titel, oder – mit
+/// [terminId] – ein einzelner, von Hand zugeordneter Termin.
 class KalenderRegel with Papierkorbfaehig {
   const KalenderRegel({
     required this.id,
     required this.projektId,
     this.kalender,
     this.stichworte = const [],
+    this.terminId,
     this.geloeschtAm,
   });
 
@@ -203,17 +205,109 @@ class KalenderRegel with Papierkorbfaehig {
   final String projektId;
   final String? kalender;
   final List<String> stichworte;
+
+  /// Gesetzt bei einer Zuordnung von Hand: gilt nur für diesen Termin.
+  final String? terminId;
   @override
   final DateTime? geloeschtAm;
 
+  bool get vonHand => terminId != null;
+
   /// Passt die Regel auf einen Termin mit [titel] aus [terminKalender]?
+  /// Eine Regel ohne Kalender und ohne Stichworte passt auf nichts.
   bool passt(String titel, String terminKalender) {
+    if (imPapierkorb || vonHand) return false;
     final k = kalender;
+    if (k == null && stichworte.isEmpty) return false;
     final kalenderPasst =
         k == null || k.toLowerCase() == terminKalender.toLowerCase();
     final wortPasst =
         stichworte.isEmpty ||
-        stichworte.any((w) => titel.toLowerCase().contains(w.toLowerCase()));
-    return kalenderPasst && wortPasst && !imPapierkorb;
+        stichworte.any(
+          (w) =>
+              w.trim().isNotEmpty &&
+              titel.toLowerCase().contains(w.trim().toLowerCase()),
+        );
+    return kalenderPasst && wortPasst;
   }
+
+  KalenderRegel kopie({
+    String? kalender,
+    bool kalenderEntfernen = false,
+    List<String>? stichworte,
+    DateTime? geloeschtAm,
+  }) => KalenderRegel(
+    id: id,
+    projektId: projektId,
+    kalender: kalenderEntfernen ? null : (kalender ?? this.kalender),
+    stichworte: stichworte ?? this.stichworte,
+    terminId: terminId,
+    geloeschtAm: geloeschtAm ?? this.geloeschtAm,
+  );
+}
+
+/// Ein Termin aus dem Apple Kalender (KONZEPT.md, 8). Mac und iPhone lesen
+/// ihn direkt und spiegeln ihn in den Sync; Windows zeigt die Spiegelung.
+class Termin {
+  const Termin({
+    required this.id,
+    required this.titel,
+    required this.start,
+    required this.ende,
+    this.ganztaegig = false,
+    this.ort = '',
+    this.kalender = '',
+    this.farbe = '',
+    this.geloeschtAm,
+  });
+
+  /// Kennung aus dem Kalender plus Beginn (Serientermine haben je
+  /// Vorkommen eine eigene Kennung). Auf Mac und iPhone gleich.
+  final String id;
+  final String titel;
+  final DateTime start;
+  final DateTime ende;
+  final bool ganztaegig;
+  final String ort;
+
+  /// Name des Kalenders im Apple Kalender, z. B. „Uni“.
+  final String kalender;
+
+  /// Farbe des Kalenders als „#RRGGBB“.
+  final String farbe;
+
+  /// Nicht mehr im Kalender (oder außerhalb des gespiegelten Zeitraums).
+  final DateTime? geloeschtAm;
+
+  /// Liegt (ganz oder teilweise) an diesem Tag?
+  bool amTag(DateTime tag) {
+    final anfang = DateTime(tag.year, tag.month, tag.day);
+    final morgen = DateTime(tag.year, tag.month, tag.day + 1);
+    return start.isBefore(morgen) &&
+        (ende.isAfter(anfang) || start.isAtSameMomentAs(anfang));
+  }
+
+  /// Gleicher Inhalt (für die Spiegelung: nur Geändertes schreiben).
+  bool gleich(Termin o) =>
+      o.id == id &&
+      o.titel == titel &&
+      o.start.isAtSameMomentAs(start) &&
+      o.ende.isAtSameMomentAs(ende) &&
+      o.ganztaegig == ganztaegig &&
+      o.ort == ort &&
+      o.kalender == kalender &&
+      o.farbe == farbe &&
+      (o.geloeschtAm == null) == (geloeschtAm == null);
+}
+
+/// Zu welchem Projekt gehört ein Termin? Von Hand Zugeordnetes hat
+/// Vorrang, sonst die erste passende Regel. `null` = keinem Projekt.
+String? projektFuerTermin(Termin t, Iterable<KalenderRegel> regeln) {
+  for (final r in regeln) {
+    if (r.vonHand && r.terminId == t.id && !r.imPapierkorb) return r.projektId;
+  }
+  for (final r in regeln) {
+    if (r.passt(t.titel, t.kalender)) return r.projektId;
+  }
+  return null;
 }

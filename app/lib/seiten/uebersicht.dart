@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 
 import '../aufgaben/aufgaben_liste.dart';
 import '../datum.dart';
+import '../kalender/projekt_termine.dart';
 import '../dialoge/dialoge.dart';
 import '../umgebung.dart';
 
@@ -60,7 +61,14 @@ class UebersichtSeite extends StatelessWidget {
                 _NeueSeite(projektId: p.id),
               ],
             );
-            final aufgaben = AufgabenListe(projektId: p.id);
+            final aufgaben = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AufgabenListe(projektId: p.id),
+                const SizedBox(height: ErrySpace.x6),
+                ProjektTermine(projektId: p.id, anzahl: 5),
+              ],
+            );
             return LayoutBuilder(
               builder: (context, groesse) {
                 final nebeneinander = groesse.maxWidth >= _spalteAb;
