@@ -153,7 +153,7 @@ Board-Elemente folgen nicht diesen Radien, sondern den Board-Standards (KONZEPT.
 | Seitentitel | 22 | 600 | 1,2 | −2 % |
 | Projekttitel (Übersicht) | 30 | 600 | 1,1 | −2,5 % |
 
-- **Ziffern** stehen überall bündig untereinander (tabellarische Ziffern): Uhrzeiten, Daten, Zähler wie „4/9“, Maße.
+- **Ziffern** stehen bündig untereinander (tabellarische Ziffern), aber nur dort, wo Zahlen untereinanderstehen: Uhrzeiten, Daten, Zähler wie „4/9“, Maße. Nicht im Fließtext, weil Inter damit auch Bindestriche verbreitert („Text - Seiten“).
 - **Schriften auf dem Board** sind davon getrennt und frei wählbar (Board-Standards). Welche Schriften Erry dafür mitliefert, ist noch offen (Abschnitt 14).
 
 ---

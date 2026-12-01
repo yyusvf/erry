@@ -227,3 +227,22 @@ class _GlassEdgePainter extends CustomPainter {
   bool shouldRepaint(_GlassEdgePainter old) =>
       old.glow != glow || old.radius != radius || old.hairline != hairline;
 }
+
+/// Schleier hinter Dialogen: abgedunkelt und unscharf (STIL.md, 4).
+class ErrySchleier extends StatelessWidget {
+  const ErrySchleier({required this.farbe, super.key});
+
+  final Color farbe;
+
+  @override
+  Widget build(BuildContext context) {
+    if (ErryAccess.reduceTransparency(context)) return ColoredBox(color: farbe);
+    return BackdropFilter(
+      filter: ui.ImageFilter.blur(
+        sigmaX: ErryGlassRecipe.blurSigmaSchleier,
+        sigmaY: ErryGlassRecipe.blurSigmaSchleier,
+      ),
+      child: ColoredBox(color: farbe),
+    );
+  }
+}

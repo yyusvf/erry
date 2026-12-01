@@ -1,0 +1,90 @@
+import 'package:flutter/foundation.dart';
+
+import 'dienste.dart';
+
+/// Wohin die App gerade zeigt (KONZEPT.md, 4).
+sealed class Ziel {
+  const Ziel();
+}
+
+class ZielHeute extends Ziel {
+  const ZielHeute();
+}
+
+class ZielSuche extends Ziel {
+  const ZielSuche();
+}
+
+class ZielPapierkorb extends Ziel {
+  const ZielPapierkorb();
+}
+
+/// Ein Projekt: Übersicht ([seiteId] == null) oder eine Seite.
+class ZielProjekt extends Ziel {
+  const ZielProjekt(this.projektId, {this.seiteId});
+
+  final String projektId;
+  final String? seiteId;
+}
+
+/// Navigation mit „letztem Ort“ pro Projekt (nur auf diesem Gerät).
+class Navigation extends ChangeNotifier {
+  Navigation(this._dienste);
+
+  final Dienste _dienste;
+  Ziel _ziel = const ZielHeute();
+  bool _seitenleiste = true;
+
+  Ziel get ziel => _ziel;
+  bool get seitenleiste => _seitenleiste;
+
+  Future<void> laden() async {
+    final d = _dienste.daten;
+    _seitenleiste = await d.lokalLesen('seitenleiste') != 'zu';
+    final p = await d.lokalLesen('projekt');
+    if (p != null) {
+      _ziel = ZielProjekt(p, seiteId: await d.lokalLesen('ort.$p'));
+    }
+    notifyListeners();
+  }
+
+  void _setzen(Ziel z) {
+    _ziel = z;
+    notifyListeners();
+    final d = _dienste.daten;
+    if (z is ZielProjekt) {
+      d
+        ..lokalSchreiben('projekt', z.projektId)
+        ..lokalSchreiben('ort.${z.projektId}', z.seiteId);
+    } else {
+      d.lokalSchreiben('projekt', null);
+    }
+  }
+
+  void heute() => _setzen(const ZielHeute());
+  void suche() => _setzen(const ZielSuche());
+  void papierkorb() => _setzen(const ZielPapierkorb());
+
+  /// Öffnet ein Projekt dort, wo du zuletzt warst (KONZEPT.md, 4).
+  Future<void> projektOeffnen(String id) async {
+    final ort = await _dienste.daten.lokalLesen('ort.$id');
+    _setzen(ZielProjekt(id, seiteId: ort));
+  }
+
+  void uebersicht(String projektId) => _setzen(ZielProjekt(projektId));
+
+  void seiteOeffnen(String projektId, String seiteId) =>
+      _setzen(ZielProjekt(projektId, seiteId: seiteId));
+
+  /// Zurück zur Übersicht des aktuellen Projekts (⌘↑ bzw. Alt+↑).
+  void nachOben() {
+    final z = _ziel;
+    if (z is ZielProjekt && z.seiteId != null) uebersicht(z.projektId);
+  }
+
+  void seitenleisteUmschalten() {
+    _seitenleiste = !_seitenleiste;
+    notifyListeners();
+    _dienste.daten.lokalSchreiben('seitenleiste', _seitenleiste ? 'auf' : 'zu');
+  }
+}

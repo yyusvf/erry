@@ -12,12 +12,12 @@ on:
       ziel:
         description: "Was soll für Windows gebaut werden?"
         type: choice
-        default: prototyp
+        default: app
         options:
+          - app
           - prototyp
           - stresstest
           - drive
-          - app
 
 env:
   FLUTTER_VERSION: "3.50.1"
@@ -74,16 +74,16 @@ jobs:
           cache: true
       - run: flutter config --no-enable-android --no-enable-web
       - run: flutter pub get
-      - name: Google-Zugangsdaten bereitstellen (nur Drive)
-        if: inputs.ziel == 'drive'
-        working-directory: spikes/drive
+      - name: Google-Zugangsdaten bereitstellen (App und Drive-Versuch)
+        if: inputs.ziel == 'drive' || inputs.ziel == 'app'
+        working-directory: ${{ inputs.ziel == 'app' && 'app' || 'spikes/drive' }}
         shell: bash
         env:
           GOOGLE_OAUTH_JSON: ${{ secrets.GOOGLE_OAUTH_JSON }}
         run: printf '%s' "$GOOGLE_OAUTH_JSON" > google_oauth.json
       - name: Bauen
         working-directory: ${{ inputs.ziel == 'app' && 'app' || format('spikes/{0}', inputs.ziel) }}
-        run: flutter build windows --release ${{ inputs.ziel == 'drive' && '--dart-define-from-file=google_oauth.json' || '' }}
+        run: flutter build windows --release ${{ (inputs.ziel == 'drive' || inputs.ziel == 'app') && '--dart-define-from-file=google_oauth.json' || '' }}
       - name: Als Download bereitstellen
         uses: actions/upload-artifact@v7
         with:

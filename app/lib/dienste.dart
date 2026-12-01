@@ -1,0 +1,152 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:drift_flutter/drift_flutter.dart';
+import 'package:erry_data/erry_data.dart';
+import 'package:erry_drive/erry_drive.dart';
+import 'package:flutter/foundation.dart';
+
+/// Wie es um den Sync steht – für die Anzeige unten in der Seitenleiste.
+enum SyncPhase { nichtVerbunden, aktuell, gleichtAb, offline, fehler }
+
+@immutable
+class SyncZustand {
+  const SyncZustand(this.phase, {this.meldung, this.zuletzt, this.wartend = 0});
+
+  final SyncPhase phase;
+  final String? meldung;
+  final DateTime? zuletzt;
+
+  /// Änderungen, die noch nicht hochgeladen sind.
+  final int wartend;
+}
+
+/// Alles, was die App im Hintergrund braucht: Daten, Anmeldung, Sync.
+class Dienste {
+  Dienste._(this.daten, this.zugang);
+
+  final ErryDaten daten;
+  final GoogleZugang? zugang;
+  final zustand = ValueNotifier(const SyncZustand(SyncPhase.nichtVerbunden));
+
+  DriveAblage? _ablage;
+  Timer? _takt;
+  bool _gestartet = false;
+  bool _laeuft = false;
+  int _runden = 0;
+
+  /// Abgleich alle 15 Sekunden (KONZEPT.md, 9).
+  static const takt = Duration(seconds: 15);
+
+  /// [datenbank]: Name der Datenbankdatei. [google]: mit Anmeldung/Sync.
+  static Future<Dienste> starten({
+    String datenbank = 'erry',
+    bool google = true,
+  }) async {
+    final db = ErryDatenbank(driftDatabase(name: datenbank));
+    if (datenbank != 'erry') {
+      // Prüffassung: jedes Mal mit leerer Datenbank beginnen.
+      for (final t in db.allTables) {
+        await db.customStatement('DELETE FROM ${t.actualTableName}');
+      }
+    }
+    final daten = await ErryDaten.oeffnen(
+      db,
+      namensVorschlag: Platform.operatingSystem,
+    );
+    const projekt = GoogleProjekt.ausUmgebung();
+    final zugang = google && projekt.vollstaendig
+        ? GoogleZugang(projekt)
+        : null;
+    final d = Dienste._(daten, zugang);
+    try {
+      if (await zugang?.wiederherstellen() ?? false) d._verbunden();
+    } catch (_) {
+      // Ohne Anmeldung starten; der Nutzer kann sich neu verbinden.
+    }
+    return d;
+  }
+
+  /// Für Tests: ohne Google, mit fertiger Datenbank.
+  @visibleForTesting
+  static Dienste ohneGoogle(ErryDaten daten) => Dienste._(daten, null);
+
+  bool get angemeldet => zugang?.angemeldet ?? false;
+
+  Future<void> anmelden() async {
+    final z = zugang;
+    if (z == null) return;
+    try {
+      await z.anmelden();
+      _verbunden();
+    } on DriveFehler catch (e) {
+      zustand.value = SyncZustand(SyncPhase.fehler, meldung: e.meldung);
+    }
+  }
+
+  Future<void> abmelden() async {
+    _takt?.cancel();
+    _ablage = null;
+    _gestartet = false;
+    await zugang?.abmelden();
+    zustand.value = const SyncZustand(SyncPhase.nichtVerbunden);
+  }
+
+  void _verbunden() {
+    _ablage = DriveAblage(zugang!.driveApi!);
+    _takt?.cancel();
+    _takt = Timer.periodic(takt, (_) => abgleichen());
+    unawaited(abgleichen());
+  }
+
+  /// Einmal abgleichen. Fehler landen in [zustand], nie als Absturz.
+  Future<void> abgleichen() async {
+    final ablage = _ablage;
+    if (ablage == null || _laeuft) return;
+    _laeuft = true;
+    final vorher = zustand.value;
+    zustand.value = SyncZustand(
+      SyncPhase.gleichtAb,
+      zuletzt: vorher.zuletzt,
+      wartend: vorher.wartend,
+    );
+    try {
+      if (!_gestartet) {
+        await daten.sync.starten(ablage);
+        _gestartet = true;
+      } else {
+        await daten.sync.abgleichen(ablage);
+      }
+      // Etwa alle 10 Minuten: Gesamtstand schreiben und aufräumen.
+      if (++_runden % 40 == 0) {
+        await daten.sync.standSchreiben(ablage);
+        await daten.sync.aufraeumen(ablage);
+      }
+      zustand.value = SyncZustand(
+        SyncPhase.aktuell,
+        zuletzt: DateTime.now(),
+        wartend: await daten.sync.wartend(),
+      );
+    } on AnmeldungAbgelaufen catch (e) {
+      _takt?.cancel();
+      _ablage = null;
+      zustand.value = SyncZustand(SyncPhase.fehler, meldung: e.meldung);
+    } on AblageNichtErreichbar {
+      zustand.value = SyncZustand(
+        SyncPhase.offline,
+        meldung: const DriveOffline().meldung,
+        zuletzt: vorher.zuletzt,
+        wartend: await daten.sync.wartend(),
+      );
+    } on DriveFehler catch (e) {
+      zustand.value = SyncZustand(
+        SyncPhase.fehler,
+        meldung: e.meldung,
+        zuletzt: vorher.zuletzt,
+        wartend: await daten.sync.wartend(),
+      );
+    } finally {
+      _laeuft = false;
+    }
+  }
+}

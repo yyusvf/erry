@@ -4,7 +4,8 @@ import 'package:flutter/painting.dart';
 ///
 /// Inter wird als variable Schrift mitgeliefert. Gewicht und optische Größe
 /// werden deshalb zusätzlich als Achsen gesetzt; ab 20 px greift die
-/// Display-Form. Ziffern sind überall tabellarisch.
+/// Display-Form. Bündige Ziffern gibt es über [ziffern], nur dort, wo Zahlen
+/// untereinanderstehen (Inter macht damit sonst auch Bindestriche breit).
 abstract final class ErryText {
   static const String _family = 'Inter';
   static const String _package = 'erry_ui';
@@ -26,7 +27,6 @@ abstract final class ErryText {
         FontVariation.weight(weight.toDouble()),
         FontVariation.opticalSize(size.clamp(14, 32)),
       ],
-      fontFeatures: const [FontFeature.tabularFigures()],
     );
   }
 
@@ -82,4 +82,8 @@ abstract final class ErryText {
     height: 1.1,
     tracking: -0.025,
   );
+
+  /// Bündige (tabellarische) Ziffern für Uhrzeiten, Daten, Zähler, Maße.
+  static TextStyle ziffern(TextStyle s) =>
+      s.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 }

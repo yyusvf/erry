@@ -1,0 +1,63 @@
+import 'dart:io';
+
+import 'package:flutter_driver/flutter_driver.dart';
+import 'package:test/test.dart';
+
+/// Klickt die App durch und speichert Screenshots.
+/// Start (im Ordner app):
+///   flutter drive -d macos --target=lib/main_pruefen.dart
+///     --driver=test_driver/pruefen_test.dart
+/// Dunkel: zusätzlich --dart-define=ERRY_DUNKEL=true
+void main() {
+  late FlutterDriver d;
+  final ordner = Platform.environment['ERRY_SCREENSHOTS'] ?? 'build/pruefen';
+  var nr = 0;
+
+  Future<void> bild(String name) async {
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    final png = await d.screenshot();
+    nr++;
+    File('$ordner/${nr.toString().padLeft(2, '0')}_$name.png')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(png);
+  }
+
+  setUpAll(() async => d = await FlutterDriver.connect());
+  tearDownAll(() async => d.close());
+
+  test('Durchgang', () async {
+    await bild('heute');
+
+    await d.tap(find.byValueKey('eintrag:Neues Projekt'));
+    await d.tap(find.byValueKey('feld:Name'));
+    await d.enterText('Entwerfen 3');
+    await d.tap(find.text('+ Neuer Bereich'));
+    await d.tap(find.byValueKey('feld:Bereich'));
+    await d.enterText('Uni');
+    await bild('dialog');
+    await d.tap(find.byValueKey('knopf:Anlegen'));
+    await bild('uebersicht');
+
+    await d.tap(find.byValueKey('knopf:Neuer Text'));
+    await bild('text_seite_mit_tabs');
+    await d.tap(find.byValueKey('knopf:zur Übersicht'));
+
+    await d.tap(find.byValueKey('eintrag:Neues Projekt'));
+    await d.tap(find.byValueKey('feld:Name'));
+    await d.enterText('Gym');
+    await d.tap(find.text('+ Neuer Bereich'));
+    await d.tap(find.byValueKey('feld:Bereich'));
+    await d.enterText('Leben');
+    await d.tap(find.text('Text'));
+    await d.tap(find.byValueKey('knopf:Anlegen'));
+    await bild('zweites_projekt');
+
+    await d.tap(find.byValueKey('knopf:Seitenleiste'));
+    await bild('seitenleiste_zu');
+    await d.tap(find.byValueKey('knopf:Seitenleiste'));
+
+    await d.tap(find.byValueKey('eintrag:Papierkorb'));
+    await bild('papierkorb');
+    await d.tap(find.byValueKey('eintrag:Heute'));
+  }, timeout: const Timeout(Duration(minutes: 3)));
+}

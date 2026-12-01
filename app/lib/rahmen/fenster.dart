@@ -1,0 +1,263 @@
+import 'dart:io' show Platform;
+
+import 'package:erry_core/erry_core.dart';
+import 'package:erry_ui/erry_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons_300.dart';
+import 'package:window_manager/window_manager.dart';
+
+import '../navigation.dart';
+import '../seiten/heute.dart';
+import '../seiten/papierkorb.dart';
+import '../seiten/seite.dart';
+import '../seiten/suche.dart';
+import '../seiten/uebersicht.dart';
+import '../umgebung.dart';
+import 'seitenleiste.dart';
+
+bool get istMac => Platform.isMacOS;
+bool get istWindows => Platform.isWindows;
+
+/// Das Hauptfenster nach STIL.md, Abschnitt 2.
+class Fenster extends StatelessWidget {
+  const Fenster({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final nav = Umgebung.nav(context);
+    final c = ErryTheme.of(context);
+    final reduziert = ErryAccess.reduceMotion(context);
+    final ziel = nav.ziel;
+    final Widget inhalt = switch (ziel) {
+      ZielHeute() => const HeuteSeite(),
+      ZielSuche() => const SucheSeite(),
+      ZielPapierkorb() => const PapierkorbSeite(),
+      ZielProjekt(:final projektId, :final seiteId) when seiteId == null =>
+        UebersichtSeite(key: ValueKey(projektId), projektId: projektId),
+      ZielProjekt(:final projektId, :final seiteId) => SeiteAnsicht(
+        key: ValueKey(seiteId),
+        projektId: projektId,
+        seiteId: seiteId!,
+      ),
+    };
+    return ColoredBox(
+      color: c.rahmen,
+      child: Row(
+        children: [
+          AnimatedContainer(
+            duration: reduziert
+                ? ErryMotion.reduziert
+                : ErryMotion.seitenleiste,
+            curve: ErryMotion.seitenleisteKurve,
+            width: nav.seitenleiste ? ErrySize.seitenleiste : 0,
+            child: const ClipRect(
+              child: OverflowBox(
+                alignment: Alignment.topLeft,
+                minWidth: ErrySize.seitenleiste,
+                maxWidth: ErrySize.seitenleiste,
+                child: Seitenleiste(),
+              ),
+            ),
+          ),
+          if (nav.seitenleiste) const ErryHairline(vertical: true),
+          Expanded(
+            child: Column(
+              children: [
+                const Topbar(),
+                const ErryHairline(),
+                Expanded(
+                  child: ColoredBox(
+                    color: c.flaeche,
+                    child: AnimatedSwitcher(
+                      duration: reduziert
+                          ? ErryMotion.reduziert
+                          : ErryMotion.tabWechsel,
+                      layoutBuilder: (aktuell, vorige) => Stack(
+                        fit: StackFit.expand,
+                        children: [...vorige, ?aktuell],
+                      ),
+                      child: KeyedSubtree(
+                        key: ValueKey(_zielSchluessel(ziel)),
+                        child: inhalt,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _zielSchluessel(Ziel z) => switch (z) {
+    ZielProjekt(:final projektId, :final seiteId) => '$projektId/$seiteId',
+    _ => z.runtimeType.toString(),
+  };
+}
+
+/// Topbar: Seitenleiste, Projektname, Seiten-Tabs, Fensterknöpfe.
+class Topbar extends StatelessWidget {
+  const Topbar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final nav = Umgebung.nav(context);
+    final daten = Umgebung.daten(context);
+    final c = ErryTheme.of(context);
+    final ziel = nav.ziel;
+    return SizedBox(
+      height: ErrySize.topbar,
+      child: Stack(
+        alignment: Alignment.centerLeft,
+        children: [
+          // ignore: prefer_const_constructors
+          Positioned.fill(child: DragToMoveArea(child: SizedBox.expand())),
+          Row(
+            children: [
+              // Bei eingeklappter Seitenleiste sitzen hier die Ampel-Knöpfe.
+              SizedBox(width: istMac && !nav.seitenleiste ? 88 : ErrySpace.x2),
+              ErryKnopf(
+                icon: LucideIcons300.panelLeft,
+                hinweis: 'Seitenleiste',
+                onTap: nav.seitenleisteUmschalten,
+              ),
+              const SizedBox(width: ErrySpace.x1),
+              if (ziel is ZielProjekt)
+                Expanded(
+                  child: StreamBuilder<List<Projekt>>(
+                    stream: daten.projekte(),
+                    builder: (context, s) {
+                      final p = s.data
+                          ?.where((x) => x.id == ziel.projektId)
+                          .firstOrNull;
+                      if (p == null) return const SizedBox();
+                      return _ProjektLeiste(projekt: p, seiteId: ziel.seiteId);
+                    },
+                  ),
+                )
+              else
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: ErrySpace.x2),
+                    child: Text(
+                      switch (ziel) {
+                        ZielSuche() => 'Suchen',
+                        ZielPapierkorb() => 'Papierkorb',
+                        _ => 'Heute',
+                      },
+                      style: ErryText.oberflaecheAktiv.copyWith(color: c.text1),
+                    ),
+                  ),
+                ),
+              if (istWindows) const _WindowsKnoepfe(),
+              if (!istWindows) const SizedBox(width: ErrySpace.x2),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProjektLeiste extends StatelessWidget {
+  const _ProjektLeiste({required this.projekt, required this.seiteId});
+
+  final Projekt projekt;
+  final String? seiteId;
+
+  @override
+  Widget build(BuildContext context) {
+    final nav = Umgebung.nav(context);
+    final daten = Umgebung.daten(context);
+    final c = ErryTheme.of(context);
+    return Row(
+      children: [
+        ErryKnopf(
+          icon: seiteId == null ? null : LucideIcons300.chevronLeft,
+          label: projekt.name,
+          aktiv: seiteId == null,
+          farbe: c.text1,
+          hinweis: 'zur Übersicht',
+          onTap: () => nav.uebersicht(projekt.id),
+        ),
+        const SizedBox(width: ErrySpace.x2),
+        if (seiteId != null)
+          Expanded(
+            child: StreamBuilder<List<Seite>>(
+              stream: daten.seiten(projekt.id),
+              builder: (context, s) {
+                final seiten = s.data ?? const <Seite>[];
+                if (seiten.length < 2) return const SizedBox();
+                return ClipRect(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final x in seiten)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 2),
+                            child: ErryKnopf(
+                              label: x.titel,
+                              aktiv: x.id == seiteId,
+                              hinweis: 'tab:${x.titel}',
+                              onTap: () => nav.seiteOeffnen(projekt.id, x.id),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          )
+        else
+          const Spacer(),
+      ],
+    );
+  }
+}
+
+/// Eigene Fensterknöpfe für Windows inklusive Snap-Layouts (STIL.md, 2).
+class _WindowsKnoepfe extends StatelessWidget {
+  const _WindowsKnoepfe();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ErryTheme.of(context);
+    Window? w() => WindowManager.instance.getCurrent();
+    return Row(
+      children: [
+        ErryKnopf(
+          icon: LucideIcons300.minus,
+          breite: 46,
+          hoehe: ErrySize.topbar,
+          radius: 0,
+          onTap: () => w()?.minimize(),
+        ),
+        MaximizeButtonArea(
+          child: ErryKnopf(
+            icon: LucideIcons300.square,
+            breite: 46,
+            hoehe: ErrySize.topbar,
+            radius: 0,
+            onTap: () {
+              final f = w();
+              if (f == null) return;
+              f.isMaximized ? f.restore() : f.maximize();
+            },
+          ),
+        ),
+        ErryKnopf(
+          icon: LucideIcons300.x,
+          breite: 46,
+          hoehe: ErrySize.topbar,
+          radius: 0,
+          hoverFarbe: c.ueberfaellig,
+          onTap: () => w()?.close(),
+        ),
+      ],
+    );
+  }
+}

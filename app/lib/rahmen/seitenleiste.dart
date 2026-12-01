@@ -1,0 +1,330 @@
+import 'package:erry_core/erry_core.dart';
+import 'package:erry_ui/erry_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons_300.dart';
+import 'package:window_manager/window_manager.dart';
+
+import '../dialoge/dialoge.dart';
+import '../dienste.dart';
+import '../navigation.dart';
+import '../umgebung.dart';
+import 'fenster.dart';
+
+/// Seitenleiste (KONZEPT.md, 4): Heute, Suchen, Bereiche mit Projekten,
+/// Papierkorb und unten der Zustand des Syncs.
+class Seitenleiste extends StatelessWidget {
+  const Seitenleiste({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final nav = Umgebung.nav(context);
+    final daten = Umgebung.daten(context);
+    final c = ErryTheme.of(context);
+    final ziel = nav.ziel;
+    return ColoredBox(
+      color: c.rahmen,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Platz für die Ampel-Knöpfe auf dem Mac, zugleich Zieh-Fläche.
+          // ignore: prefer_const_constructors
+          DragToMoveArea(child: SizedBox(height: istMac ? 46 : ErrySpace.x2)),
+          Expanded(
+            child: StreamBuilder<List<Bereich>>(
+              stream: daten.bereiche(),
+              builder: (context, sb) => StreamBuilder<List<Projekt>>(
+                stream: daten.projekte(),
+                builder: (context, sp) {
+                  final bereiche = sb.data ?? const <Bereich>[];
+                  final projekte = sp.data ?? const <Projekt>[];
+                  return ListView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: ErrySpace.x2,
+                    ),
+                    children: [
+                      _Eintrag(
+                        icon: LucideIcons300.sun,
+                        text: 'Heute',
+                        aktiv: ziel is ZielHeute,
+                        onTap: nav.heute,
+                      ),
+                      _Eintrag(
+                        icon: LucideIcons300.search,
+                        text: 'Suchen',
+                        zusatz: istMac ? '⌘K' : 'Strg+K',
+                        aktiv: ziel is ZielSuche,
+                        onTap: nav.suche,
+                      ),
+                      for (final b in bereiche) ...[
+                        _BereichKopf(bereich: b),
+                        for (final p in projekte.where(
+                          (p) => p.bereichId == b.id,
+                        ))
+                          _ProjektEintrag(
+                            projekt: p,
+                            aktiv:
+                                ziel is ZielProjekt && ziel.projektId == p.id,
+                          ),
+                      ],
+                      const SizedBox(height: ErrySpace.x3),
+                      _Eintrag(
+                        icon: LucideIcons300.plus,
+                        text: 'Neues Projekt',
+                        gedimmt: true,
+                        onTap: () => neuesProjektDialog(context),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ErrySpace.x2),
+            child: _Eintrag(
+              icon: LucideIcons300.trash2,
+              text: 'Papierkorb',
+              gedimmt: true,
+              aktiv: ziel is ZielPapierkorb,
+              onTap: nav.papierkorb,
+            ),
+          ),
+          const _SyncZeile(),
+        ],
+      ),
+    );
+  }
+}
+
+class _Eintrag extends StatelessWidget {
+  const _Eintrag({
+    required this.text,
+    required this.onTap,
+    this.icon,
+    this.punkt,
+    this.aktiv = false,
+    this.gedimmt = false,
+    this.zusatz,
+    this.onMenue,
+  });
+
+  final String text;
+  final VoidCallback onTap;
+  final IconData? icon;
+  final ProjektFarbe? punkt;
+  final bool aktiv;
+  final bool gedimmt;
+  final String? zusatz;
+  final void Function(Offset)? onMenue;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ErryTheme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: GestureDetector(
+        onTap: onTap,
+        onSecondaryTapDown: onMenue == null
+            ? null
+            : (d) => onMenue!(d.globalPosition),
+        child: KeyedSubtree(
+          key: ValueKey('eintrag:$text'),
+          child: ErryActiveCard(
+            active: aktiv,
+            child: SizedBox(
+              height: ErrySize.listenzeile,
+              child: Row(
+                children: [
+                  const SizedBox(width: ErrySpace.x2),
+                  SizedBox(
+                    width: 16,
+                    child: Center(
+                      child: punkt != null
+                          ? ErryProjektPunkt(punkt!)
+                          : Icon(icon, size: 16, color: c.text2),
+                    ),
+                  ),
+                  const SizedBox(width: ErrySpace.x2),
+                  Expanded(
+                    child: Text(
+                      text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          (aktiv
+                                  ? ErryText.oberflaecheAktiv
+                                  : ErryText.oberflaeche)
+                              .copyWith(color: gedimmt ? c.text2 : c.text1),
+                    ),
+                  ),
+                  if (zusatz != null)
+                    Text(
+                      zusatz!,
+                      style: ErryText.klein.copyWith(color: c.text3),
+                    ),
+                  const SizedBox(width: ErrySpace.x2),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BereichKopf extends StatelessWidget {
+  const _BereichKopf({required this.bereich});
+
+  final Bereich bereich;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ErryTheme.of(context);
+    return GestureDetector(
+      onSecondaryTapDown: (d) => erryMenueZeigen(context, d.globalPosition, [
+        MenueEintrag(
+          'Neues Projekt hier',
+          () => neuesProjektDialog(context, bereichId: bereich.id),
+          icon: LucideIcons300.plus,
+        ),
+        MenueEintrag(
+          'Umbenennen',
+          () => bereichUmbenennen(context, bereich),
+          icon: LucideIcons300.pencil,
+        ),
+      ]),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          ErrySpace.x2,
+          ErrySpace.x4,
+          0,
+          ErrySpace.x1,
+        ),
+        child: Text(
+          bereich.name,
+          style: ErryText.beschriftung.copyWith(color: c.text3),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProjektEintrag extends StatelessWidget {
+  const _ProjektEintrag({required this.projekt, required this.aktiv});
+
+  final Projekt projekt;
+  final bool aktiv;
+
+  @override
+  Widget build(BuildContext context) {
+    final nav = Umgebung.nav(context);
+    final daten = Umgebung.daten(context);
+    return _Eintrag(
+      text: projekt.name,
+      punkt: ProjektFarbe.values[projekt.farbe % ProjektFarbe.values.length],
+      aktiv: aktiv,
+      onTap: () => nav.projektOeffnen(projekt.id),
+      onMenue: (pos) => erryMenueZeigen(context, pos, [
+        MenueEintrag(
+          'Umbenennen',
+          () => projektUmbenennen(context, projekt),
+          icon: LucideIcons300.pencil,
+        ),
+        MenueEintrag(
+          'Farbe ändern',
+          () => projektFarbeDialog(context, projekt),
+          icon: LucideIcons300.palette,
+        ),
+        MenueEintrag(
+          'In den Papierkorb',
+          () {
+            if (aktiv) nav.heute();
+            daten.projektInPapierkorb(projekt.id);
+          },
+          icon: LucideIcons300.trash2,
+          gefahr: true,
+        ),
+      ]),
+    );
+  }
+}
+
+/// Zustand des Syncs, unten in der Seitenleiste. Klick: verbinden bzw.
+/// sofort abgleichen.
+class _SyncZeile extends StatelessWidget {
+  const _SyncZeile();
+
+  @override
+  Widget build(BuildContext context) {
+    final dienste = Umgebung.dienste_(context);
+    final c = ErryTheme.of(context);
+    return ValueListenableBuilder<SyncZustand>(
+      valueListenable: dienste.zustand,
+      builder: (context, z, _) {
+        final (farbe, text) = switch (z.phase) {
+          SyncPhase.nichtVerbunden =>
+            dienste.zugang == null
+                ? (c.text3, 'Ohne Google Drive')
+                : (c.text3, 'Mit Google Drive verbinden'),
+          SyncPhase.gleichtAb => (c.text2, 'Gleicht ab …'),
+          SyncPhase.aktuell =>
+            z.wartend > 0
+                ? (c.text2, '${z.wartend} Änderungen warten')
+                : (
+                    ProjektFarbe.salbei.farbe,
+                    'Synchronisiert ${_zeit(z.zuletzt)}',
+                  ),
+          SyncPhase.offline => (
+            ProjektFarbe.sand.farbe,
+            'Offline, Änderungen warten',
+          ),
+          SyncPhase.fehler => (c.ueberfaellig, z.meldung ?? 'Fehler'),
+        };
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () =>
+              dienste.angemeldet ? dienste.abgleichen() : dienste.anmelden(),
+          child: KeyedSubtree(
+            key: const ValueKey('sync-zeile'),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                ErrySpace.x4,
+                ErrySpace.x2,
+                ErrySpace.x3,
+                ErrySpace.x3,
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: farbe,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: ErrySpace.x2),
+                  Expanded(
+                    child: Text(
+                      text,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: ErryText.klein.copyWith(color: c.text2),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  static String _zeit(DateTime? d) {
+    if (d == null) return '';
+    String zwei(int n) => n.toString().padLeft(2, '0');
+    return '${zwei(d.hour)}:${zwei(d.minute)}';
+  }
+}

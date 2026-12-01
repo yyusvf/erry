@@ -10,9 +10,23 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  erry_core:
+    path: ../packages/erry_core
+  erry_data:
+    path: ../packages/erry_data
+  erry_drive:
+    path: ../packages/erry_drive
   erry_ui:
     path: ../packages/erry_ui
+  flutter_driver:
+    sdk: flutter
+  window_manager: ^0.7.1
+  drift_flutter: ^0.3.1
+  cupertino_ui: ^1.1.7
+  lucide_icons_flutter: ^4.0.5
 
 dev_dependencies:
+  drift: ^2.35.4
   flutter_test:
     sdk: flutter
+  test: ^1.32.0

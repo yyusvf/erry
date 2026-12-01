@@ -1,0 +1,209 @@
+import 'package:erry_core/erry_core.dart';
+import 'package:erry_ui/erry_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons_300.dart';
+
+import '../dialoge/dialoge.dart';
+import '../umgebung.dart';
+
+/// Leichte Projekt-Übersicht (KONZEPT.md, 4): Seiten groß; Aufgaben und
+/// Termine kommen in den Schritten 5 und 7 in die schmale Spalte.
+class UebersichtSeite extends StatelessWidget {
+  const UebersichtSeite({required this.projektId, super.key});
+
+  final String projektId;
+
+  @override
+  Widget build(BuildContext context) {
+    final daten = Umgebung.daten(context);
+    final nav = Umgebung.nav(context);
+    final c = ErryTheme.of(context);
+    return StreamBuilder<List<Projekt>>(
+      stream: daten.projekte(),
+      builder: (context, sp) {
+        final p = sp.data?.where((x) => x.id == projektId).firstOrNull;
+        if (p == null) return const SizedBox();
+        return StreamBuilder<List<Seite>>(
+          stream: daten.seiten(p.id),
+          builder: (context, ss) {
+            final seiten = ss.data ?? const <Seite>[];
+            return ListView(
+              padding: const EdgeInsets.all(ErrySpace.x8),
+              children: [
+                Row(
+                  children: [
+                    ErryProjektPunkt(
+                      ProjektFarbe.values[p.farbe % ProjektFarbe.values.length],
+                    ),
+                    const SizedBox(width: ErrySpace.x3),
+                    Expanded(
+                      child: Text(
+                        p.name,
+                        style: ErryText.projekttitel.copyWith(color: c.text1),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: ErrySpace.x6),
+                Wrap(
+                  spacing: ErrySpace.x4,
+                  runSpacing: ErrySpace.x4,
+                  children: [
+                    for (final s in seiten)
+                      _SeitenKarte(
+                        seite: s,
+                        onTap: () => nav.seiteOeffnen(p.id, s.id),
+                      ),
+                    _NeueSeite(projektId: p.id),
+                  ],
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _SeitenKarte extends StatefulWidget {
+  const _SeitenKarte({required this.seite, required this.onTap});
+
+  final Seite seite;
+  final VoidCallback onTap;
+
+  @override
+  State<_SeitenKarte> createState() => _SeitenKarteState();
+}
+
+class _SeitenKarteState extends State<_SeitenKarte> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ErryTheme.of(context);
+    final s = widget.seite;
+    final board = s.art == SeitenArt.board;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        onSecondaryTapDown: (d) => erryMenueZeigen(context, d.globalPosition, [
+          MenueEintrag(
+            'Umbenennen',
+            () => seiteUmbenennen(context, s),
+            icon: LucideIcons300.pencil,
+          ),
+        ]),
+        child: KeyedSubtree(
+          key: ValueKey('seite:${s.titel}'),
+          child: SizedBox(
+            width: 220,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AnimatedContainer(
+                  duration: ErryMotion.hover,
+                  width: double.infinity,
+                  height: 140,
+                  decoration: BoxDecoration(
+                    color: c.rahmen,
+                    borderRadius: BorderRadius.circular(ErryRadius.m),
+                    border: Border.all(
+                      color: _hover ? c.text3 : c.linie,
+                      width: _hover ? 1 : hairline(context),
+                    ),
+                  ),
+                  child: Center(
+                    child: Icon(
+                      board
+                          ? LucideIcons300.layoutDashboard
+                          : LucideIcons300.fileText,
+                      size: 28,
+                      color: c.text3,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: ErrySpace.x2),
+                Row(
+                  children: [
+                    Icon(
+                      board
+                          ? LucideIcons300.layoutDashboard
+                          : LucideIcons300.fileText,
+                      size: 16,
+                      color: c.text2,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        s.titel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: ErryText.oberflaecheAktiv.copyWith(
+                          color: c.text1,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NeueSeite extends StatelessWidget {
+  const _NeueSeite({required this.projektId});
+
+  final String projektId;
+
+  @override
+  Widget build(BuildContext context) {
+    final daten = Umgebung.daten(context);
+    final nav = Umgebung.nav(context);
+    final c = ErryTheme.of(context);
+    Future<void> neu(SeitenArt art) async {
+      final anzahl = (await daten.seiten(projektId).first).length;
+      final s = await daten.neueSeite(
+        projektId,
+        art,
+        art == SeitenArt.board ? 'Board ${anzahl + 1}' : 'Text ${anzahl + 1}',
+      );
+      nav.seiteOeffnen(projektId, s.id);
+    }
+
+    return SizedBox(
+      width: 220,
+      height: 140,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(ErryRadius.m),
+          border: Border.all(color: c.linie),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ErryKnopf(
+              icon: LucideIcons300.layoutDashboard,
+              label: 'Neues Board',
+              hinweis: 'Neues Board',
+              onTap: () => neu(SeitenArt.board),
+            ),
+            const SizedBox(height: ErrySpace.x1),
+            ErryKnopf(
+              icon: LucideIcons300.fileText,
+              label: 'Neuer Text',
+              hinweis: 'Neuer Text',
+              onTap: () => neu(SeitenArt.text),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

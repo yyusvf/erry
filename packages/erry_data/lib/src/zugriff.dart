@@ -34,6 +34,33 @@ class ErryDaten {
   final DateTime Function() _uhr;
 
   // ---------------------------------------------------------------------
+  // Nur auf diesem Gerät (nicht synchronisiert): letzter Ort, Fenster usw.
+  // ---------------------------------------------------------------------
+
+  Future<String?> lokalLesen(String schluessel) async =>
+      (await (db.select(db.syncWerte)
+                ..where((t) => t.schluessel.equals('lokal.$schluessel')))
+              .getSingleOrNull())
+          ?.wert;
+
+  Future<void> lokalSchreiben(String schluessel, String? wert) async {
+    if (wert == null) {
+      await (db.delete(
+        db.syncWerte,
+      )..where((t) => t.schluessel.equals('lokal.$schluessel'))).go();
+      return;
+    }
+    await db
+        .into(db.syncWerte)
+        .insertOnConflictUpdate(
+          SyncWerteCompanion.insert(
+            schluessel: 'lokal.$schluessel',
+            wert: wert,
+          ),
+        );
+  }
+
+  // ---------------------------------------------------------------------
   // Lesen (als Streams, damit die Oberfläche bei Änderungen mitläuft)
   // ---------------------------------------------------------------------
 
