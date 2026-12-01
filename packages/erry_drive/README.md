@@ -1,3 +1,3 @@
 # erry_drive
 
-Google-Drive-Anbindung von Erry. Siehe [docs/KONZEPT.md](../../docs/KONZEPT.md), Abschnitt 3.
+Google-Anmeldung (Mac/Windows über den Browser, iPhone über Google Sign-In, gespeichert im Schlüsselbund) und die Drive-Ablage für den Sync-Motor aus erry_data. Siehe docs/KONZEPT.md, Abschnitt 10.

@@ -1,5 +1,5 @@
 name: erry_drive
-description: Google-Drive-Anbindung von Erry.
+description: Google-Anmeldung und Drive-Ablage von Erry.
 version: 0.0.1
 publish_to: none
 resolution: workspace
@@ -7,5 +7,21 @@ resolution: workspace
 environment:
   sdk: ^3.14.0
 
+dependencies:
+  flutter:
+    sdk: flutter
+  erry_data:
+    path: ../erry_data
+  googleapis: ^19.0.0
+  googleapis_auth: ^2.3.7
+  http: ^1.6.0
+  url_launcher: ^6.3.3
+  google_sign_in: ^7.2.0
+  extension_google_sign_in_as_googleapis_auth: ^3.0.0
+  flutter_secure_storage: ^10.3.4
+
 dev_dependencies:
-  test: ^1.25.6
+  _discoveryapis_commons: ^1.0.8
+  drift: ^2.35.4
+  flutter_test:
+    sdk: flutter

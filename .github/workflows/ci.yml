@@ -43,6 +43,9 @@ jobs:
       - name: Tests erry_data
         working-directory: packages/erry_data
         run: dart test
+      - name: Tests erry_drive (ohne echtes Drive)
+        working-directory: packages/erry_drive
+        run: flutter test
       - name: Tests erry_ui
         working-directory: packages/erry_ui
         run: flutter test
