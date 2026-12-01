@@ -36,6 +36,56 @@ class TextDokument {
 
   String kodieren() => jsonEncode(json);
 
+  /// Als Markdown, z. B. für die lesbare Sicherung. Links und fett/kursiv
+  /// bleiben erhalten; Erry-eigene Angaben (verbundene Aufgabe) entfallen.
+  String get markdown {
+    final aus = StringBuffer();
+    var nummer = 0;
+    for (final b in bloecke) {
+      final t = _markdownText(b);
+      final einzug = '  ' * b.einzug;
+      nummer = b.art == BlockArt.nummer ? nummer + 1 : 0;
+      aus.writeln(switch (b.art) {
+        BlockArt.absatz => t,
+        BlockArt.ueberschrift1 => '# $t',
+        BlockArt.ueberschrift2 => '## $t',
+        BlockArt.ueberschrift3 => '### $t',
+        BlockArt.punkt => '$einzug- $t',
+        BlockArt.nummer => '$einzug$nummer. $t',
+        BlockArt.checkbox => '$einzug- [${b.erledigt ? 'x' : ' '}] $t',
+        BlockArt.zitat => '> $t',
+        BlockArt.trennlinie => '---',
+      });
+    }
+    return aus.toString().trimRight();
+  }
+
+  static String _markdownText(TextBlock b) {
+    if (b.marken.isEmpty) return b.text;
+    // Marken von hinten einsetzen, damit die Positionen stimmen.
+    final teile = b.text.split('');
+    final einfuegen = <(int, String)>[];
+    for (final m in b.marken) {
+      if (m.ende > teile.length || m.start >= m.ende) continue;
+      final (an, aus) = switch (m.art) {
+        MarkenArt.fett => ('**', '**'),
+        MarkenArt.kursiv => ('*', '*'),
+        MarkenArt.durchgestrichen => ('~~', '~~'),
+        MarkenArt.code => ('`', '`'),
+        MarkenArt.unterstrichen => ('', ''),
+        MarkenArt.link => ('[', '](${m.url ?? ''})'),
+      };
+      einfuegen
+        ..add((m.ende, aus))
+        ..add((m.start, an));
+    }
+    einfuegen.sort((x, y) => y.$1.compareTo(x.$1));
+    for (final (pos, text) in einfuegen) {
+      teile.insert(pos, text);
+    }
+    return teile.join();
+  }
+
   /// Reiner Text, z. B. für die Suche.
   String get klartext => bloecke.map((b) => b.text).join('\n');
 

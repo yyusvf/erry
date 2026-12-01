@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:erry_core/erry_core.dart';
 
@@ -312,6 +314,67 @@ class ErryDaten {
     ];
   }
 
+  /// Sicherung als JSON (PHASE-1.md, Schritt 10): oben ein lesbarer Teil
+  /// (Projekte, Aufgaben, Text-Seiten als Markdown), damit nichts an Erry
+  /// hängt, darunter der Gesamtstand zum Wiederherstellen.
+  Future<String> sicherung() async {
+    final lesbar = <Map<String, Object?>>[];
+    for (final b in await bereiche().first) {
+      final projekte = <Map<String, Object?>>[];
+      for (final p in await _projekteIn(b.id)) {
+        final baum = AufgabenBaum(await aufgaben(p.id).first);
+        String liste(String? eltern, int tiefe) => [
+          for (final a in baum.kinder(eltern)) ...[
+            '${'  ' * tiefe}- [${a.erledigt ? 'x' : ' '}] ${a.titel}'
+                '${a.faelligAm == null ? '' : ' (fällig ${_tag(a.faelligAm!)})'}',
+            if (baum.kinder(a.id).isNotEmpty) liste(a.id, tiefe + 1),
+          ],
+        ].join('\n');
+        projekte.add({
+          'name': p.name,
+          if (p.zieldatum != null) 'abgabe': _tag(p.zieldatum!),
+          'aufgaben': liste(null, 0),
+          'seiten': [
+            for (final s in await seiten(p.id).first)
+              {
+                'titel': s.titel,
+                'art': s.art.name,
+                if (s.art == SeitenArt.text)
+                  'text': (await textLesen(s.id))?.dokument.markdown ?? '',
+              },
+          ],
+        });
+      }
+      lesbar.add({'bereich': b.name, 'projekte': projekte});
+    }
+    return const JsonEncoder.withIndent('  ').convert({
+      'erry': 'Sicherung',
+      'version': 1,
+      'erstellt': _uhr().toIso8601String(),
+      'schema': db.schemaVersion,
+      'lesbar': lesbar,
+      'stand': await sync.gesamtstand(),
+    });
+  }
+
+  /// Spielt eine Sicherung ein: Fehlendes kommt zurück, neuere Änderungen
+  /// bleiben (pro Feld gewinnt das Neuere). Gibt die Zahl der Einträge
+  /// zurück.
+  Future<int> sicherungEinspielen(String json) async {
+    final j = jsonDecode(json) as Map<String, dynamic>;
+    if (j['erry'] != 'Sicherung') {
+      throw const FormatException('Keine Erry-Sicherung');
+    }
+    return sync.gesamtstandEinspielen(j['stand'] as Map<String, dynamic>);
+  }
+
+  Future<List<Projekt>> _projekteIn(String bereichId) =>
+      projekte(bereichId: bereichId).first;
+
+  static String _tag(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+
   /// Neue Kalender-Regel für ein Projekt.
   Future<KalenderRegel> neueRegel(
     String projektId, {
@@ -550,11 +613,9 @@ class ErryDaten {
               ..where((t) => t.geloeschtAm.isBiggerThanValue(grenze)))
             .map(_aufgabe)
             .get();
-    final seiten =
-        await (db.select(db.seiten)
-              ..where((t) => t.geloeschtAm.isBiggerThanValue(grenze)))
-            .map(_seite)
-            .get();
+    final seiten = await (db.select(
+      db.seiten,
+    )..where((t) => t.geloeschtAm.isBiggerThanValue(grenze))).map(_seite).get();
     final liste = <Papierkorbfaehig>[
       ...projekte,
       ...seiten.where((s) => !geloeschteProjekte.contains(s.projektId)),

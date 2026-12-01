@@ -358,25 +358,7 @@ class SyncMotor {
         (s['gelesen'] as Map).values.fold(0, (a, b) => a + (b as int));
     staende.sort((a, b) => abdeckung(b).compareTo(abdeckung(a)));
     final s = staende.first;
-    final aenderungen = [
-      for (final f in (s['felder'] as List).cast<List<Object?>>())
-        Aenderung(
-          tabelle: f[0] as String,
-          id: f[1] as String,
-          feld: f[2] as String,
-          wert: jsonDecode(f[3] as String),
-          hlc: Hlc.parse(f[4] as String),
-        ),
-      for (final f in (s['fassungen'] as List).cast<List<Object?>>())
-        Aenderung(
-          tabelle: f[0] as String,
-          id: f[1] as String,
-          feld: 'dokument',
-          wert: f[4] as String,
-          hlc: Hlc.parse(f[2] as String),
-          basis: Hlc.parse(f[3] as String),
-        ),
-    ];
+    final aenderungen = _ausStand(s);
     await db.transaction(() async {
       await _einspielen(aenderungen);
       for (final e in (s['gelesen'] as Map).entries) {
@@ -389,6 +371,55 @@ class SyncMotor {
       await _merken(db, _schluesselGelesen, jsonEncode(_gelesen));
     });
   }
+
+  static List<Aenderung> _ausStand(Map<String, dynamic> s) => [
+    for (final f in (s['felder'] as List).cast<List<Object?>>())
+      Aenderung(
+        tabelle: f[0] as String,
+        id: f[1] as String,
+        feld: f[2] as String,
+        wert: jsonDecode(f[3] as String),
+        hlc: Hlc.parse(f[4] as String),
+      ),
+    for (final f in (s['fassungen'] as List).cast<List<Object?>>())
+      Aenderung(
+        tabelle: f[0] as String,
+        id: f[1] as String,
+        feld: 'dokument',
+        wert: f[4] as String,
+        hlc: Hlc.parse(f[2] as String),
+        basis: Hlc.parse(f[3] as String),
+      ),
+  ];
+
+  /// Alle Felder und Fassungen (für Sicherungen).
+  Future<Map<String, Object?>> gesamtstand() async => {
+    'felder': [
+      for (final f in await db.select(db.felder).get())
+        [f.tabelle, f.eintrag, f.feld, f.wert, f.hlc],
+    ],
+    'fassungen': [
+      for (final f in await db.select(db.fassungen).get())
+        [f.tabelle, f.eintrag, f.hlc, f.basis, f.wert],
+    ],
+  };
+
+  /// Spielt einen Gesamtstand (z. B. aus einer Sicherung) ein. Wie beim
+  /// Sync gewinnt pro Feld das Neuere: Fehlendes kommt zurück, neuere
+  /// Änderungen bleiben. Alles wird erneut hochgeladen, damit es auch die
+  /// anderen Geräte bekommen. Gibt die Zahl der Einträge zurück.
+  Future<int> gesamtstandEinspielen(Map<String, dynamic> stand) =>
+      db.transaction(() async {
+        final liste = _ausStand(stand);
+        await _einspielen(liste);
+        for (final a in liste) {
+          await db
+              .into(db.ausgang)
+              .insert(AusgangCompanion.insert(aenderung: jsonEncode(a.json)));
+        }
+        await _uhrMerken();
+        return liste.length;
+      });
 
   /// Schreibt den eigenen Gesamtstand. Er deckt alles ab, was dieses Gerät
   /// gelesen und selbst hochgeladen hat. Nur mit leerem Ausgang sinnvoll.

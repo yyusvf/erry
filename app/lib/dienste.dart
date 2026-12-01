@@ -1,13 +1,16 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show QueryExecutor;
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:erry_data/erry_data.dart';
 import 'package:erry_drive/erry_drive.dart';
 import 'package:flutter/foundation.dart';
 
 import 'beispiel.dart';
 import 'kalender/kalender_dienst.dart';
+import 'sicherung.dart';
 
 /// Wie es um den Sync steht – für die Anzeige unten in der Seitenleiste.
 enum SyncPhase { nichtVerbunden, aktuell, gleichtAb, offline, fehler }
@@ -46,6 +49,9 @@ class Dienste {
 
   /// Apple Kalender (Mac, iPhone); auf Windows nur gespiegelt.
   final KalenderDienst kalender;
+
+  /// Tägliche Sicherung; nur mit deiner echten Datenbank.
+  Sicherung? sicherung;
   final zustand = ValueNotifier(const SyncZustand(SyncPhase.nichtVerbunden));
 
   DriveAblage? _ablage;
@@ -63,7 +69,7 @@ class Dienste {
     bool google = true,
   }) async {
     final beispiel = datenbank == beispielDatenbank;
-    final db = ErryDatenbank(driftDatabase(name: datenbank));
+    final db = ErryDatenbank(_oeffnen(datenbank));
     if (datenbank != 'erry') {
       // Prüffassung: jedes Mal mit leerer Datenbank beginnen.
       for (final t in db.allTables) {
@@ -87,6 +93,10 @@ class Dienste {
       beispiel: beispiel,
     );
     unawaited(d.kalender.starten());
+    if (datenbank == 'erry') {
+      d.sicherung = Sicherung(daten);
+      unawaited(d.sicherung!.beiBedarf());
+    }
     try {
       if (await zugang?.wiederherstellen() ?? false) d._verbunden();
     } catch (_) {
@@ -106,7 +116,7 @@ class Dienste {
   static Future<T> _mitEchterDatenbank<T>(
     Future<T> Function(ErryDaten) f,
   ) async {
-    final db = ErryDatenbank(driftDatabase(name: 'erry'));
+    final db = ErryDatenbank(_oeffnen('erry'));
     try {
       return await f(
         await ErryDaten.oeffnen(db, namensVorschlag: Platform.operatingSystem),
@@ -115,6 +125,18 @@ class Dienste {
       await db.close();
     }
   }
+
+  /// Datenbankdatei: auf Mac und iPhone im Dokumente-Ordner des App-
+  /// Containers (wie bisher), auf Windows im App-Datenordner statt in
+  /// „Dokumente“, damit dort keine Erry-Datei herumliegt.
+  static QueryExecutor _oeffnen(String name) => driftDatabase(
+    name: name,
+    native: Platform.isWindows
+        ? const DriftNativeOptions(
+            databaseDirectory: getApplicationSupportDirectory,
+          )
+        : null,
+  );
 
   /// Name der Datenbank im Beispiel-Modus.
   static const beispielDatenbank = 'erry_beispiel';
@@ -190,6 +212,7 @@ class Dienste {
         zuletzt: DateTime.now(),
         wartend: await daten.sync.wartend(),
       );
+      unawaited(sicherung?.beiBedarf(ablage: ablage));
     } on AnmeldungAbgelaufen catch (e) {
       _takt?.cancel();
       _ablage = null;

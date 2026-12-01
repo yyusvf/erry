@@ -25,9 +25,10 @@ dependencies:
   cupertino_ui: ^1.1.7
   lucide_icons_flutter: ^4.0.5
   super_editor: 0.3.0-dev.52
+  path_provider: ^2.1.6
+  drift: ^2.35.4
 
 dev_dependencies:
-  drift: ^2.35.4
   flutter_test:
     sdk: flutter
   test: ^1.32.0

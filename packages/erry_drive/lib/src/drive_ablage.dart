@@ -220,6 +220,57 @@ class DriveAblage implements Ablage {
     return staende;
   }
 
+  // -------------------------------------------------------------------------
+  // Sicherungen (PHASE-1.md, Schritt 10)
+  // -------------------------------------------------------------------------
+
+  /// Legt eine Sicherung in `<wurzel>/Sicherungen` ab (gleicher Name wird
+  /// ersetzt) und legt alles außer den neuesten [behalten] in den
+  /// Drive-Papierkorb – endgültig gelöscht wird nichts.
+  Future<void> sicherungSchreiben(
+    String name,
+    String inhalt, {
+    int behalten = 30,
+  }) async {
+    final oben = await _ordnerFinden(wurzel, null);
+    final ordner = await _ordnerFinden('Sicherungen', oben);
+    final da = await _a(
+      () => api.files.list(
+        q: "'$ordner' in parents and trashed = false",
+        pageSize: 1000,
+        orderBy: 'name desc',
+        $fields: 'files(id,name)',
+      ),
+    );
+    final dateien = da.files ?? <drive.File>[];
+    final gleich = dateien.where((f) => f.name == name).firstOrNull;
+    final bytes = utf8.encode(inhalt);
+    final media = drive.Media(
+      Stream.value(bytes),
+      bytes.length,
+      contentType: 'application/json',
+    );
+    await _a(
+      () => gleich == null
+          ? api.files.create(
+              drive.File(name: name, parents: [ordner]),
+              uploadMedia: media,
+            )
+          : api.files.update(drive.File(), gleich.id!, uploadMedia: media),
+    );
+    final alle = [
+      name,
+      for (final f in dateien)
+        if (f.name != name) f.name!,
+    ]..sort((x, y) => y.compareTo(x));
+    final alt = alle.skip(behalten).toSet();
+    for (final f in dateien) {
+      if (alt.contains(f.name)) {
+        await _a(() => api.files.update(drive.File(trashed: true), f.id!));
+      }
+    }
+  }
+
   /// Nur für Tests: den ganzen Testordner in den Papierkorb legen.
   Future<void> wurzelInPapierkorb() async {
     final r = await _a(
