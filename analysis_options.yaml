@@ -11,7 +11,8 @@ analyzer:
     missing_return: error
   exclude:
     - "**/*.g.dart"
-    - "**/generated_migrations/**"
+    - "**/generated/**"
+    - "**/*.steps.dart"
     - "spikes/**"
 
 linter:

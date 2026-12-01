@@ -1,0 +1,174 @@
+import 'package:drift/drift.dart';
+import 'package:erry_core/erry_core.dart';
+
+import '../datenbank.dart';
+import 'kodierung.dart';
+
+/// Schreibt einen Eintrag aus seinen Feldern in die Lese-Tabelle.
+/// Unvollständige Einträge (Felder noch unterwegs) bleiben unsichtbar.
+Future<void> zeileSchreiben(
+  ErryDatenbank db,
+  String tabelle,
+  String id,
+  Map<String, Object?> f,
+) async {
+  if (!Kodierung.vollstaendig(tabelle, f)) return;
+  switch (tabelle) {
+    case Kodierung.bereich:
+      final b = Kodierung.zuBereich(id, f);
+      await db
+          .into(db.bereiche)
+          .insertOnConflictUpdate(
+            BereicheCompanion.insert(
+              id: b.id,
+              name: b.name,
+              reihenfolge: b.reihenfolge,
+              geloeschtAm: Value(b.geloeschtAm),
+            ),
+          );
+    case Kodierung.projekt:
+      final p = Kodierung.zuProjekt(id, f);
+      await db
+          .into(db.projekte)
+          .insertOnConflictUpdate(
+            ProjekteCompanion.insert(
+              id: p.id,
+              bereichId: p.bereichId,
+              name: p.name,
+              farbe: p.farbe,
+              reihenfolge: p.reihenfolge,
+              zieldatum: Value(p.zieldatum),
+              geloeschtAm: Value(p.geloeschtAm),
+            ),
+          );
+    case Kodierung.seite:
+      final s = Kodierung.zuSeite(id, f);
+      await db
+          .into(db.seiten)
+          .insertOnConflictUpdate(
+            SeitenCompanion.insert(
+              id: s.id,
+              projektId: s.projektId,
+              art: s.art,
+              titel: s.titel,
+              reihenfolge: s.reihenfolge,
+              geloeschtAm: Value(s.geloeschtAm),
+            ),
+          );
+    case Kodierung.aufgabe:
+      final a = Kodierung.zuAufgabe(id, f);
+      await db
+          .into(db.aufgaben)
+          .insertOnConflictUpdate(
+            AufgabenCompanion.insert(
+              id: a.id,
+              projektId: a.projektId,
+              elternId: Value(a.elternId),
+              titel: a.titel,
+              notiz: Value(a.notiz),
+              faelligAm: Value(a.faelligAm),
+              geplantFuer: Value(a.geplantFuer),
+              erledigtAm: Value(a.erledigtAm),
+              reihenfolge: a.reihenfolge,
+              geloeschtAm: Value(a.geloeschtAm),
+            ),
+          );
+    case Kodierung.regel:
+      final r = Kodierung.zuRegel(id, f);
+      await db
+          .into(db.kalenderRegeln)
+          .insertOnConflictUpdate(
+            KalenderRegelnCompanion.insert(
+              id: r.id,
+              projektId: r.projektId,
+              kalender: Value(r.kalender),
+              stichworte: Value(r.stichworte),
+              geloeschtAm: Value(r.geloeschtAm),
+            ),
+          );
+  }
+}
+
+/// Felder eines bestehenden Eintrags aus der Lese-Tabelle (für die Migration
+/// von Schema 1, als es den Feldspeicher noch nicht gab).
+Future<List<(String, String, Map<String, Object?>)>> alleZeilenAlsFelder(
+  ErryDatenbank db,
+) async => [
+  for (final z in await db.select(db.bereiche).get())
+    (
+      Kodierung.bereich,
+      z.id,
+      Kodierung.vonBereich(
+        Bereich(
+          id: z.id,
+          name: z.name,
+          reihenfolge: z.reihenfolge,
+          geloeschtAm: z.geloeschtAm,
+        ),
+      ),
+    ),
+  for (final z in await db.select(db.projekte).get())
+    (
+      Kodierung.projekt,
+      z.id,
+      Kodierung.vonProjekt(
+        Projekt(
+          id: z.id,
+          bereichId: z.bereichId,
+          name: z.name,
+          farbe: z.farbe,
+          reihenfolge: z.reihenfolge,
+          zieldatum: z.zieldatum,
+          geloeschtAm: z.geloeschtAm,
+        ),
+      ),
+    ),
+  for (final z in await db.select(db.seiten).get())
+    (
+      Kodierung.seite,
+      z.id,
+      Kodierung.vonSeite(
+        Seite(
+          id: z.id,
+          projektId: z.projektId,
+          art: z.art,
+          titel: z.titel,
+          reihenfolge: z.reihenfolge,
+          geloeschtAm: z.geloeschtAm,
+        ),
+      ),
+    ),
+  for (final z in await db.select(db.aufgaben).get())
+    (
+      Kodierung.aufgabe,
+      z.id,
+      Kodierung.vonAufgabe(
+        Aufgabe(
+          id: z.id,
+          projektId: z.projektId,
+          elternId: z.elternId,
+          titel: z.titel,
+          notiz: z.notiz,
+          faelligAm: z.faelligAm,
+          geplantFuer: z.geplantFuer,
+          erledigtAm: z.erledigtAm,
+          reihenfolge: z.reihenfolge,
+          geloeschtAm: z.geloeschtAm,
+        ),
+      ),
+    ),
+  for (final z in await db.select(db.kalenderRegeln).get())
+    (
+      Kodierung.regel,
+      z.id,
+      Kodierung.vonRegel(
+        KalenderRegel(
+          id: z.id,
+          projektId: z.projektId,
+          kalender: z.kalender,
+          stichworte: z.stichworte,
+          geloeschtAm: z.geloeschtAm,
+        ),
+      ),
+    ),
+];

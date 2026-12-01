@@ -8,9 +8,9 @@ void main() {
   late ErryDaten daten;
   var jetzt = DateTime(2026, 12, 1, 9);
 
-  setUp(() {
+  setUp(() async {
     db = ErryDatenbank(NativeDatabase.memory());
-    daten = ErryDaten(db, uhr: () => jetzt);
+    daten = await ErryDaten.oeffnen(db, uhr: () => jetzt);
   });
   tearDown(() => db.close());
 

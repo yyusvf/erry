@@ -94,3 +94,60 @@ class ListeAlsJson extends TypeConverter<List<String>, String> {
   @override
   String toSql(List<String> value) => jsonEncode(value);
 }
+
+// ---------------------------------------------------------------------------
+// Sync (ab Schema 2, KONZEPT.md Abschnitt 9)
+// ---------------------------------------------------------------------------
+
+/// Wahrheit für den Sync: jedes Feld jedes Eintrags mit Wert und Zeitstempel.
+/// Die Tabellen oben sind daraus abgeleitet und dienen dem schnellen Lesen.
+@DataClassName('FeldZeile')
+@TableIndex(name: 'felder_eintrag', columns: {#tabelle, #eintrag})
+class Felder extends Table {
+  TextColumn get tabelle => text()();
+  TextColumn get eintrag => text()();
+  TextColumn get feld => text()();
+
+  /// Wert als JSON.
+  TextColumn get wert => text()();
+
+  /// Hybrid Logical Clock als sortierbarer Text.
+  TextColumn get hlc => text()();
+
+  @override
+  Set<Column> get primaryKey => {tabelle, eintrag, feld};
+}
+
+/// Änderungen, die noch nicht hochgeladen sind. Überleben Absturz und
+/// offline geschlossene App.
+@DataClassName('AusgangZeile')
+class Ausgang extends Table {
+  IntColumn get nr => integer().autoIncrement()();
+
+  /// Die Änderung als JSON.
+  TextColumn get aenderung => text()();
+}
+
+/// Kleine Merkzettel des Syncs: Gerätename, Uhrstand, gelesene Bündel.
+@DataClassName('SyncWertZeile')
+class SyncWerte extends Table {
+  TextColumn get schluessel => text()();
+  TextColumn get wert => text()();
+
+  @override
+  Set<Column> get primaryKey => {schluessel};
+}
+
+/// Alle Fassungen von Text-Dokumenten. Mehr als ein „Kopf“ heißt Konflikt:
+/// Der neueste gewinnt, die anderen bleiben als Konfliktkopie erhalten.
+@DataClassName('FassungZeile')
+class Fassungen extends Table {
+  TextColumn get tabelle => text()();
+  TextColumn get eintrag => text()();
+  TextColumn get hlc => text()();
+  TextColumn get basis => text()();
+  TextColumn get wert => text()();
+
+  @override
+  Set<Column> get primaryKey => {tabelle, eintrag, hlc};
+}

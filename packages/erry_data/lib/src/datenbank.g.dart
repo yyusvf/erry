@@ -2211,6 +2211,1129 @@ class KalenderRegelnCompanion extends UpdateCompanion<KalenderRegelZeile> {
   }
 }
 
+class $FelderTable extends Felder with TableInfo<$FelderTable, FeldZeile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FelderTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _tabelleMeta = const VerificationMeta(
+    'tabelle',
+  );
+  @override
+  late final GeneratedColumn<String> tabelle = GeneratedColumn<String>(
+    'tabelle',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _eintragMeta = const VerificationMeta(
+    'eintrag',
+  );
+  @override
+  late final GeneratedColumn<String> eintrag = GeneratedColumn<String>(
+    'eintrag',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _feldMeta = const VerificationMeta('feld');
+  @override
+  late final GeneratedColumn<String> feld = GeneratedColumn<String>(
+    'feld',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _wertMeta = const VerificationMeta('wert');
+  @override
+  late final GeneratedColumn<String> wert = GeneratedColumn<String>(
+    'wert',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hlcMeta = const VerificationMeta('hlc');
+  @override
+  late final GeneratedColumn<String> hlc = GeneratedColumn<String>(
+    'hlc',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [tabelle, eintrag, feld, wert, hlc];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'felder';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FeldZeile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('tabelle')) {
+      context.handle(
+        _tabelleMeta,
+        tabelle.isAcceptableOrUnknown(data['tabelle']!, _tabelleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tabelleMeta);
+    }
+    if (data.containsKey('eintrag')) {
+      context.handle(
+        _eintragMeta,
+        eintrag.isAcceptableOrUnknown(data['eintrag']!, _eintragMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eintragMeta);
+    }
+    if (data.containsKey('feld')) {
+      context.handle(
+        _feldMeta,
+        feld.isAcceptableOrUnknown(data['feld']!, _feldMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_feldMeta);
+    }
+    if (data.containsKey('wert')) {
+      context.handle(
+        _wertMeta,
+        wert.isAcceptableOrUnknown(data['wert']!, _wertMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_wertMeta);
+    }
+    if (data.containsKey('hlc')) {
+      context.handle(
+        _hlcMeta,
+        hlc.isAcceptableOrUnknown(data['hlc']!, _hlcMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hlcMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {tabelle, eintrag, feld};
+  @override
+  FeldZeile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FeldZeile(
+      tabelle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tabelle'],
+      )!,
+      eintrag: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}eintrag'],
+      )!,
+      feld: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}feld'],
+      )!,
+      wert: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}wert'],
+      )!,
+      hlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hlc'],
+      )!,
+    );
+  }
+
+  @override
+  $FelderTable createAlias(String alias) {
+    return $FelderTable(attachedDatabase, alias);
+  }
+}
+
+class FeldZeile extends DataClass implements Insertable<FeldZeile> {
+  final String tabelle;
+  final String eintrag;
+  final String feld;
+
+  /// Wert als JSON.
+  final String wert;
+
+  /// Hybrid Logical Clock als sortierbarer Text.
+  final String hlc;
+  const FeldZeile({
+    required this.tabelle,
+    required this.eintrag,
+    required this.feld,
+    required this.wert,
+    required this.hlc,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['tabelle'] = Variable<String>(tabelle);
+    map['eintrag'] = Variable<String>(eintrag);
+    map['feld'] = Variable<String>(feld);
+    map['wert'] = Variable<String>(wert);
+    map['hlc'] = Variable<String>(hlc);
+    return map;
+  }
+
+  FelderCompanion toCompanion(bool nullToAbsent) {
+    return FelderCompanion(
+      tabelle: Value(tabelle),
+      eintrag: Value(eintrag),
+      feld: Value(feld),
+      wert: Value(wert),
+      hlc: Value(hlc),
+    );
+  }
+
+  factory FeldZeile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FeldZeile(
+      tabelle: serializer.fromJson<String>(json['tabelle']),
+      eintrag: serializer.fromJson<String>(json['eintrag']),
+      feld: serializer.fromJson<String>(json['feld']),
+      wert: serializer.fromJson<String>(json['wert']),
+      hlc: serializer.fromJson<String>(json['hlc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'tabelle': serializer.toJson<String>(tabelle),
+      'eintrag': serializer.toJson<String>(eintrag),
+      'feld': serializer.toJson<String>(feld),
+      'wert': serializer.toJson<String>(wert),
+      'hlc': serializer.toJson<String>(hlc),
+    };
+  }
+
+  FeldZeile copyWith({
+    String? tabelle,
+    String? eintrag,
+    String? feld,
+    String? wert,
+    String? hlc,
+  }) => FeldZeile(
+    tabelle: tabelle ?? this.tabelle,
+    eintrag: eintrag ?? this.eintrag,
+    feld: feld ?? this.feld,
+    wert: wert ?? this.wert,
+    hlc: hlc ?? this.hlc,
+  );
+  FeldZeile copyWithCompanion(FelderCompanion data) {
+    return FeldZeile(
+      tabelle: data.tabelle.present ? data.tabelle.value : this.tabelle,
+      eintrag: data.eintrag.present ? data.eintrag.value : this.eintrag,
+      feld: data.feld.present ? data.feld.value : this.feld,
+      wert: data.wert.present ? data.wert.value : this.wert,
+      hlc: data.hlc.present ? data.hlc.value : this.hlc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FeldZeile(')
+          ..write('tabelle: $tabelle, ')
+          ..write('eintrag: $eintrag, ')
+          ..write('feld: $feld, ')
+          ..write('wert: $wert, ')
+          ..write('hlc: $hlc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(tabelle, eintrag, feld, wert, hlc);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FeldZeile &&
+          other.tabelle == this.tabelle &&
+          other.eintrag == this.eintrag &&
+          other.feld == this.feld &&
+          other.wert == this.wert &&
+          other.hlc == this.hlc);
+}
+
+class FelderCompanion extends UpdateCompanion<FeldZeile> {
+  final Value<String> tabelle;
+  final Value<String> eintrag;
+  final Value<String> feld;
+  final Value<String> wert;
+  final Value<String> hlc;
+  final Value<int> rowid;
+  const FelderCompanion({
+    this.tabelle = const Value.absent(),
+    this.eintrag = const Value.absent(),
+    this.feld = const Value.absent(),
+    this.wert = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FelderCompanion.insert({
+    required String tabelle,
+    required String eintrag,
+    required String feld,
+    required String wert,
+    required String hlc,
+    this.rowid = const Value.absent(),
+  }) : tabelle = Value(tabelle),
+       eintrag = Value(eintrag),
+       feld = Value(feld),
+       wert = Value(wert),
+       hlc = Value(hlc);
+  static Insertable<FeldZeile> custom({
+    Expression<String>? tabelle,
+    Expression<String>? eintrag,
+    Expression<String>? feld,
+    Expression<String>? wert,
+    Expression<String>? hlc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (tabelle != null) 'tabelle': tabelle,
+      if (eintrag != null) 'eintrag': eintrag,
+      if (feld != null) 'feld': feld,
+      if (wert != null) 'wert': wert,
+      if (hlc != null) 'hlc': hlc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FelderCompanion copyWith({
+    Value<String>? tabelle,
+    Value<String>? eintrag,
+    Value<String>? feld,
+    Value<String>? wert,
+    Value<String>? hlc,
+    Value<int>? rowid,
+  }) {
+    return FelderCompanion(
+      tabelle: tabelle ?? this.tabelle,
+      eintrag: eintrag ?? this.eintrag,
+      feld: feld ?? this.feld,
+      wert: wert ?? this.wert,
+      hlc: hlc ?? this.hlc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (tabelle.present) {
+      map['tabelle'] = Variable<String>(tabelle.value);
+    }
+    if (eintrag.present) {
+      map['eintrag'] = Variable<String>(eintrag.value);
+    }
+    if (feld.present) {
+      map['feld'] = Variable<String>(feld.value);
+    }
+    if (wert.present) {
+      map['wert'] = Variable<String>(wert.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FelderCompanion(')
+          ..write('tabelle: $tabelle, ')
+          ..write('eintrag: $eintrag, ')
+          ..write('feld: $feld, ')
+          ..write('wert: $wert, ')
+          ..write('hlc: $hlc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AusgangTable extends Ausgang
+    with TableInfo<$AusgangTable, AusgangZeile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AusgangTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _nrMeta = const VerificationMeta('nr');
+  @override
+  late final GeneratedColumn<int> nr = GeneratedColumn<int>(
+    'nr',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _aenderungMeta = const VerificationMeta(
+    'aenderung',
+  );
+  @override
+  late final GeneratedColumn<String> aenderung = GeneratedColumn<String>(
+    'aenderung',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [nr, aenderung];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ausgang';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AusgangZeile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('nr')) {
+      context.handle(_nrMeta, nr.isAcceptableOrUnknown(data['nr']!, _nrMeta));
+    }
+    if (data.containsKey('aenderung')) {
+      context.handle(
+        _aenderungMeta,
+        aenderung.isAcceptableOrUnknown(data['aenderung']!, _aenderungMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_aenderungMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {nr};
+  @override
+  AusgangZeile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AusgangZeile(
+      nr: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}nr'],
+      )!,
+      aenderung: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}aenderung'],
+      )!,
+    );
+  }
+
+  @override
+  $AusgangTable createAlias(String alias) {
+    return $AusgangTable(attachedDatabase, alias);
+  }
+}
+
+class AusgangZeile extends DataClass implements Insertable<AusgangZeile> {
+  final int nr;
+
+  /// Die Änderung als JSON.
+  final String aenderung;
+  const AusgangZeile({required this.nr, required this.aenderung});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['nr'] = Variable<int>(nr);
+    map['aenderung'] = Variable<String>(aenderung);
+    return map;
+  }
+
+  AusgangCompanion toCompanion(bool nullToAbsent) {
+    return AusgangCompanion(nr: Value(nr), aenderung: Value(aenderung));
+  }
+
+  factory AusgangZeile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AusgangZeile(
+      nr: serializer.fromJson<int>(json['nr']),
+      aenderung: serializer.fromJson<String>(json['aenderung']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'nr': serializer.toJson<int>(nr),
+      'aenderung': serializer.toJson<String>(aenderung),
+    };
+  }
+
+  AusgangZeile copyWith({int? nr, String? aenderung}) =>
+      AusgangZeile(nr: nr ?? this.nr, aenderung: aenderung ?? this.aenderung);
+  AusgangZeile copyWithCompanion(AusgangCompanion data) {
+    return AusgangZeile(
+      nr: data.nr.present ? data.nr.value : this.nr,
+      aenderung: data.aenderung.present ? data.aenderung.value : this.aenderung,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AusgangZeile(')
+          ..write('nr: $nr, ')
+          ..write('aenderung: $aenderung')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(nr, aenderung);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AusgangZeile &&
+          other.nr == this.nr &&
+          other.aenderung == this.aenderung);
+}
+
+class AusgangCompanion extends UpdateCompanion<AusgangZeile> {
+  final Value<int> nr;
+  final Value<String> aenderung;
+  const AusgangCompanion({
+    this.nr = const Value.absent(),
+    this.aenderung = const Value.absent(),
+  });
+  AusgangCompanion.insert({
+    this.nr = const Value.absent(),
+    required String aenderung,
+  }) : aenderung = Value(aenderung);
+  static Insertable<AusgangZeile> custom({
+    Expression<int>? nr,
+    Expression<String>? aenderung,
+  }) {
+    return RawValuesInsertable({
+      if (nr != null) 'nr': nr,
+      if (aenderung != null) 'aenderung': aenderung,
+    });
+  }
+
+  AusgangCompanion copyWith({Value<int>? nr, Value<String>? aenderung}) {
+    return AusgangCompanion(
+      nr: nr ?? this.nr,
+      aenderung: aenderung ?? this.aenderung,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (nr.present) {
+      map['nr'] = Variable<int>(nr.value);
+    }
+    if (aenderung.present) {
+      map['aenderung'] = Variable<String>(aenderung.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AusgangCompanion(')
+          ..write('nr: $nr, ')
+          ..write('aenderung: $aenderung')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SyncWerteTable extends SyncWerte
+    with TableInfo<$SyncWerteTable, SyncWertZeile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncWerteTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _schluesselMeta = const VerificationMeta(
+    'schluessel',
+  );
+  @override
+  late final GeneratedColumn<String> schluessel = GeneratedColumn<String>(
+    'schluessel',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _wertMeta = const VerificationMeta('wert');
+  @override
+  late final GeneratedColumn<String> wert = GeneratedColumn<String>(
+    'wert',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [schluessel, wert];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_werte';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncWertZeile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('schluessel')) {
+      context.handle(
+        _schluesselMeta,
+        schluessel.isAcceptableOrUnknown(data['schluessel']!, _schluesselMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_schluesselMeta);
+    }
+    if (data.containsKey('wert')) {
+      context.handle(
+        _wertMeta,
+        wert.isAcceptableOrUnknown(data['wert']!, _wertMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_wertMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {schluessel};
+  @override
+  SyncWertZeile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncWertZeile(
+      schluessel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}schluessel'],
+      )!,
+      wert: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}wert'],
+      )!,
+    );
+  }
+
+  @override
+  $SyncWerteTable createAlias(String alias) {
+    return $SyncWerteTable(attachedDatabase, alias);
+  }
+}
+
+class SyncWertZeile extends DataClass implements Insertable<SyncWertZeile> {
+  final String schluessel;
+  final String wert;
+  const SyncWertZeile({required this.schluessel, required this.wert});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['schluessel'] = Variable<String>(schluessel);
+    map['wert'] = Variable<String>(wert);
+    return map;
+  }
+
+  SyncWerteCompanion toCompanion(bool nullToAbsent) {
+    return SyncWerteCompanion(schluessel: Value(schluessel), wert: Value(wert));
+  }
+
+  factory SyncWertZeile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncWertZeile(
+      schluessel: serializer.fromJson<String>(json['schluessel']),
+      wert: serializer.fromJson<String>(json['wert']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'schluessel': serializer.toJson<String>(schluessel),
+      'wert': serializer.toJson<String>(wert),
+    };
+  }
+
+  SyncWertZeile copyWith({String? schluessel, String? wert}) => SyncWertZeile(
+    schluessel: schluessel ?? this.schluessel,
+    wert: wert ?? this.wert,
+  );
+  SyncWertZeile copyWithCompanion(SyncWerteCompanion data) {
+    return SyncWertZeile(
+      schluessel: data.schluessel.present
+          ? data.schluessel.value
+          : this.schluessel,
+      wert: data.wert.present ? data.wert.value : this.wert,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncWertZeile(')
+          ..write('schluessel: $schluessel, ')
+          ..write('wert: $wert')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(schluessel, wert);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncWertZeile &&
+          other.schluessel == this.schluessel &&
+          other.wert == this.wert);
+}
+
+class SyncWerteCompanion extends UpdateCompanion<SyncWertZeile> {
+  final Value<String> schluessel;
+  final Value<String> wert;
+  final Value<int> rowid;
+  const SyncWerteCompanion({
+    this.schluessel = const Value.absent(),
+    this.wert = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncWerteCompanion.insert({
+    required String schluessel,
+    required String wert,
+    this.rowid = const Value.absent(),
+  }) : schluessel = Value(schluessel),
+       wert = Value(wert);
+  static Insertable<SyncWertZeile> custom({
+    Expression<String>? schluessel,
+    Expression<String>? wert,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (schluessel != null) 'schluessel': schluessel,
+      if (wert != null) 'wert': wert,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncWerteCompanion copyWith({
+    Value<String>? schluessel,
+    Value<String>? wert,
+    Value<int>? rowid,
+  }) {
+    return SyncWerteCompanion(
+      schluessel: schluessel ?? this.schluessel,
+      wert: wert ?? this.wert,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (schluessel.present) {
+      map['schluessel'] = Variable<String>(schluessel.value);
+    }
+    if (wert.present) {
+      map['wert'] = Variable<String>(wert.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncWerteCompanion(')
+          ..write('schluessel: $schluessel, ')
+          ..write('wert: $wert, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FassungenTable extends Fassungen
+    with TableInfo<$FassungenTable, FassungZeile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FassungenTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _tabelleMeta = const VerificationMeta(
+    'tabelle',
+  );
+  @override
+  late final GeneratedColumn<String> tabelle = GeneratedColumn<String>(
+    'tabelle',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _eintragMeta = const VerificationMeta(
+    'eintrag',
+  );
+  @override
+  late final GeneratedColumn<String> eintrag = GeneratedColumn<String>(
+    'eintrag',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hlcMeta = const VerificationMeta('hlc');
+  @override
+  late final GeneratedColumn<String> hlc = GeneratedColumn<String>(
+    'hlc',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _basisMeta = const VerificationMeta('basis');
+  @override
+  late final GeneratedColumn<String> basis = GeneratedColumn<String>(
+    'basis',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _wertMeta = const VerificationMeta('wert');
+  @override
+  late final GeneratedColumn<String> wert = GeneratedColumn<String>(
+    'wert',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [tabelle, eintrag, hlc, basis, wert];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'fassungen';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FassungZeile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('tabelle')) {
+      context.handle(
+        _tabelleMeta,
+        tabelle.isAcceptableOrUnknown(data['tabelle']!, _tabelleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tabelleMeta);
+    }
+    if (data.containsKey('eintrag')) {
+      context.handle(
+        _eintragMeta,
+        eintrag.isAcceptableOrUnknown(data['eintrag']!, _eintragMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eintragMeta);
+    }
+    if (data.containsKey('hlc')) {
+      context.handle(
+        _hlcMeta,
+        hlc.isAcceptableOrUnknown(data['hlc']!, _hlcMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hlcMeta);
+    }
+    if (data.containsKey('basis')) {
+      context.handle(
+        _basisMeta,
+        basis.isAcceptableOrUnknown(data['basis']!, _basisMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_basisMeta);
+    }
+    if (data.containsKey('wert')) {
+      context.handle(
+        _wertMeta,
+        wert.isAcceptableOrUnknown(data['wert']!, _wertMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_wertMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {tabelle, eintrag, hlc};
+  @override
+  FassungZeile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FassungZeile(
+      tabelle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tabelle'],
+      )!,
+      eintrag: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}eintrag'],
+      )!,
+      hlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hlc'],
+      )!,
+      basis: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}basis'],
+      )!,
+      wert: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}wert'],
+      )!,
+    );
+  }
+
+  @override
+  $FassungenTable createAlias(String alias) {
+    return $FassungenTable(attachedDatabase, alias);
+  }
+}
+
+class FassungZeile extends DataClass implements Insertable<FassungZeile> {
+  final String tabelle;
+  final String eintrag;
+  final String hlc;
+  final String basis;
+  final String wert;
+  const FassungZeile({
+    required this.tabelle,
+    required this.eintrag,
+    required this.hlc,
+    required this.basis,
+    required this.wert,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['tabelle'] = Variable<String>(tabelle);
+    map['eintrag'] = Variable<String>(eintrag);
+    map['hlc'] = Variable<String>(hlc);
+    map['basis'] = Variable<String>(basis);
+    map['wert'] = Variable<String>(wert);
+    return map;
+  }
+
+  FassungenCompanion toCompanion(bool nullToAbsent) {
+    return FassungenCompanion(
+      tabelle: Value(tabelle),
+      eintrag: Value(eintrag),
+      hlc: Value(hlc),
+      basis: Value(basis),
+      wert: Value(wert),
+    );
+  }
+
+  factory FassungZeile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FassungZeile(
+      tabelle: serializer.fromJson<String>(json['tabelle']),
+      eintrag: serializer.fromJson<String>(json['eintrag']),
+      hlc: serializer.fromJson<String>(json['hlc']),
+      basis: serializer.fromJson<String>(json['basis']),
+      wert: serializer.fromJson<String>(json['wert']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'tabelle': serializer.toJson<String>(tabelle),
+      'eintrag': serializer.toJson<String>(eintrag),
+      'hlc': serializer.toJson<String>(hlc),
+      'basis': serializer.toJson<String>(basis),
+      'wert': serializer.toJson<String>(wert),
+    };
+  }
+
+  FassungZeile copyWith({
+    String? tabelle,
+    String? eintrag,
+    String? hlc,
+    String? basis,
+    String? wert,
+  }) => FassungZeile(
+    tabelle: tabelle ?? this.tabelle,
+    eintrag: eintrag ?? this.eintrag,
+    hlc: hlc ?? this.hlc,
+    basis: basis ?? this.basis,
+    wert: wert ?? this.wert,
+  );
+  FassungZeile copyWithCompanion(FassungenCompanion data) {
+    return FassungZeile(
+      tabelle: data.tabelle.present ? data.tabelle.value : this.tabelle,
+      eintrag: data.eintrag.present ? data.eintrag.value : this.eintrag,
+      hlc: data.hlc.present ? data.hlc.value : this.hlc,
+      basis: data.basis.present ? data.basis.value : this.basis,
+      wert: data.wert.present ? data.wert.value : this.wert,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FassungZeile(')
+          ..write('tabelle: $tabelle, ')
+          ..write('eintrag: $eintrag, ')
+          ..write('hlc: $hlc, ')
+          ..write('basis: $basis, ')
+          ..write('wert: $wert')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(tabelle, eintrag, hlc, basis, wert);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FassungZeile &&
+          other.tabelle == this.tabelle &&
+          other.eintrag == this.eintrag &&
+          other.hlc == this.hlc &&
+          other.basis == this.basis &&
+          other.wert == this.wert);
+}
+
+class FassungenCompanion extends UpdateCompanion<FassungZeile> {
+  final Value<String> tabelle;
+  final Value<String> eintrag;
+  final Value<String> hlc;
+  final Value<String> basis;
+  final Value<String> wert;
+  final Value<int> rowid;
+  const FassungenCompanion({
+    this.tabelle = const Value.absent(),
+    this.eintrag = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.basis = const Value.absent(),
+    this.wert = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FassungenCompanion.insert({
+    required String tabelle,
+    required String eintrag,
+    required String hlc,
+    required String basis,
+    required String wert,
+    this.rowid = const Value.absent(),
+  }) : tabelle = Value(tabelle),
+       eintrag = Value(eintrag),
+       hlc = Value(hlc),
+       basis = Value(basis),
+       wert = Value(wert);
+  static Insertable<FassungZeile> custom({
+    Expression<String>? tabelle,
+    Expression<String>? eintrag,
+    Expression<String>? hlc,
+    Expression<String>? basis,
+    Expression<String>? wert,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (tabelle != null) 'tabelle': tabelle,
+      if (eintrag != null) 'eintrag': eintrag,
+      if (hlc != null) 'hlc': hlc,
+      if (basis != null) 'basis': basis,
+      if (wert != null) 'wert': wert,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FassungenCompanion copyWith({
+    Value<String>? tabelle,
+    Value<String>? eintrag,
+    Value<String>? hlc,
+    Value<String>? basis,
+    Value<String>? wert,
+    Value<int>? rowid,
+  }) {
+    return FassungenCompanion(
+      tabelle: tabelle ?? this.tabelle,
+      eintrag: eintrag ?? this.eintrag,
+      hlc: hlc ?? this.hlc,
+      basis: basis ?? this.basis,
+      wert: wert ?? this.wert,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (tabelle.present) {
+      map['tabelle'] = Variable<String>(tabelle.value);
+    }
+    if (eintrag.present) {
+      map['eintrag'] = Variable<String>(eintrag.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (basis.present) {
+      map['basis'] = Variable<String>(basis.value);
+    }
+    if (wert.present) {
+      map['wert'] = Variable<String>(wert.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FassungenCompanion(')
+          ..write('tabelle: $tabelle, ')
+          ..write('eintrag: $eintrag, ')
+          ..write('hlc: $hlc, ')
+          ..write('basis: $basis, ')
+          ..write('wert: $wert, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ErryDatenbank extends GeneratedDatabase {
   _$ErryDatenbank(QueryExecutor e) : super(e);
   $ErryDatenbankManager get managers => $ErryDatenbankManager(this);
@@ -2219,6 +3342,10 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
   late final $SeitenTable seiten = $SeitenTable(this);
   late final $AufgabenTable aufgaben = $AufgabenTable(this);
   late final $KalenderRegelnTable kalenderRegeln = $KalenderRegelnTable(this);
+  late final $FelderTable felder = $FelderTable(this);
+  late final $AusgangTable ausgang = $AusgangTable(this);
+  late final $SyncWerteTable syncWerte = $SyncWerteTable(this);
+  late final $FassungenTable fassungen = $FassungenTable(this);
   late final Index projekteBereich = Index(
     'projekte_bereich',
     'CREATE INDEX projekte_bereich ON projekte (bereich_id)',
@@ -2243,6 +3370,10 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
     'regeln_projekt',
     'CREATE INDEX regeln_projekt ON kalender_regeln (projekt_id)',
   );
+  late final Index felderEintrag = Index(
+    'felder_eintrag',
+    'CREATE INDEX felder_eintrag ON felder (tabelle, eintrag)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2253,12 +3384,17 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
     seiten,
     aufgaben,
     kalenderRegeln,
+    felder,
+    ausgang,
+    syncWerte,
+    fassungen,
     projekteBereich,
     seitenProjekt,
     aufgabenProjekt,
     aufgabenFaellig,
     aufgabenGeplant,
     regelnProjekt,
+    felderEintrag,
   ];
   @override
   DriftDatabaseOptions get options =>
@@ -3469,6 +4605,702 @@ typedef $$KalenderRegelnTableProcessedTableManager =
       KalenderRegelZeile,
       PrefetchHooks Function()
     >;
+typedef $$FelderTableCreateCompanionBuilder = FelderCompanion Function({
+  required String tabelle,
+  required String eintrag,
+  required String feld,
+  required String wert,
+  required String hlc,
+  Value<int> rowid,
+});
+typedef $$FelderTableUpdateCompanionBuilder = FelderCompanion Function({
+  Value<String> tabelle,
+  Value<String> eintrag,
+  Value<String> feld,
+  Value<String> wert,
+  Value<String> hlc,
+  Value<int> rowid,
+});
+
+class $$FelderTableFilterComposer
+    extends Composer<_$ErryDatenbank, $FelderTable> {
+  $$FelderTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get tabelle => $composableBuilder(
+    column: $table.tabelle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eintrag => $composableBuilder(
+    column: $table.eintrag,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get feld => $composableBuilder(
+    column: $table.feld,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get wert => $composableBuilder(
+    column: $table.wert,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hlc => $composableBuilder(
+    column: $table.hlc,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FelderTableOrderingComposer
+    extends Composer<_$ErryDatenbank, $FelderTable> {
+  $$FelderTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get tabelle => $composableBuilder(
+    column: $table.tabelle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get eintrag => $composableBuilder(
+    column: $table.eintrag,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get feld => $composableBuilder(
+    column: $table.feld,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get wert => $composableBuilder(
+    column: $table.wert,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hlc => $composableBuilder(
+    column: $table.hlc,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FelderTableAnnotationComposer
+    extends Composer<_$ErryDatenbank, $FelderTable> {
+  $$FelderTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get tabelle =>
+      $composableBuilder(column: $table.tabelle, builder: (column) => column);
+
+  GeneratedColumn<String> get eintrag =>
+      $composableBuilder(column: $table.eintrag, builder: (column) => column);
+
+  GeneratedColumn<String> get feld =>
+      $composableBuilder(column: $table.feld, builder: (column) => column);
+
+  GeneratedColumn<String> get wert =>
+      $composableBuilder(column: $table.wert, builder: (column) => column);
+
+  GeneratedColumn<String> get hlc =>
+      $composableBuilder(column: $table.hlc, builder: (column) => column);
+}
+
+class $$FelderTableTableManager
+    extends
+        RootTableManager<
+          _$ErryDatenbank,
+          $FelderTable,
+          FeldZeile,
+          $$FelderTableFilterComposer,
+          $$FelderTableOrderingComposer,
+          $$FelderTableAnnotationComposer,
+          $$FelderTableCreateCompanionBuilder,
+          $$FelderTableUpdateCompanionBuilder,
+          (FeldZeile, BaseReferences<_$ErryDatenbank, $FelderTable, FeldZeile>),
+          FeldZeile,
+          PrefetchHooks Function()
+        > {
+  $$FelderTableTableManager(_$ErryDatenbank db, $FelderTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FelderTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FelderTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FelderTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> tabelle = const Value.absent(),
+                Value<String> eintrag = const Value.absent(),
+                Value<String> feld = const Value.absent(),
+                Value<String> wert = const Value.absent(),
+                Value<String> hlc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FelderCompanion(
+                tabelle: tabelle,
+                eintrag: eintrag,
+                feld: feld,
+                wert: wert,
+                hlc: hlc,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String tabelle,
+                required String eintrag,
+                required String feld,
+                required String wert,
+                required String hlc,
+                Value<int> rowid = const Value.absent(),
+              }) => FelderCompanion.insert(
+                tabelle: tabelle,
+                eintrag: eintrag,
+                feld: feld,
+                wert: wert,
+                hlc: hlc,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FelderTable, FeldZeile>(table),
+                  BaseReferences<_$ErryDatenbank, $FelderTable, FeldZeile>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FelderTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ErryDatenbank,
+      $FelderTable,
+      FeldZeile,
+      $$FelderTableFilterComposer,
+      $$FelderTableOrderingComposer,
+      $$FelderTableAnnotationComposer,
+      $$FelderTableCreateCompanionBuilder,
+      $$FelderTableUpdateCompanionBuilder,
+      (FeldZeile, BaseReferences<_$ErryDatenbank, $FelderTable, FeldZeile>),
+      FeldZeile,
+      PrefetchHooks Function()
+    >;
+typedef $$AusgangTableCreateCompanionBuilder = AusgangCompanion Function({
+  Value<int> nr,
+  required String aenderung,
+});
+typedef $$AusgangTableUpdateCompanionBuilder = AusgangCompanion Function({
+  Value<int> nr,
+  Value<String> aenderung,
+});
+
+class $$AusgangTableFilterComposer
+    extends Composer<_$ErryDatenbank, $AusgangTable> {
+  $$AusgangTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get nr => $composableBuilder(
+    column: $table.nr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get aenderung => $composableBuilder(
+    column: $table.aenderung,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AusgangTableOrderingComposer
+    extends Composer<_$ErryDatenbank, $AusgangTable> {
+  $$AusgangTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get nr => $composableBuilder(
+    column: $table.nr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get aenderung => $composableBuilder(
+    column: $table.aenderung,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AusgangTableAnnotationComposer
+    extends Composer<_$ErryDatenbank, $AusgangTable> {
+  $$AusgangTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get nr =>
+      $composableBuilder(column: $table.nr, builder: (column) => column);
+
+  GeneratedColumn<String> get aenderung =>
+      $composableBuilder(column: $table.aenderung, builder: (column) => column);
+}
+
+class $$AusgangTableTableManager
+    extends
+        RootTableManager<
+          _$ErryDatenbank,
+          $AusgangTable,
+          AusgangZeile,
+          $$AusgangTableFilterComposer,
+          $$AusgangTableOrderingComposer,
+          $$AusgangTableAnnotationComposer,
+          $$AusgangTableCreateCompanionBuilder,
+          $$AusgangTableUpdateCompanionBuilder,
+          (
+            AusgangZeile,
+            BaseReferences<_$ErryDatenbank, $AusgangTable, AusgangZeile>,
+          ),
+          AusgangZeile,
+          PrefetchHooks Function()
+        > {
+  $$AusgangTableTableManager(_$ErryDatenbank db, $AusgangTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AusgangTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AusgangTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AusgangTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> nr = const Value.absent(),
+            Value<String> aenderung = const Value.absent(),
+          }) => AusgangCompanion(nr: nr, aenderung: aenderung),
+          createCompanionCallback: ({
+            Value<int> nr = const Value.absent(),
+            required String aenderung,
+          }) => AusgangCompanion.insert(nr: nr, aenderung: aenderung),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AusgangTable, AusgangZeile>(table),
+                  BaseReferences<_$ErryDatenbank, $AusgangTable, AusgangZeile>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AusgangTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ErryDatenbank,
+      $AusgangTable,
+      AusgangZeile,
+      $$AusgangTableFilterComposer,
+      $$AusgangTableOrderingComposer,
+      $$AusgangTableAnnotationComposer,
+      $$AusgangTableCreateCompanionBuilder,
+      $$AusgangTableUpdateCompanionBuilder,
+      (
+        AusgangZeile,
+        BaseReferences<_$ErryDatenbank, $AusgangTable, AusgangZeile>,
+      ),
+      AusgangZeile,
+      PrefetchHooks Function()
+    >;
+typedef $$SyncWerteTableCreateCompanionBuilder = SyncWerteCompanion Function({
+  required String schluessel,
+  required String wert,
+  Value<int> rowid,
+});
+typedef $$SyncWerteTableUpdateCompanionBuilder = SyncWerteCompanion Function({
+  Value<String> schluessel,
+  Value<String> wert,
+  Value<int> rowid,
+});
+
+class $$SyncWerteTableFilterComposer
+    extends Composer<_$ErryDatenbank, $SyncWerteTable> {
+  $$SyncWerteTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get schluessel => $composableBuilder(
+    column: $table.schluessel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get wert => $composableBuilder(
+    column: $table.wert,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncWerteTableOrderingComposer
+    extends Composer<_$ErryDatenbank, $SyncWerteTable> {
+  $$SyncWerteTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get schluessel => $composableBuilder(
+    column: $table.schluessel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get wert => $composableBuilder(
+    column: $table.wert,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncWerteTableAnnotationComposer
+    extends Composer<_$ErryDatenbank, $SyncWerteTable> {
+  $$SyncWerteTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get schluessel => $composableBuilder(
+    column: $table.schluessel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get wert =>
+      $composableBuilder(column: $table.wert, builder: (column) => column);
+}
+
+class $$SyncWerteTableTableManager
+    extends
+        RootTableManager<
+          _$ErryDatenbank,
+          $SyncWerteTable,
+          SyncWertZeile,
+          $$SyncWerteTableFilterComposer,
+          $$SyncWerteTableOrderingComposer,
+          $$SyncWerteTableAnnotationComposer,
+          $$SyncWerteTableCreateCompanionBuilder,
+          $$SyncWerteTableUpdateCompanionBuilder,
+          (
+            SyncWertZeile,
+            BaseReferences<_$ErryDatenbank, $SyncWerteTable, SyncWertZeile>,
+          ),
+          SyncWertZeile,
+          PrefetchHooks Function()
+        > {
+  $$SyncWerteTableTableManager(_$ErryDatenbank db, $SyncWerteTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncWerteTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncWerteTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncWerteTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> schluessel = const Value.absent(),
+                Value<String> wert = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncWerteCompanion(
+                schluessel: schluessel,
+                wert: wert,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String schluessel,
+                required String wert,
+                Value<int> rowid = const Value.absent(),
+              }) => SyncWerteCompanion.insert(
+                schluessel: schluessel,
+                wert: wert,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncWerteTable, SyncWertZeile>(table),
+                  BaseReferences<
+                    _$ErryDatenbank,
+                    $SyncWerteTable,
+                    SyncWertZeile
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncWerteTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ErryDatenbank,
+      $SyncWerteTable,
+      SyncWertZeile,
+      $$SyncWerteTableFilterComposer,
+      $$SyncWerteTableOrderingComposer,
+      $$SyncWerteTableAnnotationComposer,
+      $$SyncWerteTableCreateCompanionBuilder,
+      $$SyncWerteTableUpdateCompanionBuilder,
+      (
+        SyncWertZeile,
+        BaseReferences<_$ErryDatenbank, $SyncWerteTable, SyncWertZeile>,
+      ),
+      SyncWertZeile,
+      PrefetchHooks Function()
+    >;
+typedef $$FassungenTableCreateCompanionBuilder = FassungenCompanion Function({
+  required String tabelle,
+  required String eintrag,
+  required String hlc,
+  required String basis,
+  required String wert,
+  Value<int> rowid,
+});
+typedef $$FassungenTableUpdateCompanionBuilder = FassungenCompanion Function({
+  Value<String> tabelle,
+  Value<String> eintrag,
+  Value<String> hlc,
+  Value<String> basis,
+  Value<String> wert,
+  Value<int> rowid,
+});
+
+class $$FassungenTableFilterComposer
+    extends Composer<_$ErryDatenbank, $FassungenTable> {
+  $$FassungenTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get tabelle => $composableBuilder(
+    column: $table.tabelle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eintrag => $composableBuilder(
+    column: $table.eintrag,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hlc => $composableBuilder(
+    column: $table.hlc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get basis => $composableBuilder(
+    column: $table.basis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get wert => $composableBuilder(
+    column: $table.wert,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FassungenTableOrderingComposer
+    extends Composer<_$ErryDatenbank, $FassungenTable> {
+  $$FassungenTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get tabelle => $composableBuilder(
+    column: $table.tabelle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get eintrag => $composableBuilder(
+    column: $table.eintrag,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hlc => $composableBuilder(
+    column: $table.hlc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get basis => $composableBuilder(
+    column: $table.basis,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get wert => $composableBuilder(
+    column: $table.wert,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FassungenTableAnnotationComposer
+    extends Composer<_$ErryDatenbank, $FassungenTable> {
+  $$FassungenTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get tabelle =>
+      $composableBuilder(column: $table.tabelle, builder: (column) => column);
+
+  GeneratedColumn<String> get eintrag =>
+      $composableBuilder(column: $table.eintrag, builder: (column) => column);
+
+  GeneratedColumn<String> get hlc =>
+      $composableBuilder(column: $table.hlc, builder: (column) => column);
+
+  GeneratedColumn<String> get basis =>
+      $composableBuilder(column: $table.basis, builder: (column) => column);
+
+  GeneratedColumn<String> get wert =>
+      $composableBuilder(column: $table.wert, builder: (column) => column);
+}
+
+class $$FassungenTableTableManager
+    extends
+        RootTableManager<
+          _$ErryDatenbank,
+          $FassungenTable,
+          FassungZeile,
+          $$FassungenTableFilterComposer,
+          $$FassungenTableOrderingComposer,
+          $$FassungenTableAnnotationComposer,
+          $$FassungenTableCreateCompanionBuilder,
+          $$FassungenTableUpdateCompanionBuilder,
+          (
+            FassungZeile,
+            BaseReferences<_$ErryDatenbank, $FassungenTable, FassungZeile>,
+          ),
+          FassungZeile,
+          PrefetchHooks Function()
+        > {
+  $$FassungenTableTableManager(_$ErryDatenbank db, $FassungenTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FassungenTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FassungenTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FassungenTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> tabelle = const Value.absent(),
+                Value<String> eintrag = const Value.absent(),
+                Value<String> hlc = const Value.absent(),
+                Value<String> basis = const Value.absent(),
+                Value<String> wert = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FassungenCompanion(
+                tabelle: tabelle,
+                eintrag: eintrag,
+                hlc: hlc,
+                basis: basis,
+                wert: wert,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String tabelle,
+                required String eintrag,
+                required String hlc,
+                required String basis,
+                required String wert,
+                Value<int> rowid = const Value.absent(),
+              }) => FassungenCompanion.insert(
+                tabelle: tabelle,
+                eintrag: eintrag,
+                hlc: hlc,
+                basis: basis,
+                wert: wert,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FassungenTable, FassungZeile>(table),
+                  BaseReferences<
+                    _$ErryDatenbank,
+                    $FassungenTable,
+                    FassungZeile
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FassungenTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ErryDatenbank,
+      $FassungenTable,
+      FassungZeile,
+      $$FassungenTableFilterComposer,
+      $$FassungenTableOrderingComposer,
+      $$FassungenTableAnnotationComposer,
+      $$FassungenTableCreateCompanionBuilder,
+      $$FassungenTableUpdateCompanionBuilder,
+      (
+        FassungZeile,
+        BaseReferences<_$ErryDatenbank, $FassungenTable, FassungZeile>,
+      ),
+      FassungZeile,
+      PrefetchHooks Function()
+    >;
 
 class $ErryDatenbankManager {
   final _$ErryDatenbank _db;
@@ -3483,4 +5315,12 @@ class $ErryDatenbankManager {
       $$AufgabenTableTableManager(_db, _db.aufgaben);
   $$KalenderRegelnTableTableManager get kalenderRegeln =>
       $$KalenderRegelnTableTableManager(_db, _db.kalenderRegeln);
+  $$FelderTableTableManager get felder =>
+      $$FelderTableTableManager(_db, _db.felder);
+  $$AusgangTableTableManager get ausgang =>
+      $$AusgangTableTableManager(_db, _db.ausgang);
+  $$SyncWerteTableTableManager get syncWerte =>
+      $$SyncWerteTableTableManager(_db, _db.syncWerte);
+  $$FassungenTableTableManager get fassungen =>
+      $$FassungenTableTableManager(_db, _db.fassungen);
 }

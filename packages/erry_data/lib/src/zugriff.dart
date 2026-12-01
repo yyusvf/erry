@@ -2,15 +2,35 @@ import 'package:drift/drift.dart';
 import 'package:erry_core/erry_core.dart';
 
 import 'datenbank.dart';
+import 'sync/kodierung.dart';
+import 'sync/motor.dart';
 
 /// Zugriffsschicht: der einzige Weg, wie die App Daten liest und schreibt.
 ///
 /// Die Oberfläche spricht nie direkt mit der Datenbank. So kann in Schritt 2
 /// jede Änderung an genau einer Stelle für den Sync protokolliert werden.
 class ErryDaten {
-  ErryDaten(this.db, {DateTime Function()? uhr}) : _uhr = uhr ?? DateTime.now;
+  ErryDaten._(this.db, this.sync, this._uhr);
+
+  /// Öffnet die Zugriffsschicht samt Sync-Motor.
+  static Future<ErryDaten> oeffnen(
+    ErryDatenbank db, {
+    DateTime Function()? uhr,
+    String namensVorschlag = 'geraet',
+  }) async {
+    final u = uhr ?? DateTime.now;
+    final motor = await SyncMotor.oeffnen(
+      db,
+      namensVorschlag: namensVorschlag,
+      wanduhr: () => u().millisecondsSinceEpoch,
+    );
+    return ErryDaten._(db, motor, u);
+  }
 
   final ErryDatenbank db;
+
+  /// Sync-Motor: jede Änderung hier wird automatisch protokolliert.
+  final SyncMotor sync;
   final DateTime Function() _uhr;
 
   // ---------------------------------------------------------------------
@@ -148,72 +168,25 @@ class ErryDaten {
     return a;
   }
 
-  Future<void> speichernBereich(Bereich b) => db
-      .into(db.bereiche)
-      .insertOnConflictUpdate(
-        BereicheCompanion.insert(
-          id: b.id,
-          name: b.name,
-          reihenfolge: b.reihenfolge,
-          geloeschtAm: Value(b.geloeschtAm),
-        ),
-      );
+  Future<void> speichernBereich(Bereich b) => db.transaction(
+    () => sync.setzen(Kodierung.bereich, b.id, Kodierung.vonBereich(b)),
+  );
 
-  Future<void> speichernProjekt(Projekt p) => db
-      .into(db.projekte)
-      .insertOnConflictUpdate(
-        ProjekteCompanion.insert(
-          id: p.id,
-          bereichId: p.bereichId,
-          name: p.name,
-          farbe: p.farbe,
-          reihenfolge: p.reihenfolge,
-          zieldatum: Value(p.zieldatum),
-          geloeschtAm: Value(p.geloeschtAm),
-        ),
-      );
+  Future<void> speichernProjekt(Projekt p) => db.transaction(
+    () => sync.setzen(Kodierung.projekt, p.id, Kodierung.vonProjekt(p)),
+  );
 
-  Future<void> speichernSeite(Seite s) => db
-      .into(db.seiten)
-      .insertOnConflictUpdate(
-        SeitenCompanion.insert(
-          id: s.id,
-          projektId: s.projektId,
-          art: s.art,
-          titel: s.titel,
-          reihenfolge: s.reihenfolge,
-          geloeschtAm: Value(s.geloeschtAm),
-        ),
-      );
+  Future<void> speichernSeite(Seite s) => db.transaction(
+    () => sync.setzen(Kodierung.seite, s.id, Kodierung.vonSeite(s)),
+  );
 
-  Future<void> speichernAufgabe(Aufgabe a) => db
-      .into(db.aufgaben)
-      .insertOnConflictUpdate(
-        AufgabenCompanion.insert(
-          id: a.id,
-          projektId: a.projektId,
-          elternId: Value(a.elternId),
-          titel: a.titel,
-          notiz: Value(a.notiz),
-          faelligAm: Value(a.faelligAm),
-          geplantFuer: Value(a.geplantFuer),
-          erledigtAm: Value(a.erledigtAm),
-          reihenfolge: a.reihenfolge,
-          geloeschtAm: Value(a.geloeschtAm),
-        ),
-      );
+  Future<void> speichernAufgabe(Aufgabe a) => db.transaction(
+    () => sync.setzen(Kodierung.aufgabe, a.id, Kodierung.vonAufgabe(a)),
+  );
 
-  Future<void> speichernRegel(KalenderRegel r) => db
-      .into(db.kalenderRegeln)
-      .insertOnConflictUpdate(
-        KalenderRegelnCompanion.insert(
-          id: r.id,
-          projektId: r.projektId,
-          kalender: Value(r.kalender),
-          stichworte: Value(r.stichworte),
-          geloeschtAm: Value(r.geloeschtAm),
-        ),
-      );
+  Future<void> speichernRegel(KalenderRegel r) => db.transaction(
+    () => sync.setzen(Kodierung.regel, r.id, Kodierung.vonRegel(r)),
+  );
 
   // ---------------------------------------------------------------------
   // Papierkorb (KONZEPT.md, 9): nie endgültig löschen
@@ -222,66 +195,103 @@ class ErryDaten {
   /// Legt ein Projekt samt Seiten und Aufgaben in den Papierkorb.
   Future<void> projektInPapierkorb(String id) => db.transaction(() async {
     final jetzt = _uhr();
-    await (db.update(db.projekte)..where((t) => t.id.equals(id))).write(
-      ProjekteCompanion(geloeschtAm: Value(jetzt)),
-    );
-    await (db.update(db.seiten)
-          ..where((t) => t.projektId.equals(id) & t.geloeschtAm.isNull()))
-        .write(SeitenCompanion(geloeschtAm: Value(jetzt)));
-    await (db.update(db.aufgaben)
-          ..where((t) => t.projektId.equals(id) & t.geloeschtAm.isNull()))
-        .write(AufgabenCompanion(geloeschtAm: Value(jetzt)));
+    final p = await _projektZeile(id);
+    await _setzenP(p.kopie(geloeschtAm: jetzt));
+    for (final s in await _seitenZeilen(id, nurAktive: true)) {
+      await sync.setzen(
+        Kodierung.seite,
+        s.id,
+        Kodierung.vonSeite(s.kopie(geloeschtAm: jetzt)),
+      );
+    }
+    for (final a in await _aufgabenZeilen(id, nurAktive: true)) {
+      await sync.setzen(
+        Kodierung.aufgabe,
+        a.id,
+        Kodierung.vonAufgabe(a.kopie(geloeschtAm: jetzt)),
+      );
+    }
   });
 
   /// Holt ein Projekt zurück – mit genau den Teilen, die mit ihm gelöscht
   /// wurden (gleicher Zeitpunkt), nicht mit früher einzeln Gelöschtem.
   Future<void> projektWiederherstellen(String id) => db.transaction(() async {
-    final p = await (db.select(
-      db.projekte,
-    )..where((t) => t.id.equals(id))).getSingle();
+    final p = await _projektZeile(id);
     final wann = p.geloeschtAm;
     if (wann == null) return;
-    await (db.update(db.projekte)..where((t) => t.id.equals(id))).write(
-      const ProjekteCompanion(geloeschtAm: Value(null)),
-    );
-    await (db.update(db.seiten)
-          ..where((t) => t.projektId.equals(id) & t.geloeschtAm.equals(wann)))
-        .write(const SeitenCompanion(geloeschtAm: Value(null)));
-    await (db.update(db.aufgaben)
-          ..where((t) => t.projektId.equals(id) & t.geloeschtAm.equals(wann)))
-        .write(const AufgabenCompanion(geloeschtAm: Value(null)));
+    await sync.setzen(Kodierung.projekt, id, {'geloeschtAm': null});
+    for (final s in await _seitenZeilen(id, nurAktive: false)) {
+      if (s.geloeschtAm == wann) {
+        await sync.setzen(Kodierung.seite, s.id, {'geloeschtAm': null});
+      }
+    }
+    for (final a in await _aufgabenZeilen(id, nurAktive: false)) {
+      if (a.geloeschtAm == wann) {
+        await sync.setzen(Kodierung.aufgabe, a.id, {'geloeschtAm': null});
+      }
+    }
   });
 
   /// Legt eine Aufgabe mit allen Unteraufgaben in den Papierkorb.
   Future<void> aufgabeInPapierkorb(String id) => db.transaction(() async {
-    final jetzt = _uhr();
-    final ids = await _unterbaum(id);
-    await (db.update(db.aufgaben)
-          ..where((t) => t.id.isIn(ids) & t.geloeschtAm.isNull()))
-        .write(AufgabenCompanion(geloeschtAm: Value(jetzt)));
+    final jetzt = _uhr().toIso8601String();
+    for (final a in await _unterbaum(id)) {
+      if (a.geloeschtAm == null) {
+        await sync.setzen(Kodierung.aufgabe, a.id, {'geloeschtAm': jetzt});
+      }
+    }
   });
 
   Future<void> aufgabeWiederherstellen(String id) => db.transaction(() async {
-    final a = await (db.select(
-      db.aufgaben,
-    )..where((t) => t.id.equals(id))).getSingle();
-    final wann = a.geloeschtAm;
+    final baum = await _unterbaum(id);
+    final wann = baum.first.geloeschtAm;
     if (wann == null) return;
-    final ids = await _unterbaum(id);
-    await (db.update(db.aufgaben)
-          ..where((t) => t.id.isIn(ids) & t.geloeschtAm.equals(wann)))
-        .write(const AufgabenCompanion(geloeschtAm: Value(null)));
+    for (final a in baum) {
+      if (a.geloeschtAm == wann) {
+        await sync.setzen(Kodierung.aufgabe, a.id, {'geloeschtAm': null});
+      }
+    }
   });
 
-  Future<List<String>> _unterbaum(String id) async {
-    final alle = <String>[id];
+  Future<void> _setzenP(Projekt p) =>
+      sync.setzen(Kodierung.projekt, p.id, Kodierung.vonProjekt(p));
+
+  Future<Projekt> _projektZeile(String id) async => _projekt(
+    await (db.select(db.projekte)..where((t) => t.id.equals(id))).getSingle(),
+  );
+
+  Future<List<Seite>> _seitenZeilen(
+    String projektId, {
+    required bool nurAktive,
+  }) async {
+    final q = db.select(db.seiten)..where((t) => t.projektId.equals(projektId));
+    if (nurAktive) q.where((t) => t.geloeschtAm.isNull());
+    return (await q.get()).map(_seite).toList();
+  }
+
+  Future<List<Aufgabe>> _aufgabenZeilen(
+    String projektId, {
+    required bool nurAktive,
+  }) async {
+    final q = db.select(db.aufgaben)
+      ..where((t) => t.projektId.equals(projektId));
+    if (nurAktive) q.where((t) => t.geloeschtAm.isNull());
+    return (await q.get()).map(_aufgabe).toList();
+  }
+
+  /// Aufgabe samt allen Unteraufgaben, die Aufgabe selbst zuerst.
+  Future<List<Aufgabe>> _unterbaum(String id) async {
+    final start = _aufgabe(
+      await (db.select(db.aufgaben)..where((t) => t.id.equals(id))).getSingle(),
+    );
+    final alle = <Aufgabe>[start];
     var offen = [id];
     while (offen.isNotEmpty) {
       final kinder = await (db.select(
         db.aufgaben,
-      )..where((t) => t.elternId.isIn(offen))).map((z) => z.id).get();
+      )..where((t) => t.elternId.isIn(offen))).map(_aufgabe).get();
       alle.addAll(kinder);
-      offen = kinder;
+      offen = [for (final k in kinder) k.id];
     }
     return alle;
   }

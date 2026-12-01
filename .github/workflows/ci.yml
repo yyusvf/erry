@@ -35,7 +35,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - name: Formatierung (ohne erzeugten Code)
-        run: dart format --output=none --set-exit-if-changed $(git ls-files '*.dart' | grep -v -E '\.g\.dart$|generated_migrations/')
+        run: dart format --output=none --set-exit-if-changed $(git ls-files '*.dart' | grep -v -E '\.g\.dart$|/generated/|\.steps\.dart$')
       - run: flutter analyze
       - name: Tests erry_core
         working-directory: packages/erry_core
