@@ -6,6 +6,7 @@ import 'package:erry_data/erry_data.dart';
 import 'package:erry_drive/erry_drive.dart';
 import 'package:flutter/foundation.dart';
 
+import 'beispiel.dart';
 import 'kalender/kalender_dienst.dart';
 
 /// Wie es um den Sync steht – für die Anzeige unten in der Seitenleiste.
@@ -25,8 +26,20 @@ class SyncZustand {
 
 /// Alles, was die App im Hintergrund braucht: Daten, Anmeldung, Sync.
 class Dienste {
-  Dienste._(this.daten, this.zugang, {bool kalender = true})
-    : kalender = KalenderDienst(daten, aktiv: kalender);
+  Dienste._(
+    this.daten,
+    this.zugang, {
+    bool kalender = true,
+    this.beispiel = false,
+  }) : kalender = KalenderDienst(daten, aktiv: kalender);
+
+  /// Beispiel-Modus: eigene Datenbank mit Beispieldaten, kein Sync, kein
+  /// Kalender. Deine echten Daten bleiben unberührt.
+  final bool beispiel;
+
+  /// Schaltet den Beispiel-Modus um (gesetzt von der App-Wurzel; in der
+  /// Prüffassung und in Tests nicht verfügbar).
+  VoidCallback? beispielUmschalten;
 
   final ErryDaten daten;
   final GoogleZugang? zugang;
@@ -49,6 +62,7 @@ class Dienste {
     String datenbank = 'erry',
     bool google = true,
   }) async {
+    final beispiel = datenbank == beispielDatenbank;
     final db = ErryDatenbank(driftDatabase(name: datenbank));
     if (datenbank != 'erry') {
       // Prüffassung: jedes Mal mit leerer Datenbank beginnen.
@@ -61,11 +75,17 @@ class Dienste {
       namensVorschlag: Platform.operatingSystem,
     );
     const projekt = GoogleProjekt.ausUmgebung();
-    final zugang = google && projekt.vollstaendig
+    final zugang = google && !beispiel && projekt.vollstaendig
         ? GoogleZugang(projekt)
         : null;
-    // Die Prüffassung liest nie deinen echten Kalender.
-    final d = Dienste._(daten, zugang, kalender: datenbank == 'erry');
+    if (beispiel) await beispielDatenAnlegen(daten, DateTime.now());
+    // Prüffassung und Beispiel-Modus lesen nie deinen echten Kalender.
+    final d = Dienste._(
+      daten,
+      zugang,
+      kalender: datenbank == 'erry',
+      beispiel: beispiel,
+    );
     unawaited(d.kalender.starten());
     try {
       if (await zugang?.wiederherstellen() ?? false) d._verbunden();
@@ -73,6 +93,40 @@ class Dienste {
       // Ohne Anmeldung starten; der Nutzer kann sich neu verbinden.
     }
     return d;
+  }
+
+  /// Liest bzw. schreibt einen Merker dieses Geräts in der echten
+  /// Datenbank, ohne Sync und Kalender zu starten.
+  static Future<String?> merkerLesen(String schluessel) =>
+      _mitEchterDatenbank((d) => d.lokalLesen(schluessel));
+
+  static Future<void> merkerSchreiben(String schluessel, String? wert) =>
+      _mitEchterDatenbank((d) => d.lokalSchreiben(schluessel, wert));
+
+  static Future<T> _mitEchterDatenbank<T>(
+    Future<T> Function(ErryDaten) f,
+  ) async {
+    final db = ErryDatenbank(driftDatabase(name: 'erry'));
+    try {
+      return await f(
+        await ErryDaten.oeffnen(db, namensVorschlag: Platform.operatingSystem),
+      );
+    } finally {
+      await db.close();
+    }
+  }
+
+  /// Name der Datenbank im Beispiel-Modus.
+  static const beispielDatenbank = 'erry_beispiel';
+
+  /// Hält Sync und Kalender an und schließt die Datenbank (beim Wechsel in
+  /// den oder aus dem Beispiel-Modus).
+  Future<void> beenden() async {
+    _takt?.cancel();
+    kalender.beenden();
+    // Kurz warten, bis die Oberfläche ihre Abfragen beendet hat.
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await daten.db.close();
   }
 
   /// Für Tests: ohne Google, mit fertiger Datenbank.

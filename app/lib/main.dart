@@ -33,10 +33,97 @@ Future<void> erryStarten({
         ..minimumSize = const Size(900, 600).toNative();
     }
   }
-  final dienste = await Dienste.starten(datenbank: datenbank, google: google);
-  final navigation = Navigation(dienste);
-  await navigation.laden();
-  runApp(ErryApp(dienste: dienste, navigation: navigation, modus: modus));
+  runApp(
+    ErryWurzel(
+      datenbank: datenbank,
+      google: google,
+      modus: modus,
+      // Gemerkt in der echten Datenbank (nur auf diesem Gerät).
+      erstStart: datenbank == 'erry' ? await _beispielGemerkt() : false,
+    ),
+  );
+}
+
+Future<bool> _beispielGemerkt() async =>
+    await Dienste.merkerLesen('beispielModus') == 'an';
+
+/// Hält die laufenden Dienste und wechselt auf Wunsch zwischen deiner
+/// echten Datenbank und dem Beispiel-Modus.
+class ErryWurzel extends StatefulWidget {
+  const ErryWurzel({
+    required this.datenbank,
+    required this.google,
+    required this.erstStart,
+    this.modus,
+    super.key,
+  });
+
+  final String datenbank;
+  final bool google;
+  final Brightness? modus;
+
+  /// Mit Beispieldaten starten.
+  final bool erstStart;
+
+  @override
+  State<ErryWurzel> createState() => _ErryWurzelState();
+}
+
+class _ErryWurzelState extends State<ErryWurzel> {
+  Dienste? _dienste;
+  Navigation? _nav;
+  bool _wechselt = false;
+
+  bool get _umschaltbar => widget.datenbank == 'erry';
+
+  @override
+  void initState() {
+    super.initState();
+    _starten(beispiel: widget.erstStart);
+  }
+
+  Future<void> _starten({required bool beispiel}) async {
+    final d = await Dienste.starten(
+      datenbank: beispiel ? Dienste.beispielDatenbank : widget.datenbank,
+      google: widget.google,
+    );
+    if (_umschaltbar) d.beispielUmschalten = _umschalten;
+    final n = Navigation(d);
+    await n.laden();
+    if (!mounted) return;
+    setState(() {
+      _dienste = d;
+      _nav = n;
+    });
+  }
+
+  Future<void> _umschalten() async {
+    final alt = _dienste;
+    if (alt == null || _wechselt) return;
+    _wechselt = true;
+    final beispiel = !alt.beispiel;
+    setState(() => _dienste = null);
+    await alt.beenden();
+    // Merken, damit Erry beim nächsten Start im selben Modus öffnet.
+    await Dienste.merkerSchreiben('beispielModus', beispiel ? 'an' : null);
+    await _starten(beispiel: beispiel);
+    _wechselt = false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = _dienste;
+    final n = _nav;
+    if (d == null || n == null) {
+      return ColoredBox(color: ErryColors.light.rahmen);
+    }
+    return ErryApp(
+      key: ValueKey(d),
+      dienste: d,
+      navigation: n,
+      modus: widget.modus,
+    );
+  }
 }
 
 class ErryApp extends StatelessWidget {
@@ -87,7 +174,7 @@ class ErryApp extends StatelessWidget {
       ),
     );
     if (Platform.isMacOS) {
-      app = _Menuebalken(navigation: navigation, child: app);
+      app = _Menuebalken(navigation: navigation, dienste: dienste, child: app);
     }
     return app;
   }
@@ -124,9 +211,14 @@ class _Kuerzel extends StatelessWidget {
 
 /// Nativer Menübalken auf dem Mac.
 class _Menuebalken extends StatelessWidget {
-  const _Menuebalken({required this.navigation, required this.child});
+  const _Menuebalken({
+    required this.navigation,
+    required this.dienste,
+    required this.child,
+  });
 
   final Navigation navigation;
+  final Dienste dienste;
   final Widget child;
 
   @override
@@ -143,15 +235,32 @@ class _Menuebalken extends StatelessWidget {
     final nav = navigation;
     return PlatformMenuBar(
       menus: [
-        const PlatformMenu(
+        PlatformMenu(
           label: 'Erry',
           menus: [
-            PlatformProvidedMenuItem(type: PlatformProvidedMenuItemType.about),
-            PlatformProvidedMenuItem(type: PlatformProvidedMenuItemType.hide),
-            PlatformProvidedMenuItem(
+            const PlatformProvidedMenuItem(
+              type: PlatformProvidedMenuItemType.about,
+            ),
+            if (dienste.beispielUmschalten case final umschalten?)
+              PlatformMenuItemGroup(
+                members: [
+                  PlatformMenuItem(
+                    label: dienste.beispiel
+                        ? 'Beispieldaten ausblenden'
+                        : 'Beispieldaten zeigen',
+                    onSelected: umschalten,
+                  ),
+                ],
+              ),
+            const PlatformProvidedMenuItem(
+              type: PlatformProvidedMenuItemType.hide,
+            ),
+            const PlatformProvidedMenuItem(
               type: PlatformProvidedMenuItemType.hideOtherApplications,
             ),
-            PlatformProvidedMenuItem(type: PlatformProvidedMenuItemType.quit),
+            const PlatformProvidedMenuItem(
+              type: PlatformProvidedMenuItemType.quit,
+            ),
           ],
         ),
         PlatformMenu(

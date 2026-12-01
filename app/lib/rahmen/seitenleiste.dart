@@ -309,6 +309,10 @@ class _SyncZeile extends StatelessWidget {
       valueListenable: dienste.zustand,
       builder: (context, z, _) {
         final (farbe, text) = switch (z.phase) {
+          _ when dienste.beispiel => (
+            ProjektFarbe.sand.farbe,
+            'Beispieldaten – zum Ausblenden klicken',
+          ),
           SyncPhase.nichtVerbunden =>
             dienste.zugang == null
                 ? (c.text3, 'Ohne Google Drive')
@@ -327,10 +331,25 @@ class _SyncZeile extends StatelessWidget {
           ),
           SyncPhase.fehler => (c.ueberfaellig, z.meldung ?? 'Fehler'),
         };
+        final umschalten = dienste.beispielUmschalten;
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: () =>
-              dienste.angemeldet ? dienste.abgleichen() : dienste.anmelden(),
+          onTap: dienste.beispiel
+              ? umschalten
+              : () => dienste.angemeldet
+                    ? dienste.abgleichen()
+                    : dienste.anmelden(),
+          onSecondaryTapDown: umschalten == null
+              ? null
+              : (d) => erryMenueZeigen(context, d.globalPosition, [
+                  MenueEintrag(
+                    dienste.beispiel
+                        ? 'Beispieldaten ausblenden'
+                        : 'Beispieldaten zeigen',
+                    umschalten,
+                    icon: LucideIcons300.flaskConical,
+                  ),
+                ]),
           child: KeyedSubtree(
             key: const ValueKey('sync-zeile'),
             child: Padding(
