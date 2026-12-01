@@ -6,6 +6,7 @@ import 'package:erry_core/erry_core.dart';
 import 'datenbank.steps.dart';
 import 'sync/aenderung.dart';
 import 'sync/hlc.dart';
+import 'sync/motor.dart' show seitenTextMerken;
 import 'sync/zeilen.dart';
 import 'tabellen.dart';
 
@@ -28,13 +29,15 @@ part 'datenbank.g.dart';
     Ausgang,
     SyncWerte,
     Fassungen,
+    SeitenTexte,
   ],
+  include: {'suche.drift'},
 )
 class ErryDatenbank extends _$ErryDatenbank {
   ErryDatenbank(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -83,6 +86,52 @@ class ErryDatenbank extends _$ErryDatenbank {
           schema.kalenderRegeln.terminId,
         );
       },
+      from3To4: (m, schema) async {
+        // Volltextsuche: reiner Text der Seiten, Index und Trigger anlegen,
+        // dann Bestehendes eintragen.
+        await m.createTable(schema.seitenTexte);
+        await m.create(schema.suchindex);
+        for (final t in [
+          schema.sucheProjektNeu,
+          schema.sucheProjektGeaendert,
+          schema.sucheSeiteNeu,
+          schema.sucheSeiteGeaendert,
+          schema.sucheAufgabeNeu,
+          schema.sucheAufgabeGeaendert,
+          schema.sucheTextNeu,
+          schema.sucheTextGeaendert,
+        ]) {
+          await m.create(t);
+        }
+        await suchindexNeuAufbauen();
+      },
     ),
   );
+
+  /// Baut den Suchindex aus den Tabellen neu auf.
+  Future<void> suchindexNeuAufbauen() async {
+    final seitenMitText = await customSelect(
+      "SELECT DISTINCT eintrag FROM fassungen WHERE tabelle = 'seite'",
+    ).map((r) => r.read<String>('eintrag')).get();
+    for (final id in seitenMitText) {
+      await seitenTextMerken(this, id);
+    }
+    await customStatement('DELETE FROM suchindex');
+    await customStatement(
+      'INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) '
+      "SELECT 'projekt', id, id, name, '' FROM projekte "
+      'WHERE geloescht_am IS NULL',
+    );
+    await customStatement(
+      'INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) '
+      "SELECT 'aufgabe', id, projekt_id, titel, notiz FROM aufgaben "
+      'WHERE geloescht_am IS NULL',
+    );
+    await customStatement(
+      'INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) '
+      "SELECT 'seite', s.id, s.projekt_id, s.titel, "
+      "coalesce((SELECT t.klartext FROM seiten_texte t WHERE t.id = s.id), '') "
+      'FROM seiten s WHERE s.geloescht_am IS NULL',
+    );
+  }
 }

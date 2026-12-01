@@ -11,6 +11,7 @@ import 'dialoge/dialoge.dart';
 import 'dienste.dart';
 import 'navigation.dart';
 import 'rahmen/fenster.dart';
+import 'suche/schnellsuche.dart';
 import 'umgebung.dart';
 
 Future<void> main() => erryStarten();
@@ -204,9 +205,45 @@ class _Kuerzel extends StatelessWidget {
           const SingleActivator(LogicalKeyboardKey.arrowUp, alt: true):
               nav.nachOben,
       },
-      child: Focus(autofocus: true, child: child),
+      child: Focus(autofocus: true, child: _SucheOeffner(child: child)),
     );
   }
+}
+
+/// Öffnet die Schnellsuche, sobald sie angefragt wird (⌘K, Menü,
+/// Seitenleiste).
+class _SucheOeffner extends StatefulWidget {
+  const _SucheOeffner({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_SucheOeffner> createState() => _SucheOeffnerState();
+}
+
+class _SucheOeffnerState extends State<_SucheOeffner> {
+  ValueNotifier<int>? _anfrage;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final a = Umgebung.nav(context).sucheAngefragt;
+    if (a != _anfrage) {
+      _anfrage?.removeListener(_oeffnen);
+      _anfrage = a..addListener(_oeffnen);
+    }
+  }
+
+  @override
+  void dispose() {
+    _anfrage?.removeListener(_oeffnen);
+    super.dispose();
+  }
+
+  void _oeffnen() => schnellsucheZeigen(context);
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Nativer Menübalken auf dem Mac.

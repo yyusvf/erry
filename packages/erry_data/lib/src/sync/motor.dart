@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
+import 'package:erry_core/erry_core.dart';
 
 import '../datenbank.dart';
 import 'ablage.dart';
@@ -219,18 +220,21 @@ class SyncMotor {
       ..sort((a, b) => b.hlc.compareTo(a.hlc));
   }
 
-  Future<void> _fassungSchreiben(Aenderung a) => db
-      .into(db.fassungen)
-      .insert(
-        FassungenCompanion.insert(
-          tabelle: a.tabelle,
-          eintrag: a.id,
-          hlc: a.hlc.toString(),
-          basis: a.basis.toString(),
-          wert: a.wert! as String,
-        ),
-        mode: InsertMode.insertOrIgnore,
-      );
+  Future<void> _fassungSchreiben(Aenderung a) async {
+    await db
+        .into(db.fassungen)
+        .insert(
+          FassungenCompanion.insert(
+            tabelle: a.tabelle,
+            eintrag: a.id,
+            hlc: a.hlc.toString(),
+            basis: a.basis.toString(),
+            wert: a.wert! as String,
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+    if (a.tabelle == 'seite') await seitenTextMerken(db, a.id);
+  }
 
   // -------------------------------------------------------------------------
   // Hochladen und Abholen
@@ -432,4 +436,38 @@ class SyncMotor {
     }
     return entfernt;
   }
+}
+
+/// Hält den reinen Text der neuesten Fassung einer Text-Seite für die Suche
+/// fest (Tabelle seiten_texte; die Trigger in suche.drift übernehmen ihn in
+/// den Suchindex).
+Future<void> seitenTextMerken(ErryDatenbank db, String seiteId) async {
+  final neueste =
+      await (db.select(db.fassungen)
+            ..where(
+              (f) => f.tabelle.equals('seite') & f.eintrag.equals(seiteId),
+            )
+            ..orderBy([(f) => OrderingTerm.desc(f.hlc)])
+            ..limit(1))
+          .getSingleOrNull();
+  if (neueste == null) return;
+  final alt = await (db.select(
+    db.seitenTexte,
+  )..where((t) => t.id.equals(seiteId))).getSingleOrNull();
+  if (alt != null && alt.hlc == neueste.hlc) return;
+  String text;
+  try {
+    text = TextDokument.lesen(neueste.wert).klartext;
+  } on Object {
+    text = ''; // unlesbare Fassung: nicht suchbar, aber nichts geht verloren
+  }
+  await db
+      .into(db.seitenTexte)
+      .insertOnConflictUpdate(
+        SeitenTexteCompanion.insert(
+          id: seiteId,
+          hlc: neueste.hlc,
+          klartext: text,
+        ),
+      );
 }

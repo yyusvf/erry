@@ -24,7 +24,16 @@ class SeiteAnsicht extends StatelessWidget {
       stream: daten.seiten(projektId),
       builder: (context, s) {
         final seite = s.data?.where((x) => x.id == seiteId).firstOrNull;
-        if (seite == null) return const SizedBox();
+        if (seite == null) {
+          // Seite liegt im Papierkorb (z. B. auf einem anderen Gerät
+          // gelöscht): zurück zur Übersicht.
+          if (s.hasData) {
+            WidgetsBinding.instance.addPostFrameCallback(
+              (_) => Umgebung.nav(context).uebersicht(projektId),
+            );
+          }
+          return const SizedBox();
+        }
         return seite.art == SeitenArt.board
             ? const LeerHinweis(
                 icon: LucideIcons300.layoutDashboard,

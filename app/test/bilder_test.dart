@@ -11,6 +11,7 @@ import 'package:erry_core/erry_core.dart';
 import 'package:erry_data/erry_data.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -201,6 +202,22 @@ void main() {
     await warten(t);
     await warten(t);
     await bild(t, k, 'termin_panel');
+    await t.tap(find.byKey(const ValueKey('termine-schliessen')));
+    await warten(t);
+
+    nav.suche();
+    await warten(t);
+    await warten(t);
+    await warten(t);
+    await bild(t, k, 'schnellsuche_leer');
+    await t.enterText(find.byKey(const ValueKey('feld:Suche')), 'terrazzo');
+    await t.pump(const Duration(milliseconds: 100));
+    await warten(t);
+    await warten(t);
+    await warten(t);
+    await bild(t, k, 'schnellsuche');
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await warten(t);
 
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 1));

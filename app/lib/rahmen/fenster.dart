@@ -12,7 +12,6 @@ import '../navigation.dart';
 import '../seiten/heute.dart';
 import '../seiten/papierkorb.dart';
 import '../seiten/seite.dart';
-import '../seiten/suche.dart';
 import '../seiten/uebersicht.dart';
 import '../umgebung.dart';
 import 'seitenleiste.dart';
@@ -32,7 +31,6 @@ class Fenster extends StatelessWidget {
     final ziel = nav.ziel;
     final Widget inhalt = switch (ziel) {
       ZielHeute() => const HeuteSeite(),
-      ZielSuche() => const SucheSeite(),
       ZielPapierkorb() => const PapierkorbSeite(),
       ZielProjekt(:final projektId, :final seiteId) when seiteId == null =>
         UebersichtSeite(key: ValueKey(projektId), projektId: projektId),
@@ -145,7 +143,6 @@ class Topbar extends StatelessWidget {
                     padding: const EdgeInsets.only(left: ErrySpace.x2),
                     child: Text(
                       switch (ziel) {
-                        ZielSuche() => 'Suchen',
                         ZielPapierkorb() => 'Papierkorb',
                         _ => 'Heute',
                       },

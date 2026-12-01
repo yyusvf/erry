@@ -134,6 +134,12 @@ class _SeitenKarteState extends State<_SeitenKarte> {
             () => seiteUmbenennen(context, s),
             icon: LucideIcons300.pencil,
           ),
+          MenueEintrag(
+            'In den Papierkorb',
+            () => Umgebung.daten(context).seiteInPapierkorb(s.id),
+            icon: LucideIcons300.trash2,
+            gefahr: true,
+          ),
         ]),
         child: KeyedSubtree(
           key: ValueKey('seite:${s.titel}'),

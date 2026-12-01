@@ -173,3 +173,17 @@ class Fassungen extends Table {
   @override
   Set<Column> get primaryKey => {tabelle, eintrag, hlc};
 }
+
+/// Reiner Text der aktuellen Fassung jeder Text-Seite (ab Schema 4), für die
+/// Volltextsuche. Abgeleitet aus den Fassungen, wird nicht synchronisiert.
+@DataClassName('SeitenTextZeile')
+class SeitenTexte extends Table {
+  TextColumn get id => text()();
+
+  /// Fassung, aus der der Text stammt (die neueste gewinnt).
+  TextColumn get hlc => text()();
+  TextColumn get klartext => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

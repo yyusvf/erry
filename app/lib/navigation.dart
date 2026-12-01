@@ -11,10 +11,6 @@ class ZielHeute extends Ziel {
   const ZielHeute();
 }
 
-class ZielSuche extends Ziel {
-  const ZielSuche();
-}
-
 class ZielPapierkorb extends Ziel {
   const ZielPapierkorb();
 }
@@ -62,7 +58,11 @@ class Navigation extends ChangeNotifier {
   }
 
   void heute() => _setzen(const ZielHeute());
-  void suche() => _setzen(const ZielSuche());
+
+  /// Öffnet die Schnellsuche (⌘K) über dem aktuellen Ort; man bleibt, wo
+  /// man ist, bis man einen Treffer wählt.
+  final sucheAngefragt = ValueNotifier(0);
+  void suche() => sucheAngefragt.value++;
   void papierkorb() => _setzen(const ZielPapierkorb());
 
   /// Öffnet ein Projekt dort, wo du zuletzt warst (KONZEPT.md, 4).

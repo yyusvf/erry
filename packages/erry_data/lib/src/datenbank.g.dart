@@ -3,287 +3,327 @@
 part of 'datenbank.dart';
 
 // ignore_for_file: type=lint
-class $BereicheTable extends Bereiche
-    with TableInfo<$BereicheTable, BereichZeile> {
+class Suchindex extends Table
+    with
+        TableInfo<Suchindex, SuchindexData>,
+        VirtualTableInfo<Suchindex, SuchindexData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $BereicheTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
+  Suchindex(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _artMeta = const VerificationMeta('art');
+  late final GeneratedColumn<String> art = GeneratedColumn<String>(
+    'art',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    $customConstraints: '',
   );
-  static const VerificationMeta _nameMeta = const VerificationMeta('name');
-  @override
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
-    'name',
+  static const VerificationMeta _eintragMeta = const VerificationMeta(
+    'eintrag',
+  );
+  late final GeneratedColumn<String> eintrag = GeneratedColumn<String>(
+    'eintrag',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    $customConstraints: '',
   );
-  static const VerificationMeta _reihenfolgeMeta = const VerificationMeta(
-    'reihenfolge',
+  static const VerificationMeta _projektMeta = const VerificationMeta(
+    'projekt',
   );
-  @override
-  late final GeneratedColumn<String> reihenfolge = GeneratedColumn<String>(
-    'reihenfolge',
+  late final GeneratedColumn<String> projekt = GeneratedColumn<String>(
+    'projekt',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    $customConstraints: '',
   );
-  static const VerificationMeta _geloeschtAmMeta = const VerificationMeta(
-    'geloeschtAm',
-  );
-  @override
-  late final GeneratedColumn<DateTime> geloeschtAm = GeneratedColumn<DateTime>(
-    'geloescht_am',
+  static const VerificationMeta _titelMeta = const VerificationMeta('titel');
+  late final GeneratedColumn<String> titel = GeneratedColumn<String>(
+    'titel',
     aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _inhaltMeta = const VerificationMeta('inhalt');
+  late final GeneratedColumn<String> inhalt = GeneratedColumn<String>(
+    'inhalt',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: '',
   );
   @override
-  List<GeneratedColumn> get $columns => [id, name, reihenfolge, geloeschtAm];
+  List<GeneratedColumn> get $columns => [art, eintrag, projekt, titel, inhalt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'bereiche';
+  static const String $name = 'suchindex';
   @override
   VerificationContext validateIntegrity(
-    Insertable<BereichZeile> instance, {
+    Insertable<SuchindexData> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('name')) {
+    if (data.containsKey('art')) {
       context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+        _artMeta,
+        art.isAcceptableOrUnknown(data['art']!, _artMeta),
       );
     } else if (isInserting) {
-      context.missing(_nameMeta);
+      context.missing(_artMeta);
     }
-    if (data.containsKey('reihenfolge')) {
+    if (data.containsKey('eintrag')) {
       context.handle(
-        _reihenfolgeMeta,
-        reihenfolge.isAcceptableOrUnknown(
-          data['reihenfolge']!,
-          _reihenfolgeMeta,
-        ),
+        _eintragMeta,
+        eintrag.isAcceptableOrUnknown(data['eintrag']!, _eintragMeta),
       );
     } else if (isInserting) {
-      context.missing(_reihenfolgeMeta);
+      context.missing(_eintragMeta);
     }
-    if (data.containsKey('geloescht_am')) {
+    if (data.containsKey('projekt')) {
       context.handle(
-        _geloeschtAmMeta,
-        geloeschtAm.isAcceptableOrUnknown(
-          data['geloescht_am']!,
-          _geloeschtAmMeta,
-        ),
+        _projektMeta,
+        projekt.isAcceptableOrUnknown(data['projekt']!, _projektMeta),
       );
+    } else if (isInserting) {
+      context.missing(_projektMeta);
+    }
+    if (data.containsKey('titel')) {
+      context.handle(
+        _titelMeta,
+        titel.isAcceptableOrUnknown(data['titel']!, _titelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titelMeta);
+    }
+    if (data.containsKey('inhalt')) {
+      context.handle(
+        _inhaltMeta,
+        inhalt.isAcceptableOrUnknown(data['inhalt']!, _inhaltMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_inhaltMeta);
     }
     return context;
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {id};
+  Set<GeneratedColumn> get $primaryKey => const {};
   @override
-  BereichZeile map(Map<String, dynamic> data, {String? tablePrefix}) {
+  SuchindexData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return BereichZeile(
-      id: attachedDatabase.typeMapping.read(
+    return SuchindexData(
+      art: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}id'],
+        data['${effectivePrefix}art'],
       )!,
-      name: attachedDatabase.typeMapping.read(
+      eintrag: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}name'],
+        data['${effectivePrefix}eintrag'],
       )!,
-      reihenfolge: attachedDatabase.typeMapping.read(
+      projekt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}reihenfolge'],
+        data['${effectivePrefix}projekt'],
       )!,
-      geloeschtAm: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}geloescht_am'],
-      ),
+      titel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}titel'],
+      )!,
+      inhalt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}inhalt'],
+      )!,
     );
   }
 
   @override
-  $BereicheTable createAlias(String alias) {
-    return $BereicheTable(attachedDatabase, alias);
+  Suchindex createAlias(String alias) {
+    return Suchindex(attachedDatabase, alias);
   }
+
+  @override
+  bool get dontWriteConstraints => true;
+  @override
+  String get moduleAndArgs =>
+      'fts5(art UNINDEXED, eintrag UNINDEXED, projekt UNINDEXED, titel, inhalt, tokenize = \'unicode61 remove_diacritics 2\')';
 }
 
-class BereichZeile extends DataClass implements Insertable<BereichZeile> {
-  final String id;
-  final String name;
-  final String reihenfolge;
-  final DateTime? geloeschtAm;
-  const BereichZeile({
-    required this.id,
-    required this.name,
-    required this.reihenfolge,
-    this.geloeschtAm,
+class SuchindexData extends DataClass implements Insertable<SuchindexData> {
+  final String art;
+  final String eintrag;
+  final String projekt;
+  final String titel;
+  final String inhalt;
+  const SuchindexData({
+    required this.art,
+    required this.eintrag,
+    required this.projekt,
+    required this.titel,
+    required this.inhalt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['name'] = Variable<String>(name);
-    map['reihenfolge'] = Variable<String>(reihenfolge);
-    if (!nullToAbsent || geloeschtAm != null) {
-      map['geloescht_am'] = Variable<DateTime>(geloeschtAm);
-    }
+    map['art'] = Variable<String>(art);
+    map['eintrag'] = Variable<String>(eintrag);
+    map['projekt'] = Variable<String>(projekt);
+    map['titel'] = Variable<String>(titel);
+    map['inhalt'] = Variable<String>(inhalt);
     return map;
   }
 
-  BereicheCompanion toCompanion(bool nullToAbsent) {
-    return BereicheCompanion(
-      id: Value(id),
-      name: Value(name),
-      reihenfolge: Value(reihenfolge),
-      geloeschtAm: geloeschtAm == null && nullToAbsent
-          ? const Value.absent()
-          : Value(geloeschtAm),
+  SuchindexCompanion toCompanion(bool nullToAbsent) {
+    return SuchindexCompanion(
+      art: Value(art),
+      eintrag: Value(eintrag),
+      projekt: Value(projekt),
+      titel: Value(titel),
+      inhalt: Value(inhalt),
     );
   }
 
-  factory BereichZeile.fromJson(
+  factory SuchindexData.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return BereichZeile(
-      id: serializer.fromJson<String>(json['id']),
-      name: serializer.fromJson<String>(json['name']),
-      reihenfolge: serializer.fromJson<String>(json['reihenfolge']),
-      geloeschtAm: serializer.fromJson<DateTime?>(json['geloeschtAm']),
+    return SuchindexData(
+      art: serializer.fromJson<String>(json['art']),
+      eintrag: serializer.fromJson<String>(json['eintrag']),
+      projekt: serializer.fromJson<String>(json['projekt']),
+      titel: serializer.fromJson<String>(json['titel']),
+      inhalt: serializer.fromJson<String>(json['inhalt']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'name': serializer.toJson<String>(name),
-      'reihenfolge': serializer.toJson<String>(reihenfolge),
-      'geloeschtAm': serializer.toJson<DateTime?>(geloeschtAm),
+      'art': serializer.toJson<String>(art),
+      'eintrag': serializer.toJson<String>(eintrag),
+      'projekt': serializer.toJson<String>(projekt),
+      'titel': serializer.toJson<String>(titel),
+      'inhalt': serializer.toJson<String>(inhalt),
     };
   }
 
-  BereichZeile copyWith({
-    String? id,
-    String? name,
-    String? reihenfolge,
-    Value<DateTime?> geloeschtAm = const Value.absent(),
-  }) => BereichZeile(
-    id: id ?? this.id,
-    name: name ?? this.name,
-    reihenfolge: reihenfolge ?? this.reihenfolge,
-    geloeschtAm: geloeschtAm.present ? geloeschtAm.value : this.geloeschtAm,
+  SuchindexData copyWith({
+    String? art,
+    String? eintrag,
+    String? projekt,
+    String? titel,
+    String? inhalt,
+  }) => SuchindexData(
+    art: art ?? this.art,
+    eintrag: eintrag ?? this.eintrag,
+    projekt: projekt ?? this.projekt,
+    titel: titel ?? this.titel,
+    inhalt: inhalt ?? this.inhalt,
   );
-  BereichZeile copyWithCompanion(BereicheCompanion data) {
-    return BereichZeile(
-      id: data.id.present ? data.id.value : this.id,
-      name: data.name.present ? data.name.value : this.name,
-      reihenfolge: data.reihenfolge.present
-          ? data.reihenfolge.value
-          : this.reihenfolge,
-      geloeschtAm: data.geloeschtAm.present
-          ? data.geloeschtAm.value
-          : this.geloeschtAm,
+  SuchindexData copyWithCompanion(SuchindexCompanion data) {
+    return SuchindexData(
+      art: data.art.present ? data.art.value : this.art,
+      eintrag: data.eintrag.present ? data.eintrag.value : this.eintrag,
+      projekt: data.projekt.present ? data.projekt.value : this.projekt,
+      titel: data.titel.present ? data.titel.value : this.titel,
+      inhalt: data.inhalt.present ? data.inhalt.value : this.inhalt,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('BereichZeile(')
-          ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('reihenfolge: $reihenfolge, ')
-          ..write('geloeschtAm: $geloeschtAm')
+    return (StringBuffer('SuchindexData(')
+          ..write('art: $art, ')
+          ..write('eintrag: $eintrag, ')
+          ..write('projekt: $projekt, ')
+          ..write('titel: $titel, ')
+          ..write('inhalt: $inhalt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, reihenfolge, geloeschtAm);
+  int get hashCode => Object.hash(art, eintrag, projekt, titel, inhalt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is BereichZeile &&
-          other.id == this.id &&
-          other.name == this.name &&
-          other.reihenfolge == this.reihenfolge &&
-          other.geloeschtAm == this.geloeschtAm);
+      (other is SuchindexData &&
+          other.art == this.art &&
+          other.eintrag == this.eintrag &&
+          other.projekt == this.projekt &&
+          other.titel == this.titel &&
+          other.inhalt == this.inhalt);
 }
 
-class BereicheCompanion extends UpdateCompanion<BereichZeile> {
-  final Value<String> id;
-  final Value<String> name;
-  final Value<String> reihenfolge;
-  final Value<DateTime?> geloeschtAm;
+class SuchindexCompanion extends UpdateCompanion<SuchindexData> {
+  final Value<String> art;
+  final Value<String> eintrag;
+  final Value<String> projekt;
+  final Value<String> titel;
+  final Value<String> inhalt;
   final Value<int> rowid;
-  const BereicheCompanion({
-    this.id = const Value.absent(),
-    this.name = const Value.absent(),
-    this.reihenfolge = const Value.absent(),
-    this.geloeschtAm = const Value.absent(),
+  const SuchindexCompanion({
+    this.art = const Value.absent(),
+    this.eintrag = const Value.absent(),
+    this.projekt = const Value.absent(),
+    this.titel = const Value.absent(),
+    this.inhalt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  BereicheCompanion.insert({
-    required String id,
-    required String name,
-    required String reihenfolge,
-    this.geloeschtAm = const Value.absent(),
+  SuchindexCompanion.insert({
+    required String art,
+    required String eintrag,
+    required String projekt,
+    required String titel,
+    required String inhalt,
     this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       name = Value(name),
-       reihenfolge = Value(reihenfolge);
-  static Insertable<BereichZeile> custom({
-    Expression<String>? id,
-    Expression<String>? name,
-    Expression<String>? reihenfolge,
-    Expression<DateTime>? geloeschtAm,
+  }) : art = Value(art),
+       eintrag = Value(eintrag),
+       projekt = Value(projekt),
+       titel = Value(titel),
+       inhalt = Value(inhalt);
+  static Insertable<SuchindexData> custom({
+    Expression<String>? art,
+    Expression<String>? eintrag,
+    Expression<String>? projekt,
+    Expression<String>? titel,
+    Expression<String>? inhalt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (name != null) 'name': name,
-      if (reihenfolge != null) 'reihenfolge': reihenfolge,
-      if (geloeschtAm != null) 'geloescht_am': geloeschtAm,
+      if (art != null) 'art': art,
+      if (eintrag != null) 'eintrag': eintrag,
+      if (projekt != null) 'projekt': projekt,
+      if (titel != null) 'titel': titel,
+      if (inhalt != null) 'inhalt': inhalt,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
-  BereicheCompanion copyWith({
-    Value<String>? id,
-    Value<String>? name,
-    Value<String>? reihenfolge,
-    Value<DateTime?>? geloeschtAm,
+  SuchindexCompanion copyWith({
+    Value<String>? art,
+    Value<String>? eintrag,
+    Value<String>? projekt,
+    Value<String>? titel,
+    Value<String>? inhalt,
     Value<int>? rowid,
   }) {
-    return BereicheCompanion(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      reihenfolge: reihenfolge ?? this.reihenfolge,
-      geloeschtAm: geloeschtAm ?? this.geloeschtAm,
+    return SuchindexCompanion(
+      art: art ?? this.art,
+      eintrag: eintrag ?? this.eintrag,
+      projekt: projekt ?? this.projekt,
+      titel: titel ?? this.titel,
+      inhalt: inhalt ?? this.inhalt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -291,17 +331,20 @@ class BereicheCompanion extends UpdateCompanion<BereichZeile> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
+    if (art.present) {
+      map['art'] = Variable<String>(art.value);
     }
-    if (name.present) {
-      map['name'] = Variable<String>(name.value);
+    if (eintrag.present) {
+      map['eintrag'] = Variable<String>(eintrag.value);
     }
-    if (reihenfolge.present) {
-      map['reihenfolge'] = Variable<String>(reihenfolge.value);
+    if (projekt.present) {
+      map['projekt'] = Variable<String>(projekt.value);
     }
-    if (geloeschtAm.present) {
-      map['geloescht_am'] = Variable<DateTime>(geloeschtAm.value);
+    if (titel.present) {
+      map['titel'] = Variable<String>(titel.value);
+    }
+    if (inhalt.present) {
+      map['inhalt'] = Variable<String>(inhalt.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -311,11 +354,12 @@ class BereicheCompanion extends UpdateCompanion<BereichZeile> {
 
   @override
   String toString() {
-    return (StringBuffer('BereicheCompanion(')
-          ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('reihenfolge: $reihenfolge, ')
-          ..write('geloeschtAm: $geloeschtAm, ')
+    return (StringBuffer('SuchindexCompanion(')
+          ..write('art: $art, ')
+          ..write('eintrag: $eintrag, ')
+          ..write('projekt: $projekt, ')
+          ..write('titel: $titel, ')
+          ..write('inhalt: $inhalt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1213,6 +1257,267 @@ class SeitenCompanion extends UpdateCompanion<SeiteZeile> {
   }
 }
 
+class $SeitenTexteTable extends SeitenTexte
+    with TableInfo<$SeitenTexteTable, SeitenTextZeile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SeitenTexteTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hlcMeta = const VerificationMeta('hlc');
+  @override
+  late final GeneratedColumn<String> hlc = GeneratedColumn<String>(
+    'hlc',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _klartextMeta = const VerificationMeta(
+    'klartext',
+  );
+  @override
+  late final GeneratedColumn<String> klartext = GeneratedColumn<String>(
+    'klartext',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, hlc, klartext];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'seiten_texte';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SeitenTextZeile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('hlc')) {
+      context.handle(
+        _hlcMeta,
+        hlc.isAcceptableOrUnknown(data['hlc']!, _hlcMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hlcMeta);
+    }
+    if (data.containsKey('klartext')) {
+      context.handle(
+        _klartextMeta,
+        klartext.isAcceptableOrUnknown(data['klartext']!, _klartextMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_klartextMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SeitenTextZeile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SeitenTextZeile(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      hlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hlc'],
+      )!,
+      klartext: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}klartext'],
+      )!,
+    );
+  }
+
+  @override
+  $SeitenTexteTable createAlias(String alias) {
+    return $SeitenTexteTable(attachedDatabase, alias);
+  }
+}
+
+class SeitenTextZeile extends DataClass implements Insertable<SeitenTextZeile> {
+  final String id;
+
+  /// Fassung, aus der der Text stammt (die neueste gewinnt).
+  final String hlc;
+  final String klartext;
+  const SeitenTextZeile({
+    required this.id,
+    required this.hlc,
+    required this.klartext,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['hlc'] = Variable<String>(hlc);
+    map['klartext'] = Variable<String>(klartext);
+    return map;
+  }
+
+  SeitenTexteCompanion toCompanion(bool nullToAbsent) {
+    return SeitenTexteCompanion(
+      id: Value(id),
+      hlc: Value(hlc),
+      klartext: Value(klartext),
+    );
+  }
+
+  factory SeitenTextZeile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SeitenTextZeile(
+      id: serializer.fromJson<String>(json['id']),
+      hlc: serializer.fromJson<String>(json['hlc']),
+      klartext: serializer.fromJson<String>(json['klartext']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'hlc': serializer.toJson<String>(hlc),
+      'klartext': serializer.toJson<String>(klartext),
+    };
+  }
+
+  SeitenTextZeile copyWith({String? id, String? hlc, String? klartext}) =>
+      SeitenTextZeile(
+        id: id ?? this.id,
+        hlc: hlc ?? this.hlc,
+        klartext: klartext ?? this.klartext,
+      );
+  SeitenTextZeile copyWithCompanion(SeitenTexteCompanion data) {
+    return SeitenTextZeile(
+      id: data.id.present ? data.id.value : this.id,
+      hlc: data.hlc.present ? data.hlc.value : this.hlc,
+      klartext: data.klartext.present ? data.klartext.value : this.klartext,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SeitenTextZeile(')
+          ..write('id: $id, ')
+          ..write('hlc: $hlc, ')
+          ..write('klartext: $klartext')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, hlc, klartext);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SeitenTextZeile &&
+          other.id == this.id &&
+          other.hlc == this.hlc &&
+          other.klartext == this.klartext);
+}
+
+class SeitenTexteCompanion extends UpdateCompanion<SeitenTextZeile> {
+  final Value<String> id;
+  final Value<String> hlc;
+  final Value<String> klartext;
+  final Value<int> rowid;
+  const SeitenTexteCompanion({
+    this.id = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.klartext = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SeitenTexteCompanion.insert({
+    required String id,
+    required String hlc,
+    required String klartext,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       hlc = Value(hlc),
+       klartext = Value(klartext);
+  static Insertable<SeitenTextZeile> custom({
+    Expression<String>? id,
+    Expression<String>? hlc,
+    Expression<String>? klartext,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (hlc != null) 'hlc': hlc,
+      if (klartext != null) 'klartext': klartext,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SeitenTexteCompanion copyWith({
+    Value<String>? id,
+    Value<String>? hlc,
+    Value<String>? klartext,
+    Value<int>? rowid,
+  }) {
+    return SeitenTexteCompanion(
+      id: id ?? this.id,
+      hlc: hlc ?? this.hlc,
+      klartext: klartext ?? this.klartext,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (klartext.present) {
+      map['klartext'] = Variable<String>(klartext.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SeitenTexteCompanion(')
+          ..write('id: $id, ')
+          ..write('hlc: $hlc, ')
+          ..write('klartext: $klartext, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AufgabenTable extends Aufgaben
     with TableInfo<$AufgabenTable, AufgabeZeile> {
   @override
@@ -1829,6 +2134,325 @@ class AufgabenCompanion extends UpdateCompanion<AufgabeZeile> {
           ..write('faelligAm: $faelligAm, ')
           ..write('geplantFuer: $geplantFuer, ')
           ..write('erledigtAm: $erledigtAm, ')
+          ..write('reihenfolge: $reihenfolge, ')
+          ..write('geloeschtAm: $geloeschtAm, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BereicheTable extends Bereiche
+    with TableInfo<$BereicheTable, BereichZeile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BereicheTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reihenfolgeMeta = const VerificationMeta(
+    'reihenfolge',
+  );
+  @override
+  late final GeneratedColumn<String> reihenfolge = GeneratedColumn<String>(
+    'reihenfolge',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _geloeschtAmMeta = const VerificationMeta(
+    'geloeschtAm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> geloeschtAm = GeneratedColumn<DateTime>(
+    'geloescht_am',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, reihenfolge, geloeschtAm];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'bereiche';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BereichZeile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('reihenfolge')) {
+      context.handle(
+        _reihenfolgeMeta,
+        reihenfolge.isAcceptableOrUnknown(
+          data['reihenfolge']!,
+          _reihenfolgeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_reihenfolgeMeta);
+    }
+    if (data.containsKey('geloescht_am')) {
+      context.handle(
+        _geloeschtAmMeta,
+        geloeschtAm.isAcceptableOrUnknown(
+          data['geloescht_am']!,
+          _geloeschtAmMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BereichZeile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BereichZeile(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      reihenfolge: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reihenfolge'],
+      )!,
+      geloeschtAm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}geloescht_am'],
+      ),
+    );
+  }
+
+  @override
+  $BereicheTable createAlias(String alias) {
+    return $BereicheTable(attachedDatabase, alias);
+  }
+}
+
+class BereichZeile extends DataClass implements Insertable<BereichZeile> {
+  final String id;
+  final String name;
+  final String reihenfolge;
+  final DateTime? geloeschtAm;
+  const BereichZeile({
+    required this.id,
+    required this.name,
+    required this.reihenfolge,
+    this.geloeschtAm,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['reihenfolge'] = Variable<String>(reihenfolge);
+    if (!nullToAbsent || geloeschtAm != null) {
+      map['geloescht_am'] = Variable<DateTime>(geloeschtAm);
+    }
+    return map;
+  }
+
+  BereicheCompanion toCompanion(bool nullToAbsent) {
+    return BereicheCompanion(
+      id: Value(id),
+      name: Value(name),
+      reihenfolge: Value(reihenfolge),
+      geloeschtAm: geloeschtAm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(geloeschtAm),
+    );
+  }
+
+  factory BereichZeile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BereichZeile(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      reihenfolge: serializer.fromJson<String>(json['reihenfolge']),
+      geloeschtAm: serializer.fromJson<DateTime?>(json['geloeschtAm']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'reihenfolge': serializer.toJson<String>(reihenfolge),
+      'geloeschtAm': serializer.toJson<DateTime?>(geloeschtAm),
+    };
+  }
+
+  BereichZeile copyWith({
+    String? id,
+    String? name,
+    String? reihenfolge,
+    Value<DateTime?> geloeschtAm = const Value.absent(),
+  }) => BereichZeile(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    reihenfolge: reihenfolge ?? this.reihenfolge,
+    geloeschtAm: geloeschtAm.present ? geloeschtAm.value : this.geloeschtAm,
+  );
+  BereichZeile copyWithCompanion(BereicheCompanion data) {
+    return BereichZeile(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      reihenfolge: data.reihenfolge.present
+          ? data.reihenfolge.value
+          : this.reihenfolge,
+      geloeschtAm: data.geloeschtAm.present
+          ? data.geloeschtAm.value
+          : this.geloeschtAm,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BereichZeile(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('reihenfolge: $reihenfolge, ')
+          ..write('geloeschtAm: $geloeschtAm')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, reihenfolge, geloeschtAm);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BereichZeile &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.reihenfolge == this.reihenfolge &&
+          other.geloeschtAm == this.geloeschtAm);
+}
+
+class BereicheCompanion extends UpdateCompanion<BereichZeile> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> reihenfolge;
+  final Value<DateTime?> geloeschtAm;
+  final Value<int> rowid;
+  const BereicheCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.reihenfolge = const Value.absent(),
+    this.geloeschtAm = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BereicheCompanion.insert({
+    required String id,
+    required String name,
+    required String reihenfolge,
+    this.geloeschtAm = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       reihenfolge = Value(reihenfolge);
+  static Insertable<BereichZeile> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? reihenfolge,
+    Expression<DateTime>? geloeschtAm,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (reihenfolge != null) 'reihenfolge': reihenfolge,
+      if (geloeschtAm != null) 'geloescht_am': geloeschtAm,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BereicheCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? reihenfolge,
+    Value<DateTime?>? geloeschtAm,
+    Value<int>? rowid,
+  }) {
+    return BereicheCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      reihenfolge: reihenfolge ?? this.reihenfolge,
+      geloeschtAm: geloeschtAm ?? this.geloeschtAm,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (reihenfolge.present) {
+      map['reihenfolge'] = Variable<String>(reihenfolge.value);
+    }
+    if (geloeschtAm.present) {
+      map['geloescht_am'] = Variable<DateTime>(geloeschtAm.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BereicheCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
           ..write('reihenfolge: $reihenfolge, ')
           ..write('geloeschtAm: $geloeschtAm, ')
           ..write('rowid: $rowid')
@@ -3939,10 +4563,44 @@ class FassungenCompanion extends UpdateCompanion<FassungZeile> {
 abstract class _$ErryDatenbank extends GeneratedDatabase {
   _$ErryDatenbank(QueryExecutor e) : super(e);
   $ErryDatenbankManager get managers => $ErryDatenbankManager(this);
-  late final $BereicheTable bereiche = $BereicheTable(this);
+  late final Suchindex suchindex = Suchindex(this);
   late final $ProjekteTable projekte = $ProjekteTable(this);
+  late final Trigger sucheProjektNeu = Trigger(
+    'CREATE TRIGGER suche_projekt_neu AFTER INSERT ON projekte BEGIN DELETE FROM suchindex WHERE art = \'projekt\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'projekt\', new.id, new.id, new.name, coalesce(\'\', \'\') WHERE new.geloescht_am IS NULL;END',
+    'suche_projekt_neu',
+  );
   late final $SeitenTable seiten = $SeitenTable(this);
+  late final $SeitenTexteTable seitenTexte = $SeitenTexteTable(this);
+  late final Trigger sucheSeiteNeu = Trigger(
+    'CREATE TRIGGER suche_seite_neu AFTER INSERT ON seiten BEGIN DELETE FROM suchindex WHERE art = \'seite\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'seite\', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte AS t WHERE t.id = new.id), \'\') WHERE new.geloescht_am IS NULL;END',
+    'suche_seite_neu',
+  );
   late final $AufgabenTable aufgaben = $AufgabenTable(this);
+  late final Trigger sucheAufgabeNeu = Trigger(
+    'CREATE TRIGGER suche_aufgabe_neu AFTER INSERT ON aufgaben BEGIN DELETE FROM suchindex WHERE art = \'aufgabe\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'aufgabe\', new.id, new.projekt_id, new.titel, coalesce(new.notiz, \'\') WHERE new.geloescht_am IS NULL;END',
+    'suche_aufgabe_neu',
+  );
+  late final Trigger sucheProjektGeaendert = Trigger(
+    'CREATE TRIGGER suche_projekt_geaendert AFTER UPDATE ON projekte BEGIN DELETE FROM suchindex WHERE art = \'projekt\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'projekt\', new.id, new.id, new.name, coalesce(\'\', \'\') WHERE new.geloescht_am IS NULL;END',
+    'suche_projekt_geaendert',
+  );
+  late final Trigger sucheSeiteGeaendert = Trigger(
+    'CREATE TRIGGER suche_seite_geaendert AFTER UPDATE ON seiten BEGIN DELETE FROM suchindex WHERE art = \'seite\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'seite\', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte AS t WHERE t.id = new.id), \'\') WHERE new.geloescht_am IS NULL;END',
+    'suche_seite_geaendert',
+  );
+  late final Trigger sucheAufgabeGeaendert = Trigger(
+    'CREATE TRIGGER suche_aufgabe_geaendert AFTER UPDATE ON aufgaben BEGIN DELETE FROM suchindex WHERE art = \'aufgabe\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'aufgabe\', new.id, new.projekt_id, new.titel, coalesce(new.notiz, \'\') WHERE new.geloescht_am IS NULL;END',
+    'suche_aufgabe_geaendert',
+  );
+  late final Trigger sucheTextNeu = Trigger(
+    'CREATE TRIGGER suche_text_neu AFTER INSERT ON seiten_texte BEGIN UPDATE suchindex SET inhalt = new.klartext WHERE art = \'seite\' AND eintrag = new.id;END',
+    'suche_text_neu',
+  );
+  late final Trigger sucheTextGeaendert = Trigger(
+    'CREATE TRIGGER suche_text_geaendert AFTER UPDATE ON seiten_texte BEGIN UPDATE suchindex SET inhalt = new.klartext WHERE art = \'seite\' AND eintrag = new.id;END',
+    'suche_text_geaendert',
+  );
+  late final $BereicheTable bereiche = $BereicheTable(this);
   late final $KalenderRegelnTable kalenderRegeln = $KalenderRegelnTable(this);
   late final $TermineTable termine = $TermineTable(this);
   late final $FelderTable felder = $FelderTable(this);
@@ -3981,15 +4639,41 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
     'felder_eintrag',
     'CREATE INDEX felder_eintrag ON felder (tabelle, eintrag)',
   );
+  Selectable<SuchtrefferResult> suchtreffer(String anfrage, int anzahl) {
+    return customSelect(
+      'SELECT art, eintrag, projekt, titel, snippet(suchindex, 4, char(1), char(2), \'…\', 10) AS ausschnitt FROM suchindex WHERE suchindex MATCH ?1 ORDER BY bm25(suchindex, 0.0, 0.0, 0.0, 10.0, 1.0) LIMIT ?2',
+      variables: [Variable<String>(anfrage), Variable<int>(anzahl)],
+      readsFrom: {this.suchindex},
+    ).map(
+      (QueryRow row) => SuchtrefferResult(
+        art: row.read<String>('art'),
+        eintrag: row.read<String>('eintrag'),
+        projekt: row.read<String>('projekt'),
+        titel: row.read<String>('titel'),
+        ausschnitt: row.readNullable<String>('ausschnitt'),
+      ),
+    );
+  }
+
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
-    bereiche,
+    suchindex,
     projekte,
+    sucheProjektNeu,
     seiten,
+    seitenTexte,
+    sucheSeiteNeu,
     aufgaben,
+    sucheAufgabeNeu,
+    sucheProjektGeaendert,
+    sucheSeiteGeaendert,
+    sucheAufgabeGeaendert,
+    sucheTextNeu,
+    sucheTextGeaendert,
+    bereiche,
     kalenderRegeln,
     termine,
     felder,
@@ -4006,173 +4690,263 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
     felderEintrag,
   ];
   @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'projekte',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [
+        TableUpdate('suchindex', kind: UpdateKind.delete),
+        TableUpdate('suchindex', kind: UpdateKind.insert),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'seiten',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [
+        TableUpdate('suchindex', kind: UpdateKind.delete),
+        TableUpdate('suchindex', kind: UpdateKind.insert),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'aufgaben',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [
+        TableUpdate('suchindex', kind: UpdateKind.delete),
+        TableUpdate('suchindex', kind: UpdateKind.insert),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'projekte',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [
+        TableUpdate('suchindex', kind: UpdateKind.delete),
+        TableUpdate('suchindex', kind: UpdateKind.insert),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'seiten',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [
+        TableUpdate('suchindex', kind: UpdateKind.delete),
+        TableUpdate('suchindex', kind: UpdateKind.insert),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'aufgaben',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [
+        TableUpdate('suchindex', kind: UpdateKind.delete),
+        TableUpdate('suchindex', kind: UpdateKind.insert),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'seiten_texte',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('suchindex', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'seiten_texte',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('suchindex', kind: UpdateKind.update)],
+    ),
+  ]);
+  @override
   DriftDatabaseOptions get options =>
       const DriftDatabaseOptions(storeDateTimeAsText: true);
 }
 
-typedef $$BereicheTableCreateCompanionBuilder = BereicheCompanion Function({
-  required String id,
-  required String name,
-  required String reihenfolge,
-  Value<DateTime?> geloeschtAm,
+typedef $SuchindexCreateCompanionBuilder = SuchindexCompanion Function({
+  required String art,
+  required String eintrag,
+  required String projekt,
+  required String titel,
+  required String inhalt,
   Value<int> rowid,
 });
-typedef $$BereicheTableUpdateCompanionBuilder = BereicheCompanion Function({
-  Value<String> id,
-  Value<String> name,
-  Value<String> reihenfolge,
-  Value<DateTime?> geloeschtAm,
+typedef $SuchindexUpdateCompanionBuilder = SuchindexCompanion Function({
+  Value<String> art,
+  Value<String> eintrag,
+  Value<String> projekt,
+  Value<String> titel,
+  Value<String> inhalt,
   Value<int> rowid,
 });
 
-class $$BereicheTableFilterComposer
-    extends Composer<_$ErryDatenbank, $BereicheTable> {
-  $$BereicheTableFilterComposer({
+class $SuchindexFilterComposer extends Composer<_$ErryDatenbank, Suchindex> {
+  $SuchindexFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
+  ColumnFilters<String> get art => $composableBuilder(
+    column: $table.art,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
+  ColumnFilters<String> get eintrag => $composableBuilder(
+    column: $table.eintrag,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get reihenfolge => $composableBuilder(
-    column: $table.reihenfolge,
+  ColumnFilters<String> get projekt => $composableBuilder(
+    column: $table.projekt,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get geloeschtAm => $composableBuilder(
-    column: $table.geloeschtAm,
+  ColumnFilters<String> get titel => $composableBuilder(
+    column: $table.titel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get inhalt => $composableBuilder(
+    column: $table.inhalt,
     builder: (column) => ColumnFilters(column),
   );
 }
 
-class $$BereicheTableOrderingComposer
-    extends Composer<_$ErryDatenbank, $BereicheTable> {
-  $$BereicheTableOrderingComposer({
+class $SuchindexOrderingComposer extends Composer<_$ErryDatenbank, Suchindex> {
+  $SuchindexOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
+  ColumnOrderings<String> get art => $composableBuilder(
+    column: $table.art,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
+  ColumnOrderings<String> get eintrag => $composableBuilder(
+    column: $table.eintrag,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get reihenfolge => $composableBuilder(
-    column: $table.reihenfolge,
+  ColumnOrderings<String> get projekt => $composableBuilder(
+    column: $table.projekt,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get geloeschtAm => $composableBuilder(
-    column: $table.geloeschtAm,
+  ColumnOrderings<String> get titel => $composableBuilder(
+    column: $table.titel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get inhalt => $composableBuilder(
+    column: $table.inhalt,
     builder: (column) => ColumnOrderings(column),
   );
 }
 
-class $$BereicheTableAnnotationComposer
-    extends Composer<_$ErryDatenbank, $BereicheTable> {
-  $$BereicheTableAnnotationComposer({
+class $SuchindexAnnotationComposer
+    extends Composer<_$ErryDatenbank, Suchindex> {
+  $SuchindexAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get art =>
+      $composableBuilder(column: $table.art, builder: (column) => column);
 
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
+  GeneratedColumn<String> get eintrag =>
+      $composableBuilder(column: $table.eintrag, builder: (column) => column);
 
-  GeneratedColumn<String> get reihenfolge => $composableBuilder(
-    column: $table.reihenfolge,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get projekt =>
+      $composableBuilder(column: $table.projekt, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get geloeschtAm => $composableBuilder(
-    column: $table.geloeschtAm,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get titel =>
+      $composableBuilder(column: $table.titel, builder: (column) => column);
+
+  GeneratedColumn<String> get inhalt =>
+      $composableBuilder(column: $table.inhalt, builder: (column) => column);
 }
 
-class $$BereicheTableTableManager
+class $SuchindexTableManager
     extends
         RootTableManager<
           _$ErryDatenbank,
-          $BereicheTable,
-          BereichZeile,
-          $$BereicheTableFilterComposer,
-          $$BereicheTableOrderingComposer,
-          $$BereicheTableAnnotationComposer,
-          $$BereicheTableCreateCompanionBuilder,
-          $$BereicheTableUpdateCompanionBuilder,
+          Suchindex,
+          SuchindexData,
+          $SuchindexFilterComposer,
+          $SuchindexOrderingComposer,
+          $SuchindexAnnotationComposer,
+          $SuchindexCreateCompanionBuilder,
+          $SuchindexUpdateCompanionBuilder,
           (
-            BereichZeile,
-            BaseReferences<_$ErryDatenbank, $BereicheTable, BereichZeile>,
+            SuchindexData,
+            BaseReferences<_$ErryDatenbank, Suchindex, SuchindexData>,
           ),
-          BereichZeile,
+          SuchindexData,
           PrefetchHooks Function()
         > {
-  $$BereicheTableTableManager(_$ErryDatenbank db, $BereicheTable table)
+  $SuchindexTableManager(_$ErryDatenbank db, Suchindex table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$BereicheTableFilterComposer($db: db, $table: table),
+              $SuchindexFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$BereicheTableOrderingComposer($db: db, $table: table),
+              $SuchindexOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$BereicheTableAnnotationComposer($db: db, $table: table),
+              $SuchindexAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<String> id = const Value.absent(),
-                Value<String> name = const Value.absent(),
-                Value<String> reihenfolge = const Value.absent(),
-                Value<DateTime?> geloeschtAm = const Value.absent(),
+                Value<String> art = const Value.absent(),
+                Value<String> eintrag = const Value.absent(),
+                Value<String> projekt = const Value.absent(),
+                Value<String> titel = const Value.absent(),
+                Value<String> inhalt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => BereicheCompanion(
-                id: id,
-                name: name,
-                reihenfolge: reihenfolge,
-                geloeschtAm: geloeschtAm,
+              }) => SuchindexCompanion(
+                art: art,
+                eintrag: eintrag,
+                projekt: projekt,
+                titel: titel,
+                inhalt: inhalt,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                required String id,
-                required String name,
-                required String reihenfolge,
-                Value<DateTime?> geloeschtAm = const Value.absent(),
+                required String art,
+                required String eintrag,
+                required String projekt,
+                required String titel,
+                required String inhalt,
                 Value<int> rowid = const Value.absent(),
-              }) => BereicheCompanion.insert(
-                id: id,
-                name: name,
-                reihenfolge: reihenfolge,
-                geloeschtAm: geloeschtAm,
+              }) => SuchindexCompanion.insert(
+                art: art,
+                eintrag: eintrag,
+                projekt: projekt,
+                titel: titel,
+                inhalt: inhalt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$BereicheTable, BereichZeile>(table),
-                  BaseReferences<_$ErryDatenbank, $BereicheTable, BereichZeile>(
+                  e.readTable<Suchindex, SuchindexData>(table),
+                  BaseReferences<_$ErryDatenbank, Suchindex, SuchindexData>(
                     db,
                     table,
                     e,
@@ -4185,21 +4959,21 @@ class $$BereicheTableTableManager
       );
 }
 
-typedef $$BereicheTableProcessedTableManager =
+typedef $SuchindexProcessedTableManager =
     ProcessedTableManager<
       _$ErryDatenbank,
-      $BereicheTable,
-      BereichZeile,
-      $$BereicheTableFilterComposer,
-      $$BereicheTableOrderingComposer,
-      $$BereicheTableAnnotationComposer,
-      $$BereicheTableCreateCompanionBuilder,
-      $$BereicheTableUpdateCompanionBuilder,
+      Suchindex,
+      SuchindexData,
+      $SuchindexFilterComposer,
+      $SuchindexOrderingComposer,
+      $SuchindexAnnotationComposer,
+      $SuchindexCreateCompanionBuilder,
+      $SuchindexUpdateCompanionBuilder,
       (
-        BereichZeile,
-        BaseReferences<_$ErryDatenbank, $BereicheTable, BereichZeile>,
+        SuchindexData,
+        BaseReferences<_$ErryDatenbank, Suchindex, SuchindexData>,
       ),
-      BereichZeile,
+      SuchindexData,
       PrefetchHooks Function()
     >;
 typedef $$ProjekteTableCreateCompanionBuilder = ProjekteCompanion Function({
@@ -4679,6 +5453,177 @@ typedef $$SeitenTableProcessedTableManager =
       SeiteZeile,
       PrefetchHooks Function()
     >;
+typedef $$SeitenTexteTableCreateCompanionBuilder =
+    SeitenTexteCompanion Function({
+      required String id,
+      required String hlc,
+      required String klartext,
+      Value<int> rowid,
+    });
+typedef $$SeitenTexteTableUpdateCompanionBuilder =
+    SeitenTexteCompanion Function({
+      Value<String> id,
+      Value<String> hlc,
+      Value<String> klartext,
+      Value<int> rowid,
+    });
+
+class $$SeitenTexteTableFilterComposer
+    extends Composer<_$ErryDatenbank, $SeitenTexteTable> {
+  $$SeitenTexteTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hlc => $composableBuilder(
+    column: $table.hlc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get klartext => $composableBuilder(
+    column: $table.klartext,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SeitenTexteTableOrderingComposer
+    extends Composer<_$ErryDatenbank, $SeitenTexteTable> {
+  $$SeitenTexteTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hlc => $composableBuilder(
+    column: $table.hlc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get klartext => $composableBuilder(
+    column: $table.klartext,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SeitenTexteTableAnnotationComposer
+    extends Composer<_$ErryDatenbank, $SeitenTexteTable> {
+  $$SeitenTexteTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get hlc =>
+      $composableBuilder(column: $table.hlc, builder: (column) => column);
+
+  GeneratedColumn<String> get klartext =>
+      $composableBuilder(column: $table.klartext, builder: (column) => column);
+}
+
+class $$SeitenTexteTableTableManager
+    extends
+        RootTableManager<
+          _$ErryDatenbank,
+          $SeitenTexteTable,
+          SeitenTextZeile,
+          $$SeitenTexteTableFilterComposer,
+          $$SeitenTexteTableOrderingComposer,
+          $$SeitenTexteTableAnnotationComposer,
+          $$SeitenTexteTableCreateCompanionBuilder,
+          $$SeitenTexteTableUpdateCompanionBuilder,
+          (
+            SeitenTextZeile,
+            BaseReferences<_$ErryDatenbank, $SeitenTexteTable, SeitenTextZeile>,
+          ),
+          SeitenTextZeile,
+          PrefetchHooks Function()
+        > {
+  $$SeitenTexteTableTableManager(_$ErryDatenbank db, $SeitenTexteTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SeitenTexteTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SeitenTexteTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SeitenTexteTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> hlc = const Value.absent(),
+                Value<String> klartext = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SeitenTexteCompanion(
+                id: id,
+                hlc: hlc,
+                klartext: klartext,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String hlc,
+                required String klartext,
+                Value<int> rowid = const Value.absent(),
+              }) => SeitenTexteCompanion.insert(
+                id: id,
+                hlc: hlc,
+                klartext: klartext,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SeitenTexteTable, SeitenTextZeile>(table),
+                  BaseReferences<
+                    _$ErryDatenbank,
+                    $SeitenTexteTable,
+                    SeitenTextZeile
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SeitenTexteTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ErryDatenbank,
+      $SeitenTexteTable,
+      SeitenTextZeile,
+      $$SeitenTexteTableFilterComposer,
+      $$SeitenTexteTableOrderingComposer,
+      $$SeitenTexteTableAnnotationComposer,
+      $$SeitenTexteTableCreateCompanionBuilder,
+      $$SeitenTexteTableUpdateCompanionBuilder,
+      (
+        SeitenTextZeile,
+        BaseReferences<_$ErryDatenbank, $SeitenTexteTable, SeitenTextZeile>,
+      ),
+      SeitenTextZeile,
+      PrefetchHooks Function()
+    >;
 typedef $$AufgabenTableCreateCompanionBuilder = AufgabenCompanion Function({
   required String id,
   required String projektId,
@@ -4987,6 +5932,198 @@ typedef $$AufgabenTableProcessedTableManager =
         BaseReferences<_$ErryDatenbank, $AufgabenTable, AufgabeZeile>,
       ),
       AufgabeZeile,
+      PrefetchHooks Function()
+    >;
+typedef $$BereicheTableCreateCompanionBuilder = BereicheCompanion Function({
+  required String id,
+  required String name,
+  required String reihenfolge,
+  Value<DateTime?> geloeschtAm,
+  Value<int> rowid,
+});
+typedef $$BereicheTableUpdateCompanionBuilder = BereicheCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> reihenfolge,
+  Value<DateTime?> geloeschtAm,
+  Value<int> rowid,
+});
+
+class $$BereicheTableFilterComposer
+    extends Composer<_$ErryDatenbank, $BereicheTable> {
+  $$BereicheTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reihenfolge => $composableBuilder(
+    column: $table.reihenfolge,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get geloeschtAm => $composableBuilder(
+    column: $table.geloeschtAm,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$BereicheTableOrderingComposer
+    extends Composer<_$ErryDatenbank, $BereicheTable> {
+  $$BereicheTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reihenfolge => $composableBuilder(
+    column: $table.reihenfolge,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get geloeschtAm => $composableBuilder(
+    column: $table.geloeschtAm,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BereicheTableAnnotationComposer
+    extends Composer<_$ErryDatenbank, $BereicheTable> {
+  $$BereicheTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get reihenfolge => $composableBuilder(
+    column: $table.reihenfolge,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get geloeschtAm => $composableBuilder(
+    column: $table.geloeschtAm,
+    builder: (column) => column,
+  );
+}
+
+class $$BereicheTableTableManager
+    extends
+        RootTableManager<
+          _$ErryDatenbank,
+          $BereicheTable,
+          BereichZeile,
+          $$BereicheTableFilterComposer,
+          $$BereicheTableOrderingComposer,
+          $$BereicheTableAnnotationComposer,
+          $$BereicheTableCreateCompanionBuilder,
+          $$BereicheTableUpdateCompanionBuilder,
+          (
+            BereichZeile,
+            BaseReferences<_$ErryDatenbank, $BereicheTable, BereichZeile>,
+          ),
+          BereichZeile,
+          PrefetchHooks Function()
+        > {
+  $$BereicheTableTableManager(_$ErryDatenbank db, $BereicheTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BereicheTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BereicheTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BereicheTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> reihenfolge = const Value.absent(),
+                Value<DateTime?> geloeschtAm = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BereicheCompanion(
+                id: id,
+                name: name,
+                reihenfolge: reihenfolge,
+                geloeschtAm: geloeschtAm,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String reihenfolge,
+                Value<DateTime?> geloeschtAm = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BereicheCompanion.insert(
+                id: id,
+                name: name,
+                reihenfolge: reihenfolge,
+                geloeschtAm: geloeschtAm,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BereicheTable, BereichZeile>(table),
+                  BaseReferences<_$ErryDatenbank, $BereicheTable, BereichZeile>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BereicheTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ErryDatenbank,
+      $BereicheTable,
+      BereichZeile,
+      $$BereicheTableFilterComposer,
+      $$BereicheTableOrderingComposer,
+      $$BereicheTableAnnotationComposer,
+      $$BereicheTableCreateCompanionBuilder,
+      $$BereicheTableUpdateCompanionBuilder,
+      (
+        BereichZeile,
+        BaseReferences<_$ErryDatenbank, $BereicheTable, BereichZeile>,
+      ),
+      BereichZeile,
       PrefetchHooks Function()
     >;
 typedef $$KalenderRegelnTableCreateCompanionBuilder =
@@ -6220,14 +7357,18 @@ typedef $$FassungenTableProcessedTableManager =
 class $ErryDatenbankManager {
   final _$ErryDatenbank _db;
   $ErryDatenbankManager(this._db);
-  $$BereicheTableTableManager get bereiche =>
-      $$BereicheTableTableManager(_db, _db.bereiche);
+  $SuchindexTableManager get suchindex =>
+      $SuchindexTableManager(_db, _db.suchindex);
   $$ProjekteTableTableManager get projekte =>
       $$ProjekteTableTableManager(_db, _db.projekte);
   $$SeitenTableTableManager get seiten =>
       $$SeitenTableTableManager(_db, _db.seiten);
+  $$SeitenTexteTableTableManager get seitenTexte =>
+      $$SeitenTexteTableTableManager(_db, _db.seitenTexte);
   $$AufgabenTableTableManager get aufgaben =>
       $$AufgabenTableTableManager(_db, _db.aufgaben);
+  $$BereicheTableTableManager get bereiche =>
+      $$BereicheTableTableManager(_db, _db.bereiche);
   $$KalenderRegelnTableTableManager get kalenderRegeln =>
       $$KalenderRegelnTableTableManager(_db, _db.kalenderRegeln);
   $$TermineTableTableManager get termine =>
@@ -6240,4 +7381,19 @@ class $ErryDatenbankManager {
       $$SyncWerteTableTableManager(_db, _db.syncWerte);
   $$FassungenTableTableManager get fassungen =>
       $$FassungenTableTableManager(_db, _db.fassungen);
+}
+
+class SuchtrefferResult {
+  final String art;
+  final String eintrag;
+  final String projekt;
+  final String titel;
+  final String? ausschnitt;
+  SuchtrefferResult({
+    required this.art,
+    required this.eintrag,
+    required this.projekt,
+    required this.titel,
+    this.ausschnitt,
+  });
 }

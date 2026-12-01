@@ -137,6 +137,7 @@ Board-Elemente folgen nicht diesen Radien, sondern den Board-Standards (KONZEPT.
 | Werkzeugknopf | 32 × 30 |
 | Aufgaben-Panel | 240 breit |
 | Dialog | 360 breit (Standard) |
+| Schnellsuche (⌘K) | 560 breit, oben bei 18 % der Fensterhöhe, Glas stark mit Schleier wie ein Dialog, höchstens 8 Treffer sichtbar |
 
 ---
 

@@ -24,6 +24,32 @@ class TextStand {
   final List<TextDokument> konflikte;
 }
 
+/// Was ein Suchtreffer ist.
+enum TrefferArt { projekt, seite, aufgabe }
+
+/// Ein Treffer der Volltextsuche.
+class Treffer {
+  const Treffer({
+    required this.art,
+    required this.id,
+    required this.projektId,
+    required this.titel,
+    required this.ausschnitt,
+  });
+
+  final TrefferArt art;
+  final String id;
+  final String projektId;
+  final String titel;
+
+  /// Textstelle mit dem Fundwort zwischen [markeAn] und [markeAus];
+  /// leer, wenn nur der Titel passt.
+  final String ausschnitt;
+
+  static const markeAn = '\u0001';
+  static const markeAus = '\u0002';
+}
+
 /// Zugriffsschicht: der einzige Weg, wie die App Daten liest und schreibt.
 ///
 /// Die Oberfläche spricht nie direkt mit der Datenbank. So kann in Schritt 2
@@ -262,6 +288,30 @@ class ErryDaten {
   // Papierkorb (KONZEPT.md, 9): nie endgültig löschen
   // ---------------------------------------------------------------------
 
+  /// Volltextsuche über Projekte, Seiten (Titel und Text) und Aufgaben
+  /// (PHASE-1.md, Schritt 8). Jedes Wort muss vorkommen, auch als Anfang
+  /// („möbel“ findet „Möbelentwurf“), ohne Rücksicht auf Akzente und
+  /// Groß-/Kleinschreibung.
+  Future<List<Treffer>> suchen(String eingabe, {int anzahl = 30}) async {
+    final woerter = eingabe
+        .split(RegExp(r'[\s\p{P}]+', unicode: true))
+        .where((w) => w.isNotEmpty)
+        .map((w) => '"${w.replaceAll('"', '""')}"*');
+    if (woerter.isEmpty) return const [];
+    final zeilen = await db.suchtreffer(woerter.join(' '), anzahl).get();
+    return [
+      for (final z in zeilen)
+        if (TrefferArt.values.asNameMap()[z.art] case final art?)
+          Treffer(
+            art: art,
+            id: z.eintrag,
+            projektId: z.projekt,
+            titel: z.titel,
+            ausschnitt: z.ausschnitt ?? '',
+          ),
+    ];
+  }
+
   /// Neue Kalender-Regel für ein Projekt.
   Future<KalenderRegel> neueRegel(
     String projektId, {
@@ -431,6 +481,17 @@ class ErryDaten {
     }
   });
 
+  /// Legt eine einzelne Seite in den Papierkorb (ihr Inhalt bleibt erhalten).
+  Future<void> seiteInPapierkorb(String id) => db.transaction(
+    () => sync.setzen(Kodierung.seite, id, {
+      'geloeschtAm': _uhr().toIso8601String(),
+    }),
+  );
+
+  Future<void> seiteWiederherstellen(String id) => db.transaction(
+    () => sync.setzen(Kodierung.seite, id, {'geloeschtAm': null}),
+  );
+
   Future<void> _setzenP(Projekt p) =>
       sync.setzen(Kodierung.projekt, p.id, Kodierung.vonProjekt(p));
 
@@ -489,8 +550,14 @@ class ErryDaten {
               ..where((t) => t.geloeschtAm.isBiggerThanValue(grenze)))
             .map(_aufgabe)
             .get();
+    final seiten =
+        await (db.select(db.seiten)
+              ..where((t) => t.geloeschtAm.isBiggerThanValue(grenze)))
+            .map(_seite)
+            .get();
     final liste = <Papierkorbfaehig>[
       ...projekte,
+      ...seiten.where((s) => !geloeschteProjekte.contains(s.projektId)),
       ...aufgaben.where((a) => !geloeschteProjekte.contains(a.projektId)),
     ]..sort((a, b) => b.geloeschtAm!.compareTo(a.geloeschtAm!));
     return liste;

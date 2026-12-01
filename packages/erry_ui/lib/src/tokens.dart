@@ -38,6 +38,11 @@ abstract final class ErrySize {
   static const Size werkzeugknopf = Size(32, 30);
   static const double aufgabenPanel = 240;
   static const double dialog = 360;
+
+  /// Schnellsuche (⌘K): Breite und Lage (Anteil der Fensterhöhe).
+  static const double schnellsuche = 560;
+  static const double schnellsucheOben = 0.18;
+  static const int schnellsucheTreffer = 8;
   static const double projektPunkt = 7;
 
   /// Höchste Lesebreite einer Text-Seite.

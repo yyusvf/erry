@@ -5,6 +5,13 @@ targets:
         options:
           # Zeiten als ISO-Text: lesbar und sync-freundlich.
           store_date_time_values_as_text: true
+          sql:
+            dialect: sqlite
+            options:
+              version: "3.45"
+              modules:
+                - fts5
+                - json1
           databases:
             erry: lib/src/datenbank.dart
           schema_dir: drift_schemas/

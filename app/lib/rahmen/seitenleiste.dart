@@ -52,7 +52,6 @@ class Seitenleiste extends StatelessWidget {
                         icon: LucideIcons300.search,
                         text: 'Suchen',
                         zusatz: istMac ? '⌘K' : 'Strg+K',
-                        aktiv: ziel is ZielSuche,
                         onTap: nav.suche,
                       ),
                       for (final b in bereiche) ...[

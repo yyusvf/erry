@@ -1,0 +1,69 @@
+import 'tabellen.dart';
+
+-- Volltextsuche (PHASE-1.md, Schritt 8): ein FTS5-Index über Projekte,
+-- Seiten (Titel und Inhalt der Text-Seiten) und Aufgaben. Trigger halten ihn
+-- aktuell – auch für alles, was per Sync von anderen Geräten kommt.
+-- Gelöschtes (Papierkorb) fliegt aus dem Index.
+
+CREATE VIRTUAL TABLE suchindex USING fts5(
+  art UNINDEXED,
+  eintrag UNINDEXED,
+  projekt UNINDEXED,
+  titel,
+  inhalt,
+  tokenize = 'unicode61 remove_diacritics 2'
+);
+
+CREATE TRIGGER suche_projekt_neu AFTER INSERT ON projekte BEGIN
+  DELETE FROM suchindex WHERE art = 'projekt' AND eintrag = new.id;
+  INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt)
+    SELECT 'projekt', new.id, new.id, new.name, coalesce('', '')
+    WHERE new.geloescht_am IS NULL;
+END;
+CREATE TRIGGER suche_seite_neu AFTER INSERT ON seiten BEGIN
+  DELETE FROM suchindex WHERE art = 'seite' AND eintrag = new.id;
+  INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt)
+    SELECT 'seite', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte t WHERE t.id = new.id), '')
+    WHERE new.geloescht_am IS NULL;
+END;
+CREATE TRIGGER suche_aufgabe_neu AFTER INSERT ON aufgaben BEGIN
+  DELETE FROM suchindex WHERE art = 'aufgabe' AND eintrag = new.id;
+  INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt)
+    SELECT 'aufgabe', new.id, new.projekt_id, new.titel, coalesce(new.notiz, '')
+    WHERE new.geloescht_am IS NULL;
+END;
+CREATE TRIGGER suche_projekt_geaendert AFTER UPDATE ON projekte BEGIN
+  DELETE FROM suchindex WHERE art = 'projekt' AND eintrag = new.id;
+  INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt)
+    SELECT 'projekt', new.id, new.id, new.name, coalesce('', '')
+    WHERE new.geloescht_am IS NULL;
+END;
+CREATE TRIGGER suche_seite_geaendert AFTER UPDATE ON seiten BEGIN
+  DELETE FROM suchindex WHERE art = 'seite' AND eintrag = new.id;
+  INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt)
+    SELECT 'seite', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte t WHERE t.id = new.id), '')
+    WHERE new.geloescht_am IS NULL;
+END;
+CREATE TRIGGER suche_aufgabe_geaendert AFTER UPDATE ON aufgaben BEGIN
+  DELETE FROM suchindex WHERE art = 'aufgabe' AND eintrag = new.id;
+  INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt)
+    SELECT 'aufgabe', new.id, new.projekt_id, new.titel, coalesce(new.notiz, '')
+    WHERE new.geloescht_am IS NULL;
+END;
+CREATE TRIGGER suche_text_neu AFTER INSERT ON seiten_texte BEGIN
+  UPDATE suchindex SET inhalt = new.klartext
+  WHERE art = 'seite' AND eintrag = new.id;
+END;
+CREATE TRIGGER suche_text_geaendert AFTER UPDATE ON seiten_texte BEGIN
+  UPDATE suchindex SET inhalt = new.klartext
+  WHERE art = 'seite' AND eintrag = new.id;
+END;
+
+-- Treffer nach Relevanz; Titel zählen mehr als Inhalt. Im Ausschnitt
+-- markieren die Zeichen 1 und 2 das gefundene Wort.
+suchtreffer: SELECT art, eintrag, projekt, titel,
+    snippet(suchindex, 4, char(1), char(2), '…', 10) AS ausschnitt
+  FROM suchindex
+  WHERE suchindex MATCH :anfrage
+  ORDER BY bm25(suchindex, 0.0, 0.0, 0.0, 10.0, 1.0)
+  LIMIT :anzahl;
