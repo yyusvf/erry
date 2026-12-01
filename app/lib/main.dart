@@ -3,12 +3,14 @@ import 'dart:io' show Platform;
 import 'package:cupertino_ui/cupertino_ui.dart'
     show DefaultCupertinoLocalizations;
 import 'package:erry_ui/erry_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'dialoge/dialoge.dart';
 import 'dienste.dart';
+import 'mobil/mobil_rahmen.dart';
 import 'navigation.dart';
 import 'rahmen/fenster.dart';
 import 'suche/schnellsuche.dart';
@@ -165,7 +167,11 @@ class ErryApp extends StatelessWidget {
               child: Overlay(
                 initialEntries: [
                   OverlayEntry(
-                    builder: (_) => const _Kuerzel(child: Fenster()),
+                    // iPhone: Tab-Leiste; Mac und Windows: Fenster mit
+                    // Seitenleiste.
+                    builder: (_) => defaultTargetPlatform == TargetPlatform.iOS
+                        ? const MobilRahmen()
+                        : const _Kuerzel(child: Fenster()),
                   ),
                 ],
               ),
@@ -174,7 +180,7 @@ class ErryApp extends StatelessWidget {
         ),
       ),
     );
-    if (Platform.isMacOS) {
+    if (Platform.isMacOS && defaultTargetPlatform == TargetPlatform.macOS) {
       app = _Menuebalken(navigation: navigation, dienste: dienste, child: app);
     }
     return app;

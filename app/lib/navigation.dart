@@ -15,6 +15,12 @@ class ZielPapierkorb extends Ziel {
   const ZielPapierkorb();
 }
 
+/// Liste aller Projekte (nur auf dem iPhone; am Mac zeigt die Seitenleiste
+/// sie ständig).
+class ZielProjekte extends Ziel {
+  const ZielProjekte();
+}
+
 /// Ein Projekt: Übersicht ([seiteId] == null) oder eine Seite.
 class ZielProjekt extends Ziel {
   const ZielProjekt(this.projektId, {this.seiteId});
@@ -64,6 +70,7 @@ class Navigation extends ChangeNotifier {
   final sucheAngefragt = ValueNotifier(0);
   void suche() => sucheAngefragt.value++;
   void papierkorb() => _setzen(const ZielPapierkorb());
+  void projekte() => _setzen(const ZielProjekte());
 
   /// Öffnet ein Projekt dort, wo du zuletzt warst (KONZEPT.md, 4).
   Future<void> projektOeffnen(String id) async {

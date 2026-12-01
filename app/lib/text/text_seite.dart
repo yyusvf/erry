@@ -365,9 +365,17 @@ class _TextSeiteState extends State<TextSeite> {
                     key: const ValueKey('text-editor'),
                     editor: e,
                     focusNode: _fokus,
-                    stylesheet: textStil(c),
+                    stylesheet: textStil(
+                      c,
+                      rand: ErryAccess.touch(context)
+                          ? ErrySpace.x4
+                          : ErrySpace.x8,
+                    ),
                     selectionStyle: textAuswahl(c),
-                    documentOverlayBuilders: textEbenen(c),
+                    documentOverlayBuilders: textEbenen(
+                      c,
+                      touch: ErryAccess.touch(context),
+                    ),
                     componentBuilders: [
                       _checkboxen!,
                       ZitatBaustein(c),
@@ -388,10 +396,12 @@ class _TextSeiteState extends State<TextSeite> {
                           maxWidth: ErrySize.lesebreite,
                         ),
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(
+                          padding: EdgeInsets.fromLTRB(
+                            ErryAccess.touch(context)
+                                ? ErrySpace.x4
+                                : ErrySpace.x8,
                             ErrySpace.x8,
-                            ErrySpace.x8,
-                            ErrySpace.x8,
+                            ErrySpace.x4,
                             0,
                           ),
                           child: SizedBox(

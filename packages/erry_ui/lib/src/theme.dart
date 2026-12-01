@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'colors.dart';
@@ -63,4 +64,10 @@ abstract final class ErryAccess {
 
   static bool reduceMotion(BuildContext context) =>
       MediaQuery.disableAnimationsOf(context);
+
+  /// Bedienung mit dem Finger (iPhone): größere Zeilen, langes Drücken.
+  static bool touch(BuildContext context) => switch (defaultTargetPlatform) {
+    TargetPlatform.iOS || TargetPlatform.android => true,
+    _ => false,
+  };
 }

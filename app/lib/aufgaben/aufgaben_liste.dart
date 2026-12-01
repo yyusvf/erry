@@ -303,9 +303,10 @@ class _ZeileState extends State<_Zeile> {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onSecondaryTapDown: (d) => _menue(d.globalPosition),
+        onLongPressStart: (d) => _menue(d.globalPosition),
         child: AnimatedContainer(
           duration: ErryMotion.hover,
-          height: ErrySize.listenzeile,
+          height: ErrySize.zeile(context),
           decoration: BoxDecoration(
             color: _hover && !widget.bearbeiten ? c.hover : null,
             borderRadius: BorderRadius.circular(ErryRadius.s),
@@ -562,7 +563,7 @@ class _NeueAufgabeState extends State<_NeueAufgabe> {
   Widget build(BuildContext context) {
     final c = ErryTheme.of(context);
     return SizedBox(
-      height: ErrySize.listenzeile,
+      height: ErrySize.zeile(context),
       child: Row(
         children: [
           SizedBox(width: widget.tiefe * _einzug + 16),

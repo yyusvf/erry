@@ -6,15 +6,16 @@ import 'umwandeln.dart';
 
 /// Gestaltung der Text-Seiten nach STIL.md, Abschnitt 7 („Text-Seiten“).
 /// Alle Werte kommen aus den Erry-Tokens, nichts aus super_editor.
-Stylesheet textStil(ErryColors c) => Stylesheet(
+/// [rand]: seitlicher Abstand (Mac 32, iPhone 16).
+Stylesheet textStil(ErryColors c, {double rand = ErrySpace.x8}) => Stylesheet(
   rules: [
     StyleRule(
       BlockSelector.all,
       (doc, node) => {
         Styles.maxWidth: ErrySize.lesebreite,
-        Styles.padding: const CascadingPadding.only(
-          left: ErrySpace.x8,
-          right: ErrySpace.x8,
+        Styles.padding: CascadingPadding.only(
+          left: rand,
+          right: rand,
           top: ErrySpace.x2,
         ),
         Styles.textStyle: ErryText.fliesstext.copyWith(color: c.text1),
@@ -97,7 +98,16 @@ Stylesheet textStil(ErryColors c) => Stylesheet(
 SelectionStyles textAuswahl(ErryColors c) =>
     SelectionStyles(selectionColor: c.markierung);
 
-List<SuperEditorLayerBuilder> textEbenen(ErryColors c) => [
+/// Ebenen über dem Text: Cursor in Erry-Farbe; auf dem iPhone zusätzlich
+/// die Markier-Griffe und die Werkzeugleiste (Kopieren, Einsetzen).
+List<SuperEditorLayerBuilder> textEbenen(
+  ErryColors c, {
+  bool touch = false,
+}) => [
+  if (touch) ...[
+    const SuperEditorIosToolbarFocalPointDocumentLayerBuilder(),
+    SuperEditorIosHandlesDocumentLayerBuilder(handleColor: c.text1),
+  ],
   DefaultCaretOverlayBuilder(caretStyle: CaretStyle(width: 2, color: c.text1)),
 ];
 

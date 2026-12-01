@@ -30,7 +30,7 @@ class Fenster extends StatelessWidget {
     final reduziert = ErryAccess.reduceMotion(context);
     final ziel = nav.ziel;
     final Widget inhalt = switch (ziel) {
-      ZielHeute() => const HeuteSeite(),
+      ZielHeute() || ZielProjekte() => const HeuteSeite(),
       ZielPapierkorb() => const PapierkorbSeite(),
       ZielProjekt(:final projektId, :final seiteId) when seiteId == null =>
         UebersichtSeite(key: ValueKey(projektId), projektId: projektId),

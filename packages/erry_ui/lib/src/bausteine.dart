@@ -25,10 +25,14 @@ class ErryKnopf extends StatefulWidget {
     this.breite,
     this.hoverFarbe,
     this.hinweis,
+    this.linksbuendig = false,
     super.key,
   });
 
   final VoidCallback? onTap;
+
+  /// Inhalt links statt mittig, wenn der Knopf breiter ist (Menüs).
+  final bool linksbuendig;
   final IconData? icon;
   final String? label;
 
@@ -86,7 +90,7 @@ class _ErryKnopfState extends State<ErryKnopf> {
           child: AnimatedContainer(
             duration: ErryMotion.hover,
             curve: ErryMotion.ausklingend,
-            height: widget.hoehe,
+            height: widget.hoehe ?? ErrySize.zeile(context),
             width: widget.breite,
             padding: widget.breite == null
                 ? EdgeInsets.symmetric(
@@ -111,6 +115,9 @@ class _ErryKnopfState extends State<ErryKnopf> {
             ),
             child: Align(
               widthFactor: 1,
+              alignment: widget.linksbuendig
+                  ? Alignment.centerLeft
+                  : Alignment.center,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -305,7 +312,8 @@ void erryMenueZeigen(
                             icon: m.icon,
                             label: m.text,
                             radius: ErryRadius.m,
-                            hoehe: 30,
+                            hoehe: ErrySize.zeile(ctx),
+                            linksbuendig: true,
                             farbe: m.gefahr ? c.ueberfaellig : c.text1,
                             hinweis: 'menue:${m.text}',
                             onTap: () {
@@ -399,12 +407,21 @@ class _DialogRahmen extends StatelessWidget {
                 ),
               ),
             ),
-            Center(
-              child: Opacity(
-                opacity: t.clamp(0, 1),
-                child: Transform.translate(
-                  offset: Offset(0, (1 - t) * 8),
-                  child: Transform.scale(scale: 0.98 + 0.02 * t, child: kind),
+            // Über der Bildschirmtastatur bleiben (iPhone).
+            Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(context).bottom,
+              ),
+              child: Center(
+                child: Opacity(
+                  opacity: t.clamp(0, 1),
+                  child: Transform.translate(
+                    offset: Offset(0, (1 - t) * 8),
+                    child: Transform.scale(
+                      scale: 0.98 + 0.02 * t,
+                      child: kind,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -487,15 +504,15 @@ class ErryHaken extends StatefulWidget {
   const ErryHaken({
     required this.erledigt,
     required this.onTap,
-    this.hoehe = ErrySize.listenzeile,
+    this.hoehe,
     super.key,
   });
 
   final bool erledigt;
   final VoidCallback onTap;
 
-  /// Höhe der Klickfläche (Listenzeile bzw. Zeilenhöhe im Text).
-  final double hoehe;
+  /// Höhe der Klickfläche (Standard: Listenzeile; im Text die Zeilenhöhe).
+  final double? hoehe;
 
   @override
   State<ErryHaken> createState() => _ErryHakenState();
@@ -516,7 +533,7 @@ class _ErryHakenState extends State<ErryHaken> {
         onTap: widget.onTap,
         child: SizedBox(
           width: 22,
-          height: widget.hoehe,
+          height: widget.hoehe ?? ErrySize.zeile(context),
           child: Center(
             child: AnimatedContainer(
               duration: ErryMotion.hover,

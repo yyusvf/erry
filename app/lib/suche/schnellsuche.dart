@@ -34,9 +34,48 @@ void schnellsucheZeigen(BuildContext context) {
   overlay.insert(eintrag);
 }
 
+/// Ergebnisse für [eingabe]: ohne Eingabe alle Projekte zum Springen,
+/// sonst die Treffer der Volltextsuche. Mac (⌘K) und iPhone (Tab „Suche“)
+/// nutzen dieselbe Liste.
+Future<List<SuchZeile>> suchzeilen(
+  ErryDaten d,
+  Navigation nav,
+  String eingabe,
+) async {
+  final projekte = await d.projekte().first;
+  final projekt = {for (final p in projekte) p.id: p};
+  final text = eingabe.trim();
+  if (text.isEmpty) {
+    return [
+      for (final p in projekte)
+        SuchZeile(
+          art: TrefferArt.projekt,
+          titel: p.name,
+          projekt: p,
+          oeffnen: () => nav.projektOeffnen(p.id),
+        ),
+    ];
+  }
+  return [
+    for (final t in await d.suchen(text))
+      SuchZeile(
+        art: t.art,
+        titel: t.titel,
+        projekt: projekt[t.projektId],
+        // Zeilen des Textes als eine Zeile zeigen.
+        ausschnitt: t.ausschnitt.replaceAll(RegExp(r'\s*\n\s*'), ' · '),
+        oeffnen: switch (t.art) {
+          TrefferArt.projekt => () => nav.uebersicht(t.id),
+          TrefferArt.seite => () => nav.seiteOeffnen(t.projektId, t.id),
+          TrefferArt.aufgabe => () => nav.uebersicht(t.projektId),
+        },
+      ),
+  ];
+}
+
 /// Ein Eintrag in der Ergebnisliste.
-class _Zeile {
-  const _Zeile({
+class SuchZeile {
+  const SuchZeile({
     required this.art,
     required this.titel,
     required this.projekt,
@@ -70,9 +109,7 @@ class _SchnellsucheState extends State<_Schnellsuche> {
   final _eingabe = TextEditingController();
   final _fokus = FocusNode();
   Timer? _warten;
-  List<_Zeile> _zeilen = const [];
-  Map<String, Projekt> _projekte = const {};
-  Map<String, SeitenArt> _seitenArten = const {};
+  List<SuchZeile> _zeilen = const [];
   int _gewaehlt = 0;
   int _anfrage = 0;
 
@@ -99,53 +136,7 @@ class _SchnellsucheState extends State<_Schnellsuche> {
 
   Future<void> _suchen() async {
     final nr = ++_anfrage;
-    final d = widget.daten;
-    final projekte = await d.projekte().first;
-    _projekte = {for (final p in projekte) p.id: p};
-    final text = _eingabe.text.trim();
-    final List<_Zeile> zeilen;
-    if (text.isEmpty) {
-      zeilen = [
-        for (final p in projekte)
-          _Zeile(
-            art: TrefferArt.projekt,
-            titel: p.name,
-            projekt: p,
-            oeffnen: () => widget.nav.projektOeffnen(p.id),
-          ),
-      ];
-    } else {
-      final treffer = await d.suchen(text);
-      // Seiten-Art (Board/Text) fürs Symbol.
-      final arten = <String, SeitenArt>{};
-      for (final pid in {
-        for (final t in treffer)
-          if (t.art == TrefferArt.seite) t.projektId,
-      }) {
-        for (final s in await d.seiten(pid).first) {
-          arten[s.id] = s.art;
-        }
-      }
-      _seitenArten = arten;
-      zeilen = [
-        for (final t in treffer)
-          _Zeile(
-            art: t.art,
-            titel: t.titel,
-            projekt: _projekte[t.projektId],
-            // Zeilen des Textes als eine Zeile zeigen.
-            ausschnitt: t.ausschnitt.replaceAll(RegExp(r'\s*\n\s*'), ' · '),
-            oeffnen: switch (t.art) {
-              TrefferArt.projekt => () => widget.nav.uebersicht(t.id),
-              TrefferArt.seite => () => widget.nav.seiteOeffnen(
-                t.projektId,
-                t.id,
-              ),
-              TrefferArt.aufgabe => () => widget.nav.uebersicht(t.projektId),
-            },
-          ),
-      ];
-    }
+    final zeilen = await suchzeilen(widget.daten, widget.nav, _eingabe.text);
     if (!mounted || nr != _anfrage) return;
     setState(() {
       _zeilen = zeilen;
@@ -253,9 +244,8 @@ class _SchnellsucheState extends State<_Schnellsuche> {
                               shrinkWrap: true,
                               padding: const EdgeInsets.all(ErrySpace.x1 + 2),
                               itemCount: _zeilen.length,
-                              itemBuilder: (context, i) => _TrefferZeile(
+                              itemBuilder: (context, i) => TrefferZeile(
                                 zeile: _zeilen[i],
-                                seitenArt: _seitenArten,
                                 gewaehlt: i == _gewaehlt,
                                 onTap: () => _oeffnen(i),
                                 onHover: () => setState(() => _gewaehlt = i),
@@ -275,20 +265,20 @@ class _SchnellsucheState extends State<_Schnellsuche> {
   }
 }
 
-class _TrefferZeile extends StatelessWidget {
-  const _TrefferZeile({
+/// Eine Zeile in der Ergebnisliste der Suche.
+class TrefferZeile extends StatelessWidget {
+  const TrefferZeile({
     required this.zeile,
-    required this.seitenArt,
     required this.gewaehlt,
     required this.onTap,
-    required this.onHover,
+    this.onHover,
+    super.key,
   });
 
-  final _Zeile zeile;
-  final Map<String, SeitenArt> seitenArt;
+  final SuchZeile zeile;
   final bool gewaehlt;
   final VoidCallback onTap;
-  final VoidCallback onHover;
+  final VoidCallback? onHover;
 
   @override
   Widget build(BuildContext context) {
@@ -300,7 +290,7 @@ class _TrefferZeile extends StatelessWidget {
       TrefferArt.aufgabe => LucideIcons300.squareCheck,
     };
     return MouseRegion(
-      onEnter: (_) => onHover(),
+      onEnter: (_) => onHover?.call(),
       child: GestureDetector(
         onTap: onTap,
         child: KeyedSubtree(

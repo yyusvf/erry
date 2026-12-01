@@ -128,7 +128,9 @@ class _Tag extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: ErrySize.lesebreite),
         child: ListView(
-          padding: const EdgeInsets.all(ErrySpace.x8),
+          padding: EdgeInsets.all(
+            ErryAccess.touch(context) ? ErrySpace.x4 : ErrySpace.x8,
+          ),
           children: [
             Text(
               datumLang(heute),
@@ -223,7 +225,7 @@ class _AufgabeZeile extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () => nav.uebersicht(projekt.id),
       child: SizedBox(
-        height: ErrySize.listenzeile,
+        height: ErrySize.zeile(context),
         child: Row(
           children: [
             ErryHaken(

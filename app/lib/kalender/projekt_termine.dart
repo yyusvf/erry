@@ -237,7 +237,7 @@ class _RegelnState extends State<_Regeln> {
           children: [
             for (final r in eigene)
               SizedBox(
-                height: ErrySize.listenzeile,
+                height: ErrySize.zeile(context),
                 child: Row(
                   children: [
                     Expanded(

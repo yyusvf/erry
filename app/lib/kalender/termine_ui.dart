@@ -82,10 +82,17 @@ class TerminZeile extends StatelessWidget {
         projekte,
         vonHand: vonHand,
       ),
+      onLongPressStart: (d) => terminMenue(
+        context,
+        d.globalPosition,
+        termin,
+        projekte,
+        vonHand: vonHand,
+      ),
       child: KeyedSubtree(
         key: ValueKey('termin:${termin.titel}'),
         child: SizedBox(
-          height: ErrySize.listenzeile,
+          height: ErrySize.zeile(context),
           child: Row(
             children: [
               SizedBox(

@@ -13,6 +13,10 @@ import '../umgebung.dart';
 /// darunter.
 const _spalteAb = 720.0;
 
+/// Seiten-Karten in der Übersicht: Breite am Mac, Seitenverhältnis überall.
+const _kartenBreite = 220.0;
+const _kartenSeiten = 140 / 220;
+
 /// Leichte Projekt-Übersicht (KONZEPT.md, 4): Seiten groß, daneben eine
 /// schmale Spalte mit Aufgaben (Termine folgen in Schritt 7).
 class UebersichtSeite extends StatelessWidget {
@@ -49,17 +53,27 @@ class UebersichtSeite extends StatelessWidget {
                 _Abgabe(projekt: p),
               ],
             );
-            final seitenRaster = Wrap(
-              spacing: ErrySpace.x4,
-              runSpacing: ErrySpace.x4,
-              children: [
-                for (final s in seiten)
-                  _SeitenKarte(
-                    seite: s,
-                    onTap: () => nav.seiteOeffnen(p.id, s.id),
-                  ),
-                _NeueSeite(projektId: p.id),
-              ],
+            // Auf dem iPhone zwei Karten nebeneinander über die volle
+            // Breite, sonst feste Kartengröße.
+            final seitenRaster = LayoutBuilder(
+              builder: (context, g) {
+                final breite = ErryAccess.touch(context)
+                    ? (g.maxWidth - ErrySpace.x4) / 2
+                    : _kartenBreite;
+                return Wrap(
+                  spacing: ErrySpace.x4,
+                  runSpacing: ErrySpace.x4,
+                  children: [
+                    for (final s in seiten)
+                      _SeitenKarte(
+                        seite: s,
+                        breite: breite,
+                        onTap: () => nav.seiteOeffnen(p.id, s.id),
+                      ),
+                    _NeueSeite(projektId: p.id, breite: breite),
+                  ],
+                );
+              },
             );
             final aufgaben = Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -73,7 +87,9 @@ class UebersichtSeite extends StatelessWidget {
               builder: (context, groesse) {
                 final nebeneinander = groesse.maxWidth >= _spalteAb;
                 return ListView(
-                  padding: const EdgeInsets.all(ErrySpace.x8),
+                  padding: EdgeInsets.all(
+                    ErryAccess.touch(context) ? ErrySpace.x4 : ErrySpace.x8,
+                  ),
                   children: [
                     kopf,
                     const SizedBox(height: ErrySpace.x6),
@@ -106,9 +122,14 @@ class UebersichtSeite extends StatelessWidget {
 }
 
 class _SeitenKarte extends StatefulWidget {
-  const _SeitenKarte({required this.seite, required this.onTap});
+  const _SeitenKarte({
+    required this.seite,
+    required this.breite,
+    required this.onTap,
+  });
 
   final Seite seite;
+  final double breite;
   final VoidCallback onTap;
 
   @override
@@ -117,6 +138,23 @@ class _SeitenKarte extends StatefulWidget {
 
 class _SeitenKarteState extends State<_SeitenKarte> {
   bool _hover = false;
+
+  void _menue(Offset pos) {
+    final s = widget.seite;
+    erryMenueZeigen(context, pos, [
+      MenueEintrag(
+        'Umbenennen',
+        () => seiteUmbenennen(context, s),
+        icon: LucideIcons300.pencil,
+      ),
+      MenueEintrag(
+        'In den Papierkorb',
+        () => Umgebung.daten(context).seiteInPapierkorb(s.id),
+        icon: LucideIcons300.trash2,
+        gefahr: true,
+      ),
+    ]);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -128,30 +166,19 @@ class _SeitenKarteState extends State<_SeitenKarte> {
       onExit: (_) => setState(() => _hover = false),
       child: GestureDetector(
         onTap: widget.onTap,
-        onSecondaryTapDown: (d) => erryMenueZeigen(context, d.globalPosition, [
-          MenueEintrag(
-            'Umbenennen',
-            () => seiteUmbenennen(context, s),
-            icon: LucideIcons300.pencil,
-          ),
-          MenueEintrag(
-            'In den Papierkorb',
-            () => Umgebung.daten(context).seiteInPapierkorb(s.id),
-            icon: LucideIcons300.trash2,
-            gefahr: true,
-          ),
-        ]),
+        onSecondaryTapDown: (d) => _menue(d.globalPosition),
+        onLongPressStart: (d) => _menue(d.globalPosition),
         child: KeyedSubtree(
           key: ValueKey('seite:${s.titel}'),
           child: SizedBox(
-            width: 220,
+            width: widget.breite,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AnimatedContainer(
                   duration: ErryMotion.hover,
                   width: double.infinity,
-                  height: 140,
+                  height: widget.breite * _kartenSeiten,
                   decoration: BoxDecoration(
                     color: c.rahmen,
                     borderRadius: BorderRadius.circular(ErryRadius.m),
@@ -203,9 +230,10 @@ class _SeitenKarteState extends State<_SeitenKarte> {
 }
 
 class _NeueSeite extends StatelessWidget {
-  const _NeueSeite({required this.projektId});
+  const _NeueSeite({required this.projektId, required this.breite});
 
   final String projektId;
+  final double breite;
 
   @override
   Widget build(BuildContext context) {
@@ -223,8 +251,8 @@ class _NeueSeite extends StatelessWidget {
     }
 
     return SizedBox(
-      width: 220,
-      height: 140,
+      width: breite,
+      height: breite * _kartenSeiten,
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(ErryRadius.m),

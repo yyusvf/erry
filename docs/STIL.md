@@ -225,6 +225,7 @@ Ist die Systemeinstellung „Bewegung reduzieren“ aktiv, wird nur noch überbl
   - Dieselben Farben, Materialien und Schriften.
   - Tab-Leiste unten aus Glas mit Heute, Projekte, Eingang und Suche.
   - Panels werden zu Sheets von unten (Glas stark, oben Radius 20).
+  - Listenzeilen 44 hoch statt 30, damit sie sich mit dem Finger treffen lassen (Apples Mindestmaß). Menüs öffnen mit langem Drücken statt Rechtsklick.
   - Schriftgrößen folgen der Systemeinstellung für Textgröße.
 
 ---

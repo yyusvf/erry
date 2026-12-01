@@ -1,5 +1,6 @@
-import 'package:flutter/animation.dart';
-import 'package:flutter/painting.dart';
+import 'package:flutter/widgets.dart';
+
+import 'theme.dart';
 
 /// Radien aus docs/STIL.md, Abschnitt 6.
 abstract final class ErryRadius {
@@ -34,6 +35,13 @@ abstract final class ErrySize {
   static const double topbar = 46;
   static const double einstellungsPanel = 280;
   static const double listenzeile = 30;
+
+  /// Listenzeile auf Touch-Geräten (iPhone), STIL.md, 12.
+  static const double listenzeileTouch = 44;
+
+  /// Zeilenhöhe passend zum Gerät.
+  static double zeile(BuildContext context) =>
+      ErryAccess.touch(context) ? listenzeileTouch : listenzeile;
   static const double knopf = 28;
   static const Size werkzeugknopf = Size(32, 30);
   static const double aufgabenPanel = 240;

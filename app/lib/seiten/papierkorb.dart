@@ -45,7 +45,9 @@ class _PapierkorbSeiteState extends State<PapierkorbSeite> {
           builder: (context, sp) {
             final projekte = {for (final p in sp.data ?? <Projekt>[]) p.id: p};
             return ListView(
-              padding: const EdgeInsets.all(ErrySpace.x8),
+              padding: EdgeInsets.all(
+                ErryAccess.touch(context) ? ErrySpace.x4 : ErrySpace.x8,
+              ),
               children: [
                 Text(
                   'Papierkorb',

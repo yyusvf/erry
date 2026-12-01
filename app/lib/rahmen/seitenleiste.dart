@@ -91,7 +91,7 @@ class Seitenleiste extends StatelessWidget {
               onTap: nav.papierkorb,
             ),
           ),
-          const _SyncZeile(),
+          const SyncZeile(),
         ],
       ),
     );
@@ -134,7 +134,7 @@ class _Eintrag extends StatelessWidget {
           child: ErryActiveCard(
             active: aktiv,
             child: SizedBox(
-              height: ErrySize.listenzeile,
+              height: ErrySize.zeile(context),
               child: Row(
                 children: [
                   const SizedBox(width: ErrySpace.x2),
@@ -297,8 +297,8 @@ class _ProjektEintrag extends StatelessWidget {
 
 /// Zustand des Syncs, unten in der Seitenleiste. Klick: verbinden bzw.
 /// sofort abgleichen.
-class _SyncZeile extends StatelessWidget {
-  const _SyncZeile();
+class SyncZeile extends StatelessWidget {
+  const SyncZeile({super.key});
 
   @override
   Widget build(BuildContext context) {
