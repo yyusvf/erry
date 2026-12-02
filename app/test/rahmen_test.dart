@@ -85,7 +85,7 @@ void main() {
     nav.seitenleisteUmschalten();
     nav.papierkorb();
     await warten(t);
-    expect(find.text('Papierkorb ist leer'), findsOneWidget);
+    expect(find.text('Der Papierkorb ist leer.'), findsOneWidget);
     await beenden(t, daten);
   });
 
