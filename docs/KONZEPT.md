@@ -1,7 +1,7 @@
 # Erry – Konzept
 
 **Stand:** 30. November 2026
-**Status:** Phase 0 abgeschlossen, Flutter ist entschieden. Phase 1 läuft (PHASE-1.md).
+**Status:** Phase 0 abgeschlossen, Flutter ist entschieden. Phase 1 umgesetzt, Alltagstest läuft (PHASE-1.md). Phase 2 begonnen (PHASE-2.md).
 
 Dieses Dokument ist die verbindliche Grundlage für Erry. Ändert sich eine Entscheidung, wird sie hier geändert und im Entscheidungsprotokoll (Abschnitt 14) vermerkt, nicht nur im Chat.
 
@@ -336,6 +336,9 @@ Ausführlicher Plan: [PHASE-1.md](PHASE-1.md).
 - Sync über Drive für Mac, Windows und iPhone. Auf dem iPhone: Heute, Aufgaben, Text-Seiten.
 
 ### Phase 2: Board v1
+
+Ausführlicher Plan: [PHASE-2.md](PHASE-2.md).
+
 
 - Board-Seiten mit Arbeitsmodus und Seiten-Tabs
 - Bilder, PDFs, Text, Formen, Haftnotizen

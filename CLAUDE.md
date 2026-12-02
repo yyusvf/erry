@@ -2,7 +2,7 @@
 
 Persönliche App (Mac, Windows, iPhone) für Uni, eigene Projekte und Alltag. Das Board ist der Kern.
 
-**Das Konzept steht in [docs/KONZEPT.md](docs/KONZEPT.md), der visuelle Stil in [docs/STIL.md](docs/STIL.md). Beide sind verbindlich.** Vor größeren Änderungen lesen. Wenn sich eine Entscheidung ändert, dort anpassen und im Entscheidungsprotokoll (Abschnitt 14) vermerken. Den aktuellen Stand zeigt der Kopf des Dokuments. Der laufende Arbeitsplan steht in [docs/PHASE-1.md](docs/PHASE-1.md): Schritte der Reihe nach abarbeiten, Ergebnisse dort eintragen. Phase 0 ist in [docs/PHASE-0.md](docs/PHASE-0.md) ausgewertet; ihre offenen Tests dort nachtragen. Code aus `spikes/` nie in die eigentlichen Pakete kopieren, sondern sauber neu schreiben.
+**Das Konzept steht in [docs/KONZEPT.md](docs/KONZEPT.md), der visuelle Stil in [docs/STIL.md](docs/STIL.md). Beide sind verbindlich.** Vor größeren Änderungen lesen. Wenn sich eine Entscheidung ändert, dort anpassen und im Entscheidungsprotokoll (Abschnitt 14) vermerken. Den aktuellen Stand zeigt der Kopf des Dokuments. Der laufende Arbeitsplan steht in [docs/PHASE-2.md](docs/PHASE-2.md): Schritte der Reihe nach abarbeiten, Ergebnisse dort eintragen. Phase 1 ist in [docs/PHASE-1.md](docs/PHASE-1.md) dokumentiert; ihr Alltagstest läuft parallel. Phase 0 ist in [docs/PHASE-0.md](docs/PHASE-0.md) ausgewertet; ihre offenen Tests dort nachtragen. Code aus `spikes/` nie in die eigentlichen Pakete kopieren, sondern sauber neu schreiben.
 
 ## Zusammenarbeit
 

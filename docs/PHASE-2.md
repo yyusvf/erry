@@ -1,0 +1,133 @@
+# Erry – Plan für Phase 2: Board v1
+
+**Stand:** 02.12.2026
+**Status:** Entwurf, begonnen am 02.12.2026
+**Grundlage:** [KONZEPT.md](KONZEPT.md) (Abschnitte 6 und 11), [STIL.md](STIL.md) (Abschnitte 2, 3 und 9), Stresstest in [PHASE-0.md](PHASE-0.md)
+
+## Ziel
+
+Das **Board** als Kern von Erry: frei anordnen wie in Freeform, mit dem, was dort fehlt. Am Ende legst du für ein Uni-Projekt ein Moodboard und einen Grundriss mit Notizen an, auf dem Mac und auf Windows, und siehst es auf dem iPhone.
+
+**Drin:**
+- Board-Seiten im Arbeitsmodus mit Seiten-Tabs (Rahmen steht schon aus Phase 1)
+- Bilder, PDFs, Text, Formen, Haftnotizen
+- Auswählen, Verschieben, Größe ändern, Drehen, Rückgängig
+- Einstellungs-Panel rechts und Standards für neue Elemente
+- Boards ansehen auf dem iPhone, dazu Foto hinzufügen und verschieben
+- Dafür nötig: Dateien (Bilder, PDFs) im Sync über dein Drive
+
+**Bewusst noch nicht drin:** Ebenen, benannte Stile, Papierrahmen und PDF-Export, Hilfslinien und Einrasten, Verbinder, Freihand (alles Phase 4); Eingang und Teilen-Menü (Phase 3).
+
+## Grundsätze für den Code
+
+- **Board-Engine in `erry_board`**, ohne Datenbank und ohne Oberfläche drumherum. Sie bekommt eine Szene und meldet Operationen zurück. So ist sie einzeln testbar.
+- **Aus dem Stresstest übernehmen wir die Technik** (eine Zeichenschicht, Raster-Index, Detailstufen, Bild-Cache mit Budget), nicht den Code.
+- **Jede Änderung ist eine Operation** (KONZEPT.md, 6): dieselbe für Rückgängig, Speichern und Sync. Beim Ziehen wird erst am Ende gespeichert.
+- **Der Stresstest bleibt der Maßstab:** Nach den Schritten 2, 5 und 6 wird gemessen. Ziele wie in Phase 0.
+- **Nach jedem Schritt:** Tests, Bilder im Chat, neueste App in /Applications, bei Bedarf ein Windows-Build.
+
+## Ablauf
+
+```
+1 Board-Daten: Elemente, Operationen, Sync
+2 Engine: Kamera, Zeichnen, Raster, Eingabe
+3 Elemente: Text, Haftnotiz, Form
+4 Auswählen und Bearbeiten, Rückgängig
+5 Dateien und Bilder
+6 PDFs
+7 Einstellungs-Panel und Standards
+8 Werkzeugpalette, Tastenkürzel, Feinschliff
+9 iPhone: Boards ansehen
+10 Vorschau, Suche, Abschluss
+```
+
+### Schritt 1: Board-Daten
+
+- Neue Tabelle für Board-Elemente (Schema 5, geprüfte Migration): Seite, Art, Position, Größe, Drehung, Reihenfolge, Stil-Felder, Inhalt
+- Jedes Feld synchronisiert einzeln („letzter gewinnt“), so stören sich zwei Geräte nicht, wenn eines verschiebt und das andere die Farbe ändert
+- Operationen mit Vorher und Nachher, daraus Rückgängig und Wiederholen
+- Gelöschte Elemente in den Papierkorb (wie alles in Erry)
+
+**Fertig, wenn:** Die Sync-Simulation mit Board-Elementen auf drei Geräten immer denselben Stand ergibt.
+
+### Schritt 2: Engine
+
+- Kamera: Verschieben mit zwei Fingern, Pinch-Zoom zum Zeiger, Maus mit Leertaste, Zoom-Kürzel
+- Eine Zeichenschicht für den Inhalt, darüber eine leichte Schicht für Auswahl und Griffe
+- Räumlicher Index: nur Sichtbares zeichnen, Klicks schnell zuordnen
+- Punkt-Raster alle 22, beim Herauszoomen ausgedünnt (STIL.md, 9)
+- Werkzeug-Zustandsautomat für Trackpad, Maus, Touch und Tastatur
+
+**Fertig, wenn:** Ein leeres und ein volles Board sich so weich bewegen wie im Stresstest.
+
+### Schritt 3: Elemente
+
+- Text (frei und in Rahmen), Haftnotiz, Form (Rechteck, Ellipse, Linie)
+- Text bearbeiten: Ein echtes Textfeld liegt beim Tippen exakt über dem Element (Rechtschreibung, Emoji, Diktat wie in Text-Seiten)
+
+### Schritt 4: Auswählen und Bearbeiten
+
+- Klick, Umschalt-Klick, Lasso; Verschieben, Größe ändern an 8 Griffen, Drehen am Drehgriff
+- Duplizieren, Kopieren und Einfügen, Löschen, nach vorne/hinten
+- Rückgängig und Wiederholen (⌘Z/⌘⇧Z bzw. Strg)
+
+**Fertig, wenn:** Sich alles mit Trackpad und Maus so anfühlt wie in Freeform. Das Gefühl beurteilst du.
+
+### Schritt 5: Dateien und Bilder
+
+- Dateien nach Inhalt erkannt (gleiche Datei nur einmal), lokal gespeichert und als normale Dateien im Drive (Erry/dateien)
+- Bilder per Ziehen aus Finder/Explorer/Browser, Einfügen und Auswahl-Dialog
+- Detailstufen und Bild-Cache mit festem Speicherbudget; HEIC bekommt eine JPEG-Kopie für Windows
+- Auf dem iPhone Originale nur bei Bedarf laden
+
+### Schritt 6: PDFs
+
+- PDF aufs Board: eine Seite oder alle Seiten nebeneinander
+- Kacheln, die beim Hineinzoomen scharf nachgerendert werden
+
+### Schritt 7: Einstellungs-Panel und Standards
+
+- Panel rechts, 280 breit, ein- und ausblendbar (STIL.md, 2)
+- Abschnitte: Text, Füllung, Rahmen, Schatten und Deckkraft, Position/Größe/Drehung als Zahlen, Sperren
+- Mehrfachauswahl zeigt „gemischt“
+- „Als Standard festlegen“ pro Elementtyp, für die App oder das Projekt
+
+### Schritt 8: Werkzeugpalette und Feinschliff
+
+- Werkzeugpalette aus Glas unten mittig: Auswahl, Text, Notiz, Form, Bild
+- Tastenkürzel für Werkzeuge und Zoom, Kontextmenü auf Elementen
+- Ansicht pro Seite merken (nur auf diesem Gerät)
+
+### Schritt 9: iPhone
+
+- Boards ansehen, verschieben, zoomen
+- Foto hinzufügen (Kamera, Fotos), Elemente verschieben; kein Einstellungs-Panel
+
+### Schritt 10: Vorschau, Suche, Abschluss
+
+- Vorschaubild des Boards auf der Seiten-Karte in der Übersicht
+- Board-Texte und Dateinamen in der Suche
+- Stresstest mit der echten Engine auf Mac und Windows, Alltagstest
+
+**Fertig, wenn:** Du ein echtes Uni-Projekt eine Woche lang auf dem Board bearbeitet hast, ohne Datenverlust und ohne Ruckeln.
+
+## Was du in Phase 2 tun musst
+
+- Das Gefühl beurteilen: Verschieben, Zoomen, Auswählen (ab Schritt 2 und 4)
+- Echte Bilder und Pläne aufs Board legen (ab Schritt 5)
+- Rückmeldungen zum Einstellungs-Panel (Schritt 7)
+
+## Ergebnisse
+
+| Schritt | Ergebnis | Datum |
+|---|---|---|
+| 1 Board-Daten | | |
+| 2 Engine | | |
+| 3 Elemente | | |
+| 4 Bearbeiten | | |
+| 5 Dateien und Bilder | | |
+| 6 PDFs | | |
+| 7 Einstellungs-Panel | | |
+| 8 Feinschliff | | |
+| 9 iPhone | | |
+| 10 Abschluss | | |
