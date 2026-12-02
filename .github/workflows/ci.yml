@@ -86,6 +86,20 @@ jobs:
       - name: Bauen
         working-directory: ${{ inputs.ziel == 'app' && 'app' || format('spikes/{0}', inputs.ziel) }}
         run: flutter build windows --release ${{ (inputs.ziel == 'drive' || inputs.ziel == 'app') && '--dart-define-from-file=google_oauth.json' || '' }}
+      - name: Visual-C++-Laufzeit beilegen
+        # Flutter-Programme brauchen msvcp140.dll und vcruntime140(_1).dll.
+        # Frische Windows-Installationen haben sie nicht; Microsoft erlaubt,
+        # sie neben die .exe zu legen (keine Installation, keine Adminrechte).
+        working-directory: ${{ inputs.ziel == 'app' && 'app' || format('spikes/{0}', inputs.ziel) }}
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
+          Write-Host "Laufzeit aus $($crt.FullName)"
+          Copy-Item "$($crt.FullName)\*.dll" build/windows/x64/runner/Release/
+          foreach ($d in 'msvcp140.dll','vcruntime140.dll','vcruntime140_1.dll') {
+            if (-not (Test-Path "build/windows/x64/runner/Release/$d")) { throw "$d fehlt" }
+          }
       - name: Installationsprogramm bauen (Inno Setup)
         if: inputs.ziel == 'app'
         working-directory: app/windows/installer
