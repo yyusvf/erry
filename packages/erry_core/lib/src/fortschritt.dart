@@ -32,7 +32,13 @@ class AufgabenBaum {
       _kinder.putIfAbsent(a.elternId, () => []).add(a);
     }
     for (final liste in _kinder.values) {
-      liste.sort((x, y) => x.reihenfolge.compareTo(y.reihenfolge));
+      // Bei gleichem Schlüssel (offline auf zwei Geräten angelegt) nach id,
+      // damit alle Geräte gleich sortieren.
+      liste.sort(
+        (x, y) => x.reihenfolge != y.reihenfolge
+            ? x.reihenfolge.compareTo(y.reihenfolge)
+            : x.id.compareTo(y.id),
+      );
     }
   }
 

@@ -11,8 +11,17 @@ abstract final class Kodierung {
   static const aufgabe = 'aufgabe';
   static const regel = 'regel';
   static const termin = 'termin';
+  static const element = 'element';
 
-  static const tabellen = [bereich, projekt, seite, aufgabe, regel, termin];
+  static const tabellen = [
+    bereich,
+    projekt,
+    seite,
+    aufgabe,
+    regel,
+    termin,
+    element,
+  ];
 
   static String? _datum(DateTime? d) => d?.toIso8601String();
   static DateTime? _alsDatum(Object? w) =>
@@ -86,7 +95,9 @@ abstract final class Kodierung {
   };
 
   static bool vollstaendig(String tabelle, Map<String, Object?> f) =>
-      _pflicht[tabelle]!.every((k) => f[k] != null);
+      tabelle == element
+      ? BoardElement.vollstaendig(f)
+      : _pflicht[tabelle]!.every((k) => f[k] != null);
 
   static Bereich zuBereich(String id, Map<String, Object?> f) => Bereich(
     id: id,

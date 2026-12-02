@@ -114,14 +114,20 @@ class ErryDaten {
   Stream<List<Bereich>> bereiche() =>
       (db.select(db.bereiche)
             ..where((t) => t.geloeschtAm.isNull())
-            ..orderBy([(t) => OrderingTerm(expression: t.reihenfolge)]))
+            ..orderBy([
+              (t) => OrderingTerm(expression: t.reihenfolge),
+              (t) => OrderingTerm(expression: t.id),
+            ]))
           .watch()
           .map((z) => z.map(_bereich).toList());
 
   Stream<List<Projekt>> projekte({String? bereichId}) {
     final q = db.select(db.projekte)
       ..where((t) => t.geloeschtAm.isNull())
-      ..orderBy([(t) => OrderingTerm(expression: t.reihenfolge)]);
+      ..orderBy([
+        (t) => OrderingTerm(expression: t.reihenfolge),
+        (t) => OrderingTerm(expression: t.id),
+      ]);
     if (bereichId != null) q.where((t) => t.bereichId.equals(bereichId));
     return q.watch().map((z) => z.map(_projekt).toList());
   }
@@ -131,7 +137,10 @@ class ErryDaten {
             ..where(
               (t) => t.projektId.equals(projektId) & t.geloeschtAm.isNull(),
             )
-            ..orderBy([(t) => OrderingTerm(expression: t.reihenfolge)]))
+            ..orderBy([
+              (t) => OrderingTerm(expression: t.reihenfolge),
+              (t) => OrderingTerm(expression: t.id),
+            ]))
           .watch()
           .map((z) => z.map(_seite).toList());
 
@@ -141,15 +150,48 @@ class ErryDaten {
             ..where(
               (t) => t.projektId.equals(projektId) & t.geloeschtAm.isNull(),
             )
-            ..orderBy([(t) => OrderingTerm(expression: t.reihenfolge)]))
+            ..orderBy([
+              (t) => OrderingTerm(expression: t.reihenfolge),
+              (t) => OrderingTerm(expression: t.id),
+            ]))
           .watch()
           .map((z) => z.map(_aufgabe).toList());
+
+  /// Elemente eines Boards (ohne Papierkorb), von unten nach oben.
+  Stream<List<BoardElement>> elemente(String seiteId) =>
+      (db.select(db.elemente)
+            ..where((t) => t.seiteId.equals(seiteId) & t.geloeschtAm.isNull())
+            ..orderBy([
+              (t) => OrderingTerm(expression: t.reihenfolge),
+              (t) => OrderingTerm(expression: t.id),
+            ]))
+          .watch()
+          .map((z) => z.map(_element).toList());
+
+  /// Reihenfolge-Schlüssel ganz oben auf einem Board (für neue Elemente).
+  Future<String> elementReihenfolgeOben(String seiteId) => reihenfolgeAmEnde(
+    db.elemente,
+    (t) => t.seiteId.equals(seiteId),
+    (t) => t.reihenfolge,
+  );
+
+  /// Wendet eine Board-Operation an (PHASE-2.md, Schritt 1): jedes geänderte
+  /// Feld geht einzeln in den Sync. Alles in einer Transaktion, damit eine
+  /// verschobene Auswahl nie halb gespeichert ist.
+  Future<void> boardAnwenden(BoardOperation op) => db.transaction(() async {
+    for (final a in op.aenderungen) {
+      await sync.setzen(Kodierung.element, a.id, a.nachher);
+    }
+  });
 
   /// Alle Aufgaben aller Projekte (ohne Papierkorb), für „Heute“.
   Stream<List<Aufgabe>> alleAufgaben() =>
       (db.select(db.aufgaben)
             ..where((t) => t.geloeschtAm.isNull())
-            ..orderBy([(t) => OrderingTerm(expression: t.reihenfolge)]))
+            ..orderBy([
+              (t) => OrderingTerm(expression: t.reihenfolge),
+              (t) => OrderingTerm(expression: t.id),
+            ]))
           .watch()
           .map((z) => z.map(_aufgabe).toList());
 
@@ -673,6 +715,22 @@ class ErryDaten {
     kalender: z.kalender,
     stichworte: z.stichworte,
     terminId: z.terminId,
+    geloeschtAm: z.geloeschtAm,
+  );
+
+  BoardElement _element(ElementZeile z) => BoardElement(
+    id: z.id,
+    seiteId: z.seiteId,
+    art: ElementArt.values.asNameMap()[z.art] ?? ElementArt.text,
+    x: z.x,
+    y: z.y,
+    breite: z.breite,
+    hoehe: z.hoehe,
+    drehung: z.drehung,
+    reihenfolge: z.reihenfolge,
+    inhalt: z.inhalt,
+    datei: z.datei,
+    stil: z.stil,
     geloeschtAm: z.geloeschtAm,
   );
 

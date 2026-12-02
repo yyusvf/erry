@@ -105,6 +105,42 @@ class Termine extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Elemente auf Boards (ab Schema 5, PHASE-2.md). Stil als JSON; im Sync
+/// steht jeder Stil-Wert einzeln (siehe `BoardElement.felder`).
+@DataClassName('ElementZeile')
+@TableIndex(name: 'elemente_seite', columns: {#seiteId})
+class Elemente extends Table {
+  TextColumn get id => text()();
+  TextColumn get seiteId => text()();
+  TextColumn get art => text()();
+  RealColumn get x => real()();
+  RealColumn get y => real()();
+  RealColumn get breite => real()();
+  RealColumn get hoehe => real()();
+  RealColumn get drehung => real().withDefault(const Constant(0))();
+  TextColumn get reihenfolge => text()();
+  TextColumn get inhalt => text().withDefault(const Constant(''))();
+  TextColumn get datei => text().nullable()();
+  TextColumn get stil =>
+      text().map(const KarteAlsJson()).withDefault(const Constant('{}'))();
+  DateTimeColumn get geloeschtAm => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Speichert eine Karte (Stil eines Elements) als JSON.
+class KarteAlsJson extends TypeConverter<Map<String, Object?>, String> {
+  const KarteAlsJson();
+
+  @override
+  Map<String, Object?> fromSql(String fromDb) =>
+      (jsonDecode(fromDb) as Map).cast<String, Object?>();
+
+  @override
+  String toSql(Map<String, Object?> value) => jsonEncode(value);
+}
+
 /// Speichert eine Textliste als JSON.
 class ListeAlsJson extends TypeConverter<List<String>, String> {
   const ListeAlsJson();

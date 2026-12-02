@@ -1,7 +1,7 @@
 # Erry – Plan für Phase 2: Board v1
 
 **Stand:** 02.12.2026
-**Status:** Entwurf, begonnen am 02.12.2026
+**Status:** Freigegeben am 02.12.2026, Schritt 1 fertig
 **Grundlage:** [KONZEPT.md](KONZEPT.md) (Abschnitte 6 und 11), [STIL.md](STIL.md) (Abschnitte 2, 3 und 9), Stresstest in [PHASE-0.md](PHASE-0.md)
 
 ## Ziel
@@ -121,7 +121,7 @@ Das **Board** als Kern von Erry: frei anordnen wie in Freeform, mit dem, was dor
 
 | Schritt | Ergebnis | Datum |
 |---|---|---|
-| 1 Board-Daten | | |
+| 1 Board-Daten | Fertig. erry_core: `BoardElement` (Text, Notiz, Form, Bild, PDF; Geometrie, Drehung, Reihenfolge, Inhalt, Datei, Stil), `BoardOperation` mit Vorher/Nachher nur der geänderten Felder, `Verlauf` für Rückgängig/Wiederholen (200 Schritte). erry_data: Tabelle `elemente` (Schema 5, geprüfte Migration), jeder Stil-Wert einzeln im Sync (`s.<name>`), Operationen in einer Transaktion. Tests: Anlegen/Ändern/Löschen und alles zurück; Mac verschiebt und PC färbt gleichzeitig – beides bleibt; 3 Geräte mit je 60 zufälligen Operationen offline – überall dasselbe Board. Gefunden und behoben: offline gleichzeitig angelegte Elemente bekamen denselben Reihenfolge-Schlüssel und lagen je Gerät anders; jetzt entscheidet bei Gleichstand die Kennung (auch bei Projekten, Seiten, Aufgaben). | 02.12.2026 |
 | 2 Engine | | |
 | 3 Elemente | | |
 | 4 Bearbeiten | | |

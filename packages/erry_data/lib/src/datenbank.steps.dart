@@ -1184,10 +1184,420 @@ i1.GeneratedColumn<String> _column_38(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NOT NULL',
     );
+
+final class Schema5 extends i0.VersionedSchema {
+  Schema5({required super.database}) : super(version: 5);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    suchindex,
+    projekte,
+    sucheProjektNeu,
+    seiten,
+    seitenTexte,
+    sucheSeiteNeu,
+    aufgaben,
+    sucheAufgabeNeu,
+    sucheProjektGeaendert,
+    sucheSeiteGeaendert,
+    sucheAufgabeGeaendert,
+    sucheTextNeu,
+    sucheTextGeaendert,
+    bereiche,
+    kalenderRegeln,
+    termine,
+    elemente,
+    felder,
+    ausgang,
+    syncWerte,
+    fassungen,
+    projekteBereich,
+    seitenProjekt,
+    aufgabenProjekt,
+    aufgabenFaellig,
+    aufgabenGeplant,
+    regelnProjekt,
+    termineStart,
+    elementeSeite,
+    felderEintrag,
+  ];
+  late final Shape11 suchindex = Shape11(
+    source: i0.VersionedVirtualTable(
+      entityName: 'suchindex',
+      moduleAndArgs: 'fts5(art UNINDEXED, eintrag UNINDEXED, projekt UNINDEXED, titel, inhalt, tokenize = \'unicode61 remove_diacritics 2\')',
+      columns: [_column_33, _column_34, _column_35, _column_36, _column_37],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape1 projekte = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'projekte',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_4,
+        _column_1,
+        _column_5,
+        _column_2,
+        _column_6,
+        _column_3,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Trigger sucheProjektNeu = i1.Trigger(
+    'CREATE TRIGGER suche_projekt_neu AFTER INSERT ON projekte BEGIN DELETE FROM suchindex WHERE art = \'projekt\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'projekt\', new.id, new.id, new.name, coalesce(\'\', \'\') WHERE new.geloescht_am IS NULL;END',
+    'suche_projekt_neu',
+  );
+  late final Shape2 seiten = Shape2(
+    source: i0.VersionedTable(
+      entityName: 'seiten',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_2,
+        _column_3,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape12 seitenTexte = Shape12(
+    source: i0.VersionedTable(
+      entityName: 'seiten_texte',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_0, _column_21, _column_38],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Trigger sucheSeiteNeu = i1.Trigger(
+    'CREATE TRIGGER suche_seite_neu AFTER INSERT ON seiten BEGIN DELETE FROM suchindex WHERE art = \'seite\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'seite\', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte AS t WHERE t.id = new.id), \'\') WHERE new.geloescht_am IS NULL;END',
+    'suche_seite_neu',
+  );
+  late final Shape3 aufgaben = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'aufgaben',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_7,
+        _column_10,
+        _column_9,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_2,
+        _column_3,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Trigger sucheAufgabeNeu = i1.Trigger(
+    'CREATE TRIGGER suche_aufgabe_neu AFTER INSERT ON aufgaben BEGIN DELETE FROM suchindex WHERE art = \'aufgabe\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'aufgabe\', new.id, new.projekt_id, new.titel, coalesce(new.notiz, \'\') WHERE new.geloescht_am IS NULL;END',
+    'suche_aufgabe_neu',
+  );
+  final i1.Trigger sucheProjektGeaendert = i1.Trigger(
+    'CREATE TRIGGER suche_projekt_geaendert AFTER UPDATE ON projekte BEGIN DELETE FROM suchindex WHERE art = \'projekt\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'projekt\', new.id, new.id, new.name, coalesce(\'\', \'\') WHERE new.geloescht_am IS NULL;END',
+    'suche_projekt_geaendert',
+  );
+  final i1.Trigger sucheSeiteGeaendert = i1.Trigger(
+    'CREATE TRIGGER suche_seite_geaendert AFTER UPDATE ON seiten BEGIN DELETE FROM suchindex WHERE art = \'seite\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'seite\', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte AS t WHERE t.id = new.id), \'\') WHERE new.geloescht_am IS NULL;END',
+    'suche_seite_geaendert',
+  );
+  final i1.Trigger sucheAufgabeGeaendert = i1.Trigger(
+    'CREATE TRIGGER suche_aufgabe_geaendert AFTER UPDATE ON aufgaben BEGIN DELETE FROM suchindex WHERE art = \'aufgabe\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'aufgabe\', new.id, new.projekt_id, new.titel, coalesce(new.notiz, \'\') WHERE new.geloescht_am IS NULL;END',
+    'suche_aufgabe_geaendert',
+  );
+  final i1.Trigger sucheTextNeu = i1.Trigger(
+    'CREATE TRIGGER suche_text_neu AFTER INSERT ON seiten_texte BEGIN UPDATE suchindex SET inhalt = new.klartext WHERE art = \'seite\' AND eintrag = new.id;END',
+    'suche_text_neu',
+  );
+  final i1.Trigger sucheTextGeaendert = i1.Trigger(
+    'CREATE TRIGGER suche_text_geaendert AFTER UPDATE ON seiten_texte BEGIN UPDATE suchindex SET inhalt = new.klartext WHERE art = \'seite\' AND eintrag = new.id;END',
+    'suche_text_geaendert',
+  );
+  late final Shape0 bereiche = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'bereiche',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_0, _column_1, _column_2, _column_3],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape9 kalenderRegeln = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'kalender_regeln',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_7,
+        _column_15,
+        _column_16,
+        _column_26,
+        _column_3,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape10 termine = Shape10(
+    source: i0.VersionedTable(
+      entityName: 'termine',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_9,
+        _column_27,
+        _column_28,
+        _column_29,
+        _column_30,
+        _column_31,
+        _column_32,
+        _column_3,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape13 elemente = Shape13(
+    source: i0.VersionedTable(
+      entityName: 'elemente',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_39,
+        _column_8,
+        _column_40,
+        _column_41,
+        _column_42,
+        _column_43,
+        _column_44,
+        _column_2,
+        _column_45,
+        _column_46,
+        _column_47,
+        _column_3,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 felder = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'felder',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(tabelle, eintrag, feld)'],
+      columns: [_column_17, _column_18, _column_19, _column_20, _column_21],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 ausgang = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'ausgang',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_22, _column_23],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape7 syncWerte = Shape7(
+    source: i0.VersionedTable(
+      entityName: 'sync_werte',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(schluessel)'],
+      columns: [_column_24, _column_20],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 fassungen = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'fassungen',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(tabelle, eintrag, hlc)'],
+      columns: [_column_17, _column_18, _column_21, _column_25, _column_20],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index projekteBereich = i1.Index(
+    'projekte_bereich',
+    'CREATE INDEX projekte_bereich ON projekte (bereich_id)',
+  );
+  final i1.Index seitenProjekt = i1.Index(
+    'seiten_projekt',
+    'CREATE INDEX seiten_projekt ON seiten (projekt_id)',
+  );
+  final i1.Index aufgabenProjekt = i1.Index(
+    'aufgaben_projekt',
+    'CREATE INDEX aufgaben_projekt ON aufgaben (projekt_id)',
+  );
+  final i1.Index aufgabenFaellig = i1.Index(
+    'aufgaben_faellig',
+    'CREATE INDEX aufgaben_faellig ON aufgaben (faellig_am)',
+  );
+  final i1.Index aufgabenGeplant = i1.Index(
+    'aufgaben_geplant',
+    'CREATE INDEX aufgaben_geplant ON aufgaben (geplant_fuer)',
+  );
+  final i1.Index regelnProjekt = i1.Index(
+    'regeln_projekt',
+    'CREATE INDEX regeln_projekt ON kalender_regeln (projekt_id)',
+  );
+  final i1.Index termineStart = i1.Index(
+    'termine_start',
+    'CREATE INDEX termine_start ON termine (start)',
+  );
+  final i1.Index elementeSeite = i1.Index(
+    'elemente_seite',
+    'CREATE INDEX elemente_seite ON elemente (seite_id)',
+  );
+  final i1.Index felderEintrag = i1.Index(
+    'felder_eintrag',
+    'CREATE INDEX felder_eintrag ON felder (tabelle, eintrag)',
+  );
+}
+
+class Shape13 extends i0.VersionedTable {
+  Shape13({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get seiteId =>
+      columnsByName['seite_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get art =>
+      columnsByName['art']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<double> get x =>
+      columnsByName['x']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get y =>
+      columnsByName['y']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get breite =>
+      columnsByName['breite']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get hoehe =>
+      columnsByName['hoehe']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get drehung =>
+      columnsByName['drehung']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<String> get reihenfolge =>
+      columnsByName['reihenfolge']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get inhalt =>
+      columnsByName['inhalt']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get datei =>
+      columnsByName['datei']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get stil =>
+      columnsByName['stil']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get geloeschtAm =>
+      columnsByName['geloescht_am']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_39(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'seite_id',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<double> _column_40(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'x',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.double,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<double> _column_41(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'y',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.double,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<double> _column_42(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'breite',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.double,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<double> _column_43(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'hoehe',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.double,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<double> _column_44(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'drehung',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.double,
+      $customConstraints: 'NOT NULL DEFAULT 0.0',
+      defaultValue: const i1.CustomExpression('0.0'),
+    );
+i1.GeneratedColumn<String> _column_45(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'inhalt',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL DEFAULT \'\'',
+      defaultValue: const i1.CustomExpression('\'\''),
+    );
+i1.GeneratedColumn<String> _column_46(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'datei',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_47(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'stil',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL DEFAULT \'{}\'',
+      defaultValue: const i1.CustomExpression('\'{}\''),
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
+  required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -1206,6 +1616,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from3To4(migrator, schema);
         return 4;
+      case 4:
+        final schema = Schema5(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from4To5(migrator, schema);
+        return 5;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -1216,10 +1631,12 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
+  required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
     from2To3: from2To3,
     from3To4: from3To4,
+    from4To5: from4To5,
   ),
 );

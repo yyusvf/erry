@@ -87,6 +87,27 @@ Future<void> zeileSchreiben(
               geloeschtAm: Value(r.geloeschtAm),
             ),
           );
+    case Kodierung.element:
+      final e = BoardElement.ausFeldern(id, f);
+      await db
+          .into(db.elemente)
+          .insertOnConflictUpdate(
+            ElementeCompanion.insert(
+              id: e.id,
+              seiteId: e.seiteId,
+              art: e.art.name,
+              x: e.x,
+              y: e.y,
+              breite: e.breite,
+              hoehe: e.hoehe,
+              drehung: Value(e.drehung),
+              reihenfolge: e.reihenfolge,
+              inhalt: Value(e.inhalt),
+              datei: Value(e.datei),
+              stil: Value(e.stil),
+              geloeschtAm: Value(e.geloeschtAm),
+            ),
+          );
     case Kodierung.termin:
       final t = Kodierung.zuTermin(id, f);
       await db
