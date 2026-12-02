@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:erry_board/erry_board.dart';
 import 'package:erry/dienste.dart';
 import 'package:erry/main.dart';
 import 'package:erry/navigation.dart';
@@ -68,7 +69,7 @@ void main() {
     // Seite öffnen und per Projektname zurück zur Übersicht.
     await t.tap(find.text('Board'));
     await warten(t);
-    expect(find.text('Das Board kommt in Phase 2'), findsOneWidget);
+    expect(find.byType(BoardAnsicht), findsOneWidget);
     nav.nachOben();
     await warten(t);
     expect(find.text('Neuer Text'), findsOneWidget);

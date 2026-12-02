@@ -1,12 +1,11 @@
 import 'package:erry_core/erry_core.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 
+import '../board/board_seite.dart';
 import '../umgebung.dart';
 import '../text/text_seite.dart';
-import 'gemeinsam.dart';
 
-/// Arbeitsmodus einer Seite: Text-Seite oder (ab Phase 2) Board.
+/// Arbeitsmodus einer Seite: Text-Seite oder Board.
 class SeiteAnsicht extends StatelessWidget {
   const SeiteAnsicht({
     required this.projektId,
@@ -35,13 +34,7 @@ class SeiteAnsicht extends StatelessWidget {
           return const SizedBox();
         }
         return seite.art == SeitenArt.board
-            ? const LeerHinweis(
-                icon: LucideIcons300.layoutDashboard,
-                titel: 'Das Board kommt in Phase 2',
-                text:
-                    'Die Seite ist angelegt und synchronisiert. Bilder, '
-                    'PDFs und Notizen auf dem Board folgen nach Erry 0.1.',
-              )
+            ? BoardSeite(daten: daten, seiteId: seiteId)
             : TextSeite(daten: daten, projektId: projektId, seiteId: seiteId);
       },
     );

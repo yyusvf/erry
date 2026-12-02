@@ -51,6 +51,9 @@ jobs:
       - name: Tests erry_ui
         working-directory: packages/erry_ui
         run: flutter test
+      - name: Tests erry_board
+        working-directory: packages/erry_board
+        run: flutter test
       - name: Tests App
         working-directory: app
         run: flutter test

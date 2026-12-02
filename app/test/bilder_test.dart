@@ -192,6 +192,15 @@ void main() {
 
     nav.seiteOeffnen(
       e3.id,
+      seiten.firstWhere((s) => s.titel == 'Moodboard').id,
+    );
+    await warten(t);
+    await warten(t);
+    await warten(t);
+    await bild(t, k, 'board');
+
+    nav.seiteOeffnen(
+      e3.id,
       seiten.firstWhere((s) => s.titel == 'Recherche').id,
     );
     await warten(t);

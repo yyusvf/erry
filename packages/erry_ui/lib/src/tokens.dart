@@ -113,3 +113,43 @@ abstract final class ErryMotion {
   /// Panels gleiten beim Öffnen so weit hoch.
   static const double panelHub = 6;
 }
+
+/// Board-Werte aus docs/STIL.md, Abschnitt 9.
+abstract final class ErryBoard {
+  /// Abstand der Raster-Punkte in Board-Einheiten.
+  static const double raster = 22;
+
+  /// Durchmesser der Raster-Punkte auf dem Bildschirm.
+  static const double rasterPunkt = 1.5;
+
+  /// Engster Punktabstand auf dem Bildschirm, sonst ausdünnen.
+  static const double rasterMinAbstand = 11;
+
+  static const double zoomMin = 0.05;
+  static const double zoomMax = 8;
+  static const List<double> zoomStufen = [
+    0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 4, 8, //
+  ];
+
+  /// Rand bei „Alles zeigen“.
+  static const double einpassenRand = 48;
+
+  /// Notiz-Farben; die erste ist der Standard.
+  static const List<Color> notizFarben = [
+    Color(0xFFF3E3B5), // Gelb
+    Color(0xFFF2D3D6), // Rosa
+    Color(0xFFD5E6CF), // Grün
+    Color(0xFFD3E1EF), // Blau
+    Color(0xFFE1D7EC), // Lila
+    Color(0xFFE7E7EA), // Grau
+  ];
+
+  /// Text auf Notizen (bleibt dunkel, weil Notizen hell bleiben).
+  static const Color notizText = Color(0xFF1C1C1F);
+  static const double notizRadius = 4;
+  static const double notizInnen = 16;
+  static const double notizSchrift = 15;
+
+  static const double textSchrift = 17;
+  static const double formRahmen = 1.5;
+}

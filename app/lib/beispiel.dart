@@ -19,8 +19,9 @@ Future<void> beispielDatenAnlegen(ErryDaten daten, DateTime jetzt) async {
   // --- Entwerfen 3 ---------------------------------------------------------
   final e3 = await daten.neuesProjekt(uni.id, 'Entwerfen 3', farbe: 0);
   await daten.speichernProjekt(e3.kopie(zieldatum: inTagen(18)));
-  await daten.neueSeite(e3.id, SeitenArt.board, 'Moodboard');
+  final moodboard = await daten.neueSeite(e3.id, SeitenArt.board, 'Moodboard');
   await daten.neueSeite(e3.id, SeitenArt.board, 'Grundriss');
+  await _moodboard(daten, moodboard.id, jetzt);
   final recherche = await daten.neueSeite(e3.id, SeitenArt.text, 'Recherche');
   await daten.neueRegel(e3.id, stichworte: ['Entwerfen', 'Korrektur']);
 
@@ -202,5 +203,149 @@ Future<void> beispielDatenAnlegen(ErryDaten daten, DateTime jetzt) async {
     ],
     von: heute,
     bis: heute.add(const Duration(days: 56)),
+  );
+}
+
+/// Ein kleines Moodboard: Titel, Notizen in den Board-Farben, Formen als
+/// Platzhalter für Bilder (Bilder kommen in Phase 2, Schritt 5).
+Future<void> _moodboard(ErryDaten daten, String seite, DateTime jetzt) async {
+  final reihe = amEnde(null, 20).iterator;
+  BoardElement e(
+    ElementArt art,
+    double x,
+    double y,
+    double b,
+    double h, {
+    String inhalt = '',
+    Map<String, Object?> stil = const {},
+    double drehung = 0,
+  }) {
+    reihe.moveNext();
+    return BoardElement(
+      id: neueId(),
+      seiteId: seite,
+      art: art,
+      x: x,
+      y: y,
+      breite: b,
+      hoehe: h,
+      drehung: drehung,
+      reihenfolge: reihe.current,
+      inhalt: inhalt,
+      stil: stil,
+    );
+  }
+
+  await daten.boardAnwenden(
+    BoardOperation.anlegen([
+      e(
+        ElementArt.text,
+        0,
+        0,
+        640,
+        48,
+        inhalt: 'Lobby Hotel – Moodboard',
+        stil: const {'schriftGroesse': 34, 'gewicht': 600},
+      ),
+      e(
+        ElementArt.text,
+        0,
+        56,
+        520,
+        48,
+        inhalt: 'Ankommen wie in einem Wohnzimmer: warm, weich, offen.',
+        stil: const {'textFarbe': '#5C5C64'},
+      ),
+      e(
+        ElementArt.form,
+        0,
+        130,
+        420,
+        300,
+        inhalt: 'rechteck',
+        stil: const {
+          'fuellung': '#E9E1D6',
+          'rahmenFarbe': '#D6CBBB',
+          'ecken': 6,
+        },
+      ),
+      e(
+        ElementArt.form,
+        440,
+        130,
+        260,
+        300,
+        inhalt: 'rechteck',
+        stil: const {
+          'fuellung': '#CFC6BA',
+          'rahmenFarbe': '#BDB2A4',
+          'ecken': 6,
+        },
+      ),
+      e(
+        ElementArt.form,
+        720,
+        130,
+        300,
+        300,
+        inhalt: 'ellipse',
+        stil: const {'fuellung': '#D9C7A7', 'rahmenFarbe': '#C2AE8C'},
+      ),
+      e(
+        ElementArt.notiz,
+        0,
+        460,
+        220,
+        150,
+        inhalt: 'Licht: indirekt, 2700 K, keine Spots über der Sitzinsel',
+      ),
+      e(
+        ElementArt.notiz,
+        240,
+        460,
+        220,
+        150,
+        inhalt: 'Bouclé für die Sitzinseln – Stoffmuster anfragen',
+        stil: const {'fuellung': '#D5E6CF'},
+        drehung: -0.04,
+      ),
+      e(
+        ElementArt.notiz,
+        480,
+        460,
+        220,
+        150,
+        inhalt: 'Theke weglassen? Check-in am Tisch',
+        stil: const {'fuellung': '#F2D3D6'},
+        drehung: 0.03,
+      ),
+      e(
+        ElementArt.notiz,
+        720,
+        460,
+        220,
+        150,
+        inhalt: 'Terrazzo hell, Eiche geölt',
+        stil: const {'fuellung': '#D3E1EF'},
+      ),
+      e(
+        ElementArt.form,
+        960,
+        520,
+        120,
+        0,
+        inhalt: 'linie',
+        stil: const {'rahmenFarbe': '#8D8D95'},
+      ),
+      e(
+        ElementArt.text,
+        1100,
+        500,
+        260,
+        48,
+        inhalt: 'Bilder folgen mit den Dateien',
+        stil: const {'schriftGroesse': 15, 'textFarbe': '#8D8D95'},
+      ),
+    ], jetzt: jetzt),
   );
 }

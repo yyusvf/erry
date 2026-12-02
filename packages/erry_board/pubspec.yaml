@@ -10,6 +10,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  erry_core:
+    path: ../erry_core
+  erry_ui:
+    path: ../erry_ui
 
 dev_dependencies:
   flutter_test:

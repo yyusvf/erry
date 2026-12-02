@@ -188,6 +188,11 @@ Board-Elemente folgen nicht diesen Radien, sondern den Board-Standards (KONZEPT.
 - **Lasso (Mehrfachauswahl):** Rahmen 1 gestrichelt in `auswahl`, Füllung `auswahl` 4 %.
 - **Hilfslinien beim Einrasten:** 1 in `auswahl` mit `halo`. Abstandsmaße erscheinen als kleine Glas-Chips mit der Zahl in 11 px.
 - **Werkzeugpalette:** Glas, unten mittig über dem Board, 16 vom unteren Rand.
+- **Zoom:** 5 % bis 800 %. Tastatur-Stufen 10, 25, 50, 75, 100, 150, 200, 400, 800 %. „Alles zeigen“ lässt 48 Rand.
+- **Raster-Punkte:** Durchmesser 1,5 auf dem Bildschirm, unabhängig vom Zoom. Liegen sie enger als 11 auf dem Bildschirm, zählt nur jeder zweite (dann vierte usw.).
+- **Notizen:** sechs gedämpfte Farben – Gelb #F3E3B5 (Standard), Rosa #F2D3D6, Grün #D5E6CF, Blau #D3E1EF, Lila #E1D7EC, Grau #E7E7EA. Text darauf in `text-1` (hell) bzw. #1C1C1F (auch im Dunkelmodus, weil die Notiz hell bleibt). Ecken 4, Schatten `schatten-schwebend` schwach (Hälfte der Deckkraft). Innenabstand 16, Schrift 15.
+- **Text auf dem Board:** Inter 17, `text-1`. **Formen:** Rahmen 1,5 in `text-2`, keine Füllung.
+- Board-Inhalte sind Inhalte, nicht Oberfläche: Sie dürfen farbig sein (Abschnitt 5 gilt für die Oberfläche).
 
 ---
 

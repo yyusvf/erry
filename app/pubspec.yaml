@@ -27,6 +27,8 @@ dependencies:
   super_editor: 0.3.0-dev.52
   path_provider: ^2.1.6
   drift: ^2.35.4
+  erry_board:
+    path: ../packages/erry_board
 
 dev_dependencies:
   flutter_test:
