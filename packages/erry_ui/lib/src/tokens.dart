@@ -152,4 +152,14 @@ abstract final class ErryBoard {
 
   static const double textSchrift = 17;
   static const double formRahmen = 1.5;
+
+  /// Standardgrößen beim Anlegen per Klick (STIL.md, 9).
+  static const double textBreite = 240;
+  static const Size notizGroesse = Size(200, 200);
+  static const Size rechteckGroesse = Size(160, 120);
+  static const Size ellipseGroesse = Size(140, 140);
+  static const double linieLaenge = 160;
+
+  /// Kleiner gezogen zählt als Klick.
+  static const double aufziehenMin = 8;
 }

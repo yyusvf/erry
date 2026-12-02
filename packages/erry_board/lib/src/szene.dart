@@ -10,9 +10,13 @@ extension ElementGeometrie on BoardElement {
   Rect get rechteck => Rect.fromLTWH(x, y, breite, hoehe);
   Offset get mitte => rechteck.center;
 
+  /// Linie von (x, y) nach (x + breite, y + hoehe); Breite und Höhe dürfen
+  /// dort negativ sein.
+  bool get istLinie => art == ElementArt.form && inhalt == 'linie';
+
   /// Umriss, der auch das gedrehte Element umschließt.
   Rect get umriss {
-    final r = rechteck;
+    final r = Rect.fromPoints(rechteck.topLeft, rechteck.bottomRight);
     if (drehung == 0) return r;
     final c = math.cos(drehung).abs();
     final s = math.sin(drehung).abs();
@@ -24,6 +28,7 @@ extension ElementGeometrie on BoardElement {
   /// Liegt der Board-Punkt [p] auf dem Element (Drehung berücksichtigt)?
   /// [toleranz] in Board-Einheiten, z. B. für dünne Linien.
   bool enthaelt(Offset p, {double toleranz = 0}) {
+    if (istLinie) return _abstandZurLinie(p) <= math.max(toleranz, 3);
     var q = p;
     if (drehung != 0) {
       final m = mitte;
@@ -32,7 +37,20 @@ extension ElementGeometrie on BoardElement {
       final s = math.sin(-drehung);
       q = m + Offset(d.dx * c - d.dy * s, d.dx * s + d.dy * c);
     }
-    return rechteck.inflate(toleranz).contains(q);
+    return Rect.fromPoints(
+      rechteck.topLeft,
+      rechteck.bottomRight,
+    ).inflate(toleranz).contains(q);
+  }
+
+  double _abstandZurLinie(Offset p) {
+    final a = rechteck.topLeft;
+    final b = rechteck.bottomRight;
+    final d = b - a;
+    final l2 = d.dx * d.dx + d.dy * d.dy;
+    if (l2 == 0) return (p - a).distance;
+    final t = (((p - a).dx * d.dx + (p - a).dy * d.dy) / l2).clamp(0.0, 1.0);
+    return (p - (a + d * t)).distance;
   }
 }
 

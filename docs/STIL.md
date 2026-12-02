@@ -192,6 +192,9 @@ Board-Elemente folgen nicht diesen Radien, sondern den Board-Standards (KONZEPT.
 - **Raster-Punkte:** Durchmesser 1,5 auf dem Bildschirm, unabhängig vom Zoom. Liegen sie enger als 11 auf dem Bildschirm, zählt nur jeder zweite (dann vierte usw.).
 - **Notizen:** sechs gedämpfte Farben – Gelb #F3E3B5 (Standard), Rosa #F2D3D6, Grün #D5E6CF, Blau #D3E1EF, Lila #E1D7EC, Grau #E7E7EA. Text darauf in `text-1` (hell) bzw. #1C1C1F (auch im Dunkelmodus, weil die Notiz hell bleibt). Ecken 4, Schatten `schatten-schwebend` schwach (Hälfte der Deckkraft). Innenabstand 16, Schrift 15.
 - **Text auf dem Board:** Inter 17, `text-1`. **Formen:** Rahmen 1,5 in `text-2`, keine Füllung.
+- **Standardgrößen beim Anlegen per Klick:** Text 240 breit (Höhe wächst mit dem Text), Notiz 200 × 200, Rechteck 160 × 120, Ellipse 140 × 140, Linie 160 lang. Wer zieht, bestimmt die Größe selbst; kleiner als 8 zählt als Klick.
+- **Vorschau beim Aufziehen:** Rahmen 1 gestrichelt in `auswahl` (wie das Lasso).
+- **Textfeld beim Bearbeiten:** liegt exakt auf dem Element, gleiche Schrift; Cursor 2 in `text-1`, Markierung `markierung`.
 - Board-Inhalte sind Inhalte, nicht Oberfläche: Sie dürfen farbig sein (Abschnitt 5 gilt für die Oberfläche).
 
 ---

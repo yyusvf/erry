@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import 'kamera.dart';
 import 'szene.dart';
+import 'werkzeug.dart';
 
 /// Farbe aus „#RRGGBB“ oder „#AARRGGBB“; sonst [ersatz].
 Color farbeAus(Object? wert, Color ersatz) {
@@ -52,6 +53,7 @@ class BoardMaler extends CustomPainter {
     required this.farben,
     required this.texte,
     this.raster = true,
+    this.ohneText,
   }) : _stand = szene.stand,
        super(repaint: kamera);
 
@@ -60,6 +62,10 @@ class BoardMaler extends CustomPainter {
   final ErryColors farben;
   final TextSpeicher texte;
   final bool raster;
+
+  /// Element, dessen Text gerade im Textfeld bearbeitet wird: hier nur den
+  /// Hintergrund zeichnen.
+  final String? ohneText;
 
   /// Für Messungen: wie viele Elemente zuletzt gezeichnet wurden.
   static int zuletztGezeichnet = 0;
@@ -141,24 +147,14 @@ class BoardMaler extends CustomPainter {
       Paint()
         ..color = farbeAus(e.stil['fuellung'], ErryBoard.notizFarben.first),
     );
-    if (e.inhalt.isEmpty) return;
-    const innen = ErryBoard.notizInnen;
-    final groesse =
-        (e.stil['schriftGroesse'] as num?)?.toDouble() ??
-        ErryBoard.notizSchrift;
-    final innenRect = e.rechteck.deflate(innen);
-    if (groesse * z < 3) {
-      _textBalken(canvas, innenRect, groesse, ErryBoard.notizText);
+    if (e.inhalt.isEmpty || e.id == ohneText) return;
+    final stil = elementSchrift(e, farben);
+    final innenRect = textBereich(e);
+    if (stil.fontSize! * z < 3) {
+      _textBalken(canvas, innenRect, stil.fontSize!, stil.color!);
       return;
     }
-    final tp = texte.holen(
-      e.inhalt,
-      ErryText.fliesstext.copyWith(
-        fontSize: groesse,
-        color: farbeAus(e.stil['textFarbe'], ErryBoard.notizText),
-      ),
-      innenRect.width,
-    );
+    final tp = texte.holen(e.inhalt, stil, innenRect.width);
     canvas
       ..save()
       ..clipRect(innenRect);
@@ -167,24 +163,13 @@ class BoardMaler extends CustomPainter {
   }
 
   void _text(Canvas canvas, BoardElement e, double z) {
-    final groesse =
-        (e.stil['schriftGroesse'] as num?)?.toDouble() ?? ErryBoard.textSchrift;
-    final farbe = farbeAus(e.stil['textFarbe'], farben.text1);
-    if (groesse * z < 3) {
-      _textBalken(canvas, e.rechteck, groesse, farbe);
+    if (e.id == ohneText) return;
+    final stil = elementSchrift(e, farben);
+    if (stil.fontSize! * z < 3) {
+      _textBalken(canvas, e.rechteck, stil.fontSize!, stil.color!);
       return;
     }
-    final gewicht = (e.stil['gewicht'] as num?)?.toInt() ?? 400;
-    final tp = texte.holen(
-      e.inhalt,
-      ErryText.fliesstext.copyWith(
-        fontSize: groesse,
-        color: farbe,
-        fontVariations: [FontVariation('wght', gewicht.toDouble())],
-      ),
-      e.breite,
-    );
-    tp.paint(canvas, e.rechteck.topLeft);
+    texte.holen(e.inhalt, stil, e.breite).paint(canvas, e.rechteck.topLeft);
   }
 
   /// Sehr klein gezoomter Text: graue Balken statt Buchstaben (spart
@@ -233,6 +218,7 @@ class BoardMaler extends CustomPainter {
       alt.szene != szene ||
       alt.farben != farben ||
       alt.raster != raster ||
+      alt.ohneText != ohneText ||
       alt._stand != _stand;
 
   /// Stand der Szene beim Erzeugen; ändert er sich, wird neu gezeichnet.

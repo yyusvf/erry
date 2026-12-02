@@ -6,9 +6,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:erry_core/erry_core.dart';
+
 import 'kamera.dart';
 import 'maler.dart';
 import 'szene.dart';
+import 'werkzeug.dart';
 
 /// Das Board als eine Fläche (PHASE-2.md, Schritt 2): zeichnet die [szene]
 /// durch die [kamera] und verarbeitet Verschieben und Zoomen von Trackpad,
@@ -19,6 +22,12 @@ class BoardAnsicht extends StatefulWidget {
     required this.kamera,
     this.raster = true,
     this.autofokus = true,
+    this.werkzeug = Werkzeug.auswahl,
+    this.onTippen,
+    this.onDoppelTippen,
+    this.onAufgezogen,
+    this.ohneText,
+    this.ueberlagerung,
     super.key,
   });
 
@@ -26,6 +35,22 @@ class BoardAnsicht extends StatefulWidget {
   final Kamera kamera;
   final bool raster;
   final bool autofokus;
+  final Werkzeug werkzeug;
+
+  /// Klick ohne Ziehen: Board-Punkt und das oberste Element darunter.
+  final void Function(Offset welt, BoardElement? treffer)? onTippen;
+
+  /// Doppelklick.
+  final void Function(Offset welt, BoardElement? treffer)? onDoppelTippen;
+
+  /// Mit einem Anlege-Werkzeug aufgezogen: Start und Ende auf dem Board.
+  final void Function(Offset start, Offset ende)? onAufgezogen;
+
+  /// Element, dessen Text gerade im Textfeld bearbeitet wird.
+  final String? ohneText;
+
+  /// Liegt über dem Board (z. B. das Textfeld beim Bearbeiten).
+  final Widget? ueberlagerung;
 
   @override
   State<BoardAnsicht> createState() => BoardAnsichtState();
@@ -42,12 +67,95 @@ class BoardAnsichtState extends State<BoardAnsicht>
   double _letzteSkalierung = 1;
   Offset? _ziehen;
 
+  /// Gedrückter Zeiger fürs Werkzeug: Start auf dem Bildschirm.
+  Offset? _druckStart;
+  bool _bewegt = false;
+  DateTime _letzterTipp = DateTime(0);
+  Offset _letzterTippOrt = Offset.zero;
+
+  /// Tastatur-Fokus des Boards (für Kürzel wie ⌘Z oder Werkzeug-Tasten).
+  final _fokus = FocusNode(debugLabel: 'Board');
+
+  /// Holt den Tastatur-Fokus aufs Board (z. B. nach dem Bearbeiten).
+  void fokussieren() => _fokus.requestFocus();
+
+  /// Vorschau beim Aufziehen (Board-Koordinaten).
+  final _vorschau = ValueNotifier<(Offset, Offset)?>(null);
+
+  /// Ab dieser Bewegung (Bildschirm) ist es kein Klick mehr.
+  static const _klickSpiel = 4.0;
+
   Kamera get _k => widget.kamera;
 
   @override
   void dispose() {
     _animation.dispose();
+    _vorschau.dispose();
+    _fokus.dispose();
     super.dispose();
+  }
+
+  void _druck(PointerDownEvent e) {
+    // Ziehen mit Leertaste oder mittlerer Maustaste.
+    final mitte = e.buttons & kMiddleMouseButton != 0;
+    if (e.kind == PointerDeviceKind.mouse && (mitte || _leertaste)) {
+      _ziehen = e.localPosition;
+      return;
+    }
+    if (e.buttons & kPrimaryButton == 0) return;
+    // Klick aufs Board holt die Tastatur (und beendet ein offenes
+    // Textfeld, weil es dabei den Fokus verliert).
+    if (!_fokus.hasPrimaryFocus) _fokus.requestFocus();
+    _druckStart = e.localPosition;
+    _bewegt = false;
+  }
+
+  void _bewegung(PointerMoveEvent e) {
+    final z = _ziehen;
+    if (z != null) {
+      _k.schieben(e.localPosition - z);
+      _ziehen = e.localPosition;
+      return;
+    }
+    final s = _druckStart;
+    if (s == null) return;
+    if ((e.localPosition - s).distance > _klickSpiel) _bewegt = true;
+    if (_bewegt && widget.werkzeug != Werkzeug.auswahl) {
+      _vorschau.value = (_k.bildZuWelt(s), _k.bildZuWelt(e.localPosition));
+    }
+  }
+
+  void _los(PointerUpEvent e) {
+    _ziehen = null;
+    final s = _druckStart;
+    _druckStart = null;
+    _vorschau.value = null;
+    if (s == null) return;
+    final welt = _k.bildZuWelt(e.localPosition);
+    if (_bewegt) {
+      if (widget.werkzeug != Werkzeug.auswahl) {
+        widget.onAufgezogen?.call(_k.bildZuWelt(s), welt);
+      }
+      return;
+    }
+    final treffer = widget.szene.amPunkt(welt, toleranz: 4 / _k.zoom);
+    final jetzt = DateTime.now();
+    final doppelt =
+        jetzt.difference(_letzterTipp) < const Duration(milliseconds: 350) &&
+        (e.localPosition - _letzterTippOrt).distance < 8;
+    _letzterTipp = doppelt ? DateTime(0) : jetzt;
+    _letzterTippOrt = e.localPosition;
+    if (doppelt) {
+      widget.onDoppelTippen?.call(welt, treffer);
+    } else {
+      widget.onTippen?.call(welt, treffer);
+    }
+  }
+
+  void _abbruch() {
+    _ziehen = null;
+    _druckStart = null;
+    _vorschau.value = null;
   }
 
   bool get _taste {
@@ -156,6 +264,7 @@ class BoardAnsichtState extends State<BoardAnsicht>
             allesZeigen,
       },
       child: Focus(
+        focusNode: _fokus,
         autofocus: widget.autofokus,
         child: LayoutBuilder(
           builder: (context, g) {
@@ -167,22 +276,10 @@ class BoardAnsichtState extends State<BoardAnsicht>
                 _letzteSkalierung = 1;
               },
               onPointerPanZoomUpdate: _panZoom,
-              onPointerDown: (e) {
-                // Ziehen mit Leertaste oder mittlerer Maustaste.
-                final mitte = e.buttons & kMiddleMouseButton != 0;
-                if (e.kind == PointerDeviceKind.mouse &&
-                    (mitte || _leertaste)) {
-                  _ziehen = e.localPosition;
-                }
-              },
-              onPointerMove: (e) {
-                final z = _ziehen;
-                if (z == null) return;
-                _k.schieben(e.localPosition - z);
-                _ziehen = e.localPosition;
-              },
-              onPointerUp: (_) => _ziehen = null,
-              onPointerCancel: (_) => _ziehen = null,
+              onPointerDown: _druck,
+              onPointerMove: _bewegung,
+              onPointerUp: _los,
+              onPointerCancel: (_) => _abbruch(),
               child: RawGestureDetector(
                 gestures: {
                   // Touch: ein Finger verschiebt, zwei zoomen.
@@ -199,6 +296,12 @@ class BoardAnsichtState extends State<BoardAnsicht>
                             _letzteSkalierung = 1;
                           }
                           ..onUpdate = (d) {
+                            // Mit Anlege-Werkzeug zieht ein Finger auf
+                            // statt zu verschieben.
+                            if (d.pointerCount < 2 &&
+                                widget.werkzeug != Werkzeug.auswahl) {
+                              return;
+                            }
                             final f = d.scale / _letzteSkalierung;
                             _letzteSkalierung = d.scale;
                             if ((f - 1).abs() > 0.0001) {
@@ -208,17 +311,34 @@ class BoardAnsichtState extends State<BoardAnsicht>
                           },
                       ),
                 },
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size.infinite,
-                    painter: BoardMaler(
-                      szene: widget.szene,
-                      kamera: _k,
-                      farben: c,
-                      texte: _texte,
-                      raster: widget.raster,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    RepaintBoundary(
+                      child: CustomPaint(
+                        painter: BoardMaler(
+                          szene: widget.szene,
+                          kamera: _k,
+                          farben: c,
+                          texte: _texte,
+                          raster: widget.raster,
+                          ohneText: widget.ohneText,
+                        ),
+                      ),
                     ),
-                  ),
+                    // Leichte Schicht darüber: Vorschau beim Aufziehen.
+                    IgnorePointer(
+                      child: CustomPaint(
+                        painter: _VorschauMaler(
+                          vorschau: _vorschau,
+                          kamera: _k,
+                          werkzeug: widget.werkzeug,
+                          farbe: c.auswahl,
+                        ),
+                      ),
+                    ),
+                    ?widget.ueberlagerung,
+                  ],
                 ),
               ),
             );
@@ -227,4 +347,59 @@ class BoardAnsichtState extends State<BoardAnsicht>
       ),
     );
   }
+}
+
+/// Gestrichelter Rahmen bzw. Linie beim Aufziehen (STIL.md, 9).
+class _VorschauMaler extends CustomPainter {
+  _VorschauMaler({
+    required this.vorschau,
+    required this.kamera,
+    required this.werkzeug,
+    required this.farbe,
+  }) : super(repaint: Listenable.merge([vorschau, kamera]));
+
+  final ValueNotifier<(Offset, Offset)?> vorschau;
+  final Kamera kamera;
+  final Werkzeug werkzeug;
+  final Color farbe;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final v = vorschau.value;
+    if (v == null) return;
+    final a = kamera.weltZuBild(v.$1);
+    final b = kamera.weltZuBild(v.$2);
+    final p = Paint()
+      ..color = farbe
+      ..strokeWidth = 1
+      ..style = PaintingStyle.stroke;
+    if (werkzeug == Werkzeug.linie) {
+      _gestrichelt(canvas, a, b, p);
+      return;
+    }
+    final r = Rect.fromPoints(a, b);
+    _gestrichelt(canvas, r.topLeft, r.topRight, p);
+    _gestrichelt(canvas, r.topRight, r.bottomRight, p);
+    _gestrichelt(canvas, r.bottomRight, r.bottomLeft, p);
+    _gestrichelt(canvas, r.bottomLeft, r.topLeft, p);
+  }
+
+  static void _gestrichelt(Canvas c, Offset a, Offset b, Paint p) {
+    const strich = 4.0;
+    final d = b - a;
+    final laenge = d.distance;
+    if (laenge == 0) return;
+    final richtung = d / laenge;
+    for (var t = 0.0; t < laenge; t += strich * 2) {
+      c.drawLine(
+        a + richtung * t,
+        a + richtung * math.min(t + strich, laenge),
+        p,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_VorschauMaler alt) =>
+      alt.werkzeug != werkzeug || alt.farbe != farbe;
 }

@@ -7,3 +7,5 @@ export 'src/index.dart';
 export 'src/kamera.dart';
 export 'src/maler.dart';
 export 'src/szene.dart';
+export 'src/text_bearbeiter.dart';
+export 'src/werkzeug.dart';
