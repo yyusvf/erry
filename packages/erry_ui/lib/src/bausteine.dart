@@ -90,7 +90,7 @@ class _ErryKnopfState extends State<ErryKnopf> {
           child: AnimatedContainer(
             duration: ErryMotion.hover,
             curve: ErryMotion.ausklingend,
-            height: widget.hoehe ?? ErrySize.zeile(context),
+            height: widget.hoehe,
             width: widget.breite,
             padding: widget.breite == null
                 ? EdgeInsets.symmetric(
@@ -417,10 +417,7 @@ class _DialogRahmen extends StatelessWidget {
                   opacity: t.clamp(0, 1),
                   child: Transform.translate(
                     offset: Offset(0, (1 - t) * 8),
-                    child: Transform.scale(
-                      scale: 0.98 + 0.02 * t,
-                      child: kind,
-                    ),
+                    child: Transform.scale(scale: 0.98 + 0.02 * t, child: kind),
                   ),
                 ),
               ),

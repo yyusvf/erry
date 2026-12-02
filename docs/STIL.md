@@ -239,9 +239,17 @@ Ist die Systemeinstellung „Bewegung reduzieren“ aktiv, wird nur noch überbl
 
 ---
 
+## 13a. App-Symbol
+
+Festgelegt am 02.12.2026: **Karten** – zwei weiße Blätter wie auf dem Board, vorne eine Seite mit Projekt-Punkt in `ton` und drei Textzeilen, auf hellgrauem Verlauf (#F4F4F6 → #E4E4E8).
+- Mac und Windows: Kachel mit Superellipse-Ecken (Radius 185 auf 1024) und weichem Schatten im macOS-Raster (824 in 1024).
+- iPhone: randlos und ohne Transparenz, iOS rundet selbst ab.
+- Erzeugt mit `ERRY_SYMBOL=1 flutter test test/symbol_entwuerfe_test.dart` (app/), dann in die Größen skaliert.
+
+---
+
 ## 14. Offene Punkte
 
 - Dunkelmodus visuell prüfen: die Materialstudie um eine dunkle Fassung von D erweitern
 - Leistung von Glas über einem bewegten Board im Prototyp messen (Phase 0)
-- App-Icon
 - Welche Schriften Erry für das Board mitliefert

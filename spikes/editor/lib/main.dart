@@ -17,7 +17,11 @@ const _absatz =
     'Heute: Wandaufbauten im Bestand. Schreib hier einfach weiter, markiere '
     'Wörter mit Doppelklick, ziehe Auswahlen über mehrere Absätze, probiere '
     'Emoji (Strg+Cmd+Leertaste), Diktat (zweimal Fn) und Rechtschreibung.';
-const _liste = ['Innendämmung: Tauwasser beachten', 'Holzständerwand', 'Sockel'];
+const _liste = [
+  'Innendämmung: Tauwasser beachten',
+  'Holzständerwand',
+  'Sockel',
+];
 const _todo = 'Skizze Detail 1:5 nachzeichnen';
 
 class VergleichApp extends StatelessWidget {
