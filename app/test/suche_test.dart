@@ -33,9 +33,9 @@ void main() {
     );
     await db(() => daten.neueAufgabe(p.id, 'Terrazzo-Muster bestellen'));
 
-    await t.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
-    await t.sendKeyEvent(LogicalKeyboardKey.keyK);
-    await t.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+    // Wie ⌘K bzw. Strg+K (das Kürzel hängt vom echten System ab, die
+    // Tests laufen auch auf Linux).
+    nav.suche();
     await warten(t);
     await warten(t);
     await warten(t);
