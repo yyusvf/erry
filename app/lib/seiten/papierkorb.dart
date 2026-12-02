@@ -1,10 +1,12 @@
+import 'dart:io';
+
 import 'package:erry_core/erry_core.dart';
 import 'package:erry_ui/erry_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 
+import '../sicherung.dart';
 import '../umgebung.dart';
-import 'gemeinsam.dart';
 
 /// Papierkorb: 30 Tage sichtbar, wiederherstellbar (KONZEPT.md, 9).
 class PapierkorbSeite extends StatefulWidget {
@@ -31,15 +33,6 @@ class _PapierkorbSeiteState extends State<PapierkorbSeite> {
       future: _liste,
       builder: (context, s) {
         final liste = s.data ?? const [];
-        if (s.hasData && liste.isEmpty) {
-          return const LeerHinweis(
-            icon: LucideIcons300.trash2,
-            titel: 'Papierkorb ist leer',
-            text:
-                'Gelöschtes bleibt hier 30 Tage sichtbar und lässt sich '
-                'wiederherstellen.',
-          );
-        }
         return StreamBuilder<List<Projekt>>(
           stream: daten.projekte(),
           builder: (context, sp) {
@@ -60,6 +53,11 @@ class _PapierkorbSeiteState extends State<PapierkorbSeite> {
                   style: ErryText.oberflaeche.copyWith(color: c.text2),
                 ),
                 const SizedBox(height: ErrySpace.x6),
+                if (s.hasData && liste.isEmpty)
+                  Text(
+                    'Der Papierkorb ist leer.',
+                    style: ErryText.oberflaeche.copyWith(color: c.text3),
+                  ),
                 for (final e in liste)
                   _Eintrag(
                     eintrag: e,
@@ -83,6 +81,7 @@ class _PapierkorbSeiteState extends State<PapierkorbSeite> {
                       });
                     },
                   ),
+                const _Sicherungen(),
               ],
             );
           },
@@ -152,6 +151,168 @@ class _Eintrag extends StatelessWidget {
             hinweis: 'Wiederherstellen $titel',
             onTap: onWiederherstellen,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sicherungen (PHASE-1.md, Schritt 10): täglich automatisch; hier lassen
+/// sie sich sofort anlegen und einspielen.
+class _Sicherungen extends StatefulWidget {
+  const _Sicherungen();
+
+  @override
+  State<_Sicherungen> createState() => _SicherungenState();
+}
+
+class _SicherungenState extends State<_Sicherungen> {
+  Future<List<File>>? _dateien;
+  String? _meldung;
+  bool _beschaeftigt = false;
+
+  Sicherung? get _sicherung => Umgebung.dienste_(context).sicherung;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _dateien ??= _sicherung?.liste();
+  }
+
+  Future<void> _jetzt() async {
+    final s = _sicherung;
+    if (s == null || _beschaeftigt) return;
+    setState(() => _beschaeftigt = true);
+    await s.jetzt();
+    if (!mounted) return;
+    setState(() {
+      _beschaeftigt = false;
+      _meldung = 'Gesichert.';
+      _dateien = s.liste();
+    });
+  }
+
+  Future<void> _einspielen(File f) async {
+    final s = _sicherung;
+    if (s == null) return;
+    final d = Sicherung.datum(f);
+    final ok = await erryDialogZeigen<bool>(
+      context,
+      titel: 'Sicherung einspielen?',
+      inhalt: (ctx, schliessen) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Alles, was seit dem ${d == null ? '?' : '${d.day}.${d.month}.${d.year}'} '
+            'verloren ging, kommt zurück. Was du seitdem geändert hast, '
+            'bleibt so, wie es ist. Nichts wird gelöscht.',
+            style: ErryText.oberflaeche.copyWith(
+              color: ErryTheme.of(ctx).text1,
+            ),
+          ),
+          ErryDialogKnoepfe(
+            haupt: 'Einspielen',
+            onHaupt: () => schliessen(true),
+            onAbbrechen: schliessen,
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _beschaeftigt = true);
+    try {
+      final n = await s.einspielen(f);
+      _meldung = 'Eingespielt ($n Einträge geprüft).';
+    } on Object {
+      _meldung = 'Diese Datei ist keine lesbare Erry-Sicherung.';
+    }
+    if (mounted) setState(() => _beschaeftigt = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ErryTheme.of(context);
+    final s = _sicherung;
+    return Padding(
+      padding: const EdgeInsets.only(top: ErrySpace.x8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Sicherungen',
+            style: ErryText.zwischenueberschrift.copyWith(color: c.text1),
+          ),
+          const SizedBox(height: ErrySpace.x2),
+          Text(
+            s == null
+                ? 'Im Beispiel-Modus wird nicht gesichert.'
+                : 'Jeden Tag automatisch: auf diesem Gerät und – wenn mit '
+                      'Google verbunden – im Drive unter Erry/Sicherungen. '
+                      'Einspielen holt Fehlendes zurück, Neueres bleibt.',
+            style: ErryText.oberflaeche.copyWith(color: c.text2),
+          ),
+          if (s != null) ...[
+            const SizedBox(height: ErrySpace.x3),
+            Row(
+              children: [
+                ErryKnopf(
+                  icon: LucideIcons300.archive,
+                  label: 'Jetzt sichern',
+                  erhaben: true,
+                  hinweis: 'Jetzt sichern',
+                  onTap: _beschaeftigt ? null : _jetzt,
+                ),
+                if (_meldung != null) ...[
+                  const SizedBox(width: ErrySpace.x3),
+                  Text(
+                    _meldung!,
+                    style: ErryText.klein.copyWith(color: c.text2),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: ErrySpace.x3),
+            FutureBuilder<List<File>>(
+              future: _dateien,
+              builder: (context, sd) => Column(
+                children: [
+                  for (final f in (sd.data ?? const <File>[]).take(10))
+                    SizedBox(
+                      height: ErrySize.zeile(context),
+                      child: Row(
+                        children: [
+                          Icon(
+                            LucideIcons300.fileArchive,
+                            size: 16,
+                            color: c.text2,
+                          ),
+                          const SizedBox(width: ErrySpace.x3),
+                          Expanded(
+                            child: Text(
+                              f.uri.pathSegments.last,
+                              style: ErryText.ziffern(ErryText.oberflaeche)
+                                  .copyWith(color: c.text1),
+                            ),
+                          ),
+                          Text(
+                            '${(f.lengthSync() / 1024).ceil()} KB',
+                            style: ErryText.ziffern(ErryText.klein)
+                                .copyWith(color: c.text3),
+                          ),
+                          const SizedBox(width: ErrySpace.x3),
+                          ErryKnopf(
+                            label: 'Einspielen',
+                            hinweis: 'Einspielen ${f.uri.pathSegments.last}',
+                            onTap: _beschaeftigt ? null : () => _einspielen(f),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
