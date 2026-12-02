@@ -62,6 +62,12 @@ class Szene {
   final Map<String, int> _rang = {};
   List<BoardElement> _reihe = const [];
 
+  /// Stand aus der Datenbank.
+  List<BoardElement> _basis = const [];
+
+  /// Live-Vorschau beim Ziehen: ersetzt Elemente, bis losgelassen wird.
+  Map<String, BoardElement> _vorschau = const {};
+
   /// Erhöht sich bei jeder Änderung (für Zwischenspeicher der Zeichnung).
   int stand = 0;
 
@@ -69,8 +75,39 @@ class Szene {
   BoardElement? element(String id) => _elemente[id];
   bool get leer => _reihe.isEmpty;
 
-  /// Übernimmt die neue Liste (von unten nach oben sortiert).
+  /// Übernimmt die neue Liste aus der Datenbank (von unten nach oben
+  /// sortiert). Eine laufende Vorschau bleibt obenauf.
   void aktualisieren(List<BoardElement> liste) {
+    _basis = liste;
+    if (_halten) {
+      _halten = false;
+      _vorschau = const {};
+    }
+    _anwenden();
+  }
+
+  /// Zeigt [elemente] statt der gespeicherten Fassung (beim Ziehen).
+  void vorschau(Iterable<BoardElement> elemente) {
+    _vorschau = {for (final e in elemente) e.id: e};
+    _anwenden();
+  }
+
+  void vorschauEnde() {
+    _halten = false;
+    if (_vorschau.isEmpty) return;
+    _vorschau = const {};
+    _anwenden();
+  }
+
+  /// Vorschau stehen lassen, bis der nächste Stand aus der Datenbank kommt
+  /// (sonst springt ein losgelassenes Element kurz zurück).
+  void vorschauBisZumNaechstenStand() => _halten = true;
+  bool _halten = false;
+
+  void _anwenden() {
+    final liste = _vorschau.isEmpty
+        ? _basis
+        : [for (final e in _basis) _vorschau[e.id] ?? e];
     final neu = {for (final e in liste) e.id: e};
     for (final id in _elemente.keys.toList()) {
       if (!neu.containsKey(id)) {
@@ -112,6 +149,26 @@ class Szene {
     }
     return bestes;
   }
+
+  /// Gespeicherte Fassung eines Elements (ohne Vorschau).
+  BoardElement? gespeichert(String id) =>
+      _basis.where((e) => e.id == id).firstOrNull;
+
+  /// Elemente, deren Umriss ganz in [bereich] liegt (Lasso).
+  List<BoardElement> innerhalb(Rect bereich) => [
+    for (final id in _index.suchen(bereich))
+      if (_rechteckEnthaelt(bereich, _elemente[id]!.umriss)) _elemente[id]!,
+  ];
+
+  static bool _rechteckEnthaelt(Rect a, Rect b) =>
+      a.left <= b.left &&
+      a.top <= b.top &&
+      a.right >= b.right &&
+      a.bottom >= b.bottom;
+
+  /// Oberster und unterster Reihenfolge-Schlüssel.
+  String? get obersterSchluessel => _reihe.lastOrNull?.reihenfolge;
+  String? get untersterSchluessel => _reihe.firstOrNull?.reihenfolge;
 
   /// Umriss aller Elemente (für „Alles zeigen“), oder null.
   Rect? get gesamt {

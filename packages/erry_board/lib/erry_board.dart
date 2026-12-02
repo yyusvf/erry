@@ -9,3 +9,8 @@ export 'src/maler.dart';
 export 'src/szene.dart';
 export 'src/text_bearbeiter.dart';
 export 'src/werkzeug.dart';
+export 'src/bearbeiten.dart';
+export 'src/auswahl.dart';
+export 'src/auswahl_maler.dart';
+export 'src/bedienung.dart';
+export 'src/befehle.dart';

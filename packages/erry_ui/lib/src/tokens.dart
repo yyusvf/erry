@@ -160,6 +160,17 @@ abstract final class ErryBoard {
   static const Size ellipseGroesse = Size(140, 140);
   static const double linieLaenge = 160;
 
+  /// Auswahl (STIL.md, 9): Rahmen, Saum, Griffe, Drehgriff.
+  static const double auswahlRahmen = 1.25;
+  static const double auswahlSaum = 2;
+  static const double griff = 8;
+  static const double griffRadius = 2;
+  static const double drehgriffAbstand = 20;
+  static const double drehgriff = 10;
+
+  /// Lasso: Rahmen 1 gestrichelt, Füllung `auswahl` mit 4 %.
+  static const double lassoFuellung = 0.04;
+
   /// Kleiner gezogen zählt als Klick.
   static const double aufziehenMin = 8;
 }

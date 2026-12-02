@@ -8,6 +8,10 @@ import 'package:flutter/widgets.dart';
 
 import 'package:erry_core/erry_core.dart';
 
+import 'auswahl.dart';
+import 'auswahl_maler.dart';
+import 'bedienung.dart';
+import 'befehle.dart';
 import 'kamera.dart';
 import 'maler.dart';
 import 'szene.dart';
@@ -28,8 +32,24 @@ class BoardAnsicht extends StatefulWidget {
     this.onAufgezogen,
     this.ohneText,
     this.ueberlagerung,
+    this.auswahl,
+    this.seiteId,
+    this.onOperation,
+    this.onEscape,
     super.key,
   });
+
+  /// Auswahl; ohne sie ist das Board nur zum Ansehen.
+  final Auswahl? auswahl;
+
+  /// Seite, auf die eingefügt wird.
+  final String? seiteId;
+
+  /// Eine fertige Änderung (Verschieben, Löschen, Einfügen …) zum Speichern.
+  final void Function(BoardOperation op)? onOperation;
+
+  /// Escape ohne Auswahl (z. B. zurück zum Auswahl-Werkzeug).
+  final VoidCallback? onEscape;
 
   final Szene szene;
   final Kamera kamera;
@@ -82,6 +102,110 @@ class BoardAnsichtState extends State<BoardAnsicht>
   /// Vorschau beim Aufziehen (Board-Koordinaten).
   final _vorschau = ValueNotifier<(Offset, Offset)?>(null);
 
+  AuswahlBedienung? _bedienung;
+  MouseCursor _zeiger = MouseCursor.defer;
+
+  /// Zwischenablage für Board-Elemente (für alle Boards dieser Sitzung).
+  static List<BoardElement> _ablage = const [];
+  static int _eingefuegt = 0;
+
+  AuswahlBedienung? get _b {
+    final a = widget.auswahl;
+    if (a == null) return null;
+    final b = _bedienung;
+    if (b != null && b.auswahl == a && b.szene == widget.szene) return b;
+    return _bedienung = AuswahlBedienung(widget.szene, a, widget.kamera);
+  }
+
+  bool get _umschalt => HardwareKeyboard.instance.isShiftPressed;
+
+  void _op(BoardOperation? op) {
+    if (op == null || op.leer) return;
+    widget.onOperation?.call(op);
+  }
+
+  // Befehle auf der Auswahl ---------------------------------------------------
+
+  Set<String> get _ids => widget.auswahl?.ids ?? const {};
+
+  void loeschen() {
+    if (_ids.isEmpty) return;
+    _op(BoardBefehle.loeschen(widget.szene, _ids));
+    widget.auswahl!.leeren();
+  }
+
+  void duplizieren() {
+    final seite = widget.seiteId;
+    if (_ids.isEmpty || seite == null) return;
+    final (op, neu) = BoardBefehle.duplizieren(
+      widget.szene,
+      _ids,
+      seiteId: seite,
+    );
+    _op(op);
+    widget.auswahl!.setzen(neu);
+  }
+
+  void kopieren({bool ausschneiden = false}) {
+    if (_ids.isEmpty) return;
+    _ablage = [
+      for (final e in widget.szene.elemente)
+        if (_ids.contains(e.id)) e,
+    ];
+    _eingefuegt = 0;
+    // Texte zusätzlich als normaler Text, z. B. für andere Programme.
+    final text = _ablage
+        .map((e) => e.inhalt)
+        .where(
+          (t) =>
+              t.isNotEmpty &&
+              !const ['rechteck', 'ellipse', 'linie'].contains(t),
+        )
+        .join('\n\n');
+    if (text.isNotEmpty) Clipboard.setData(ClipboardData(text: text));
+    if (ausschneiden) loeschen();
+  }
+
+  void einfuegen() {
+    final seite = widget.seiteId;
+    if (_ablage.isEmpty || seite == null) return;
+    _eingefuegt++;
+    final (op, neu) = BoardBefehle.kopien(
+      widget.szene,
+      _ablage,
+      seiteId: seite,
+      versatz: Offset(16.0 * _eingefuegt, 16.0 * _eingefuegt),
+      name: 'Einfügen',
+    );
+    _op(op);
+    widget.auswahl?.setzen(neu);
+  }
+
+  void allesAuswaehlen() =>
+      widget.auswahl?.setzen([for (final e in widget.szene.elemente) e.id]);
+
+  void schubsen(Offset richtung) {
+    if (_ids.isEmpty) return;
+    final schritt = _umschalt ? 10.0 : 1.0;
+    _op(BoardBefehle.verschieben(widget.szene, _ids, richtung * schritt));
+  }
+
+  void escape() {
+    if (_ids.isNotEmpty) {
+      widget.auswahl!.leeren();
+    } else {
+      widget.onEscape?.call();
+    }
+  }
+
+  void _hover(PointerHoverEvent e) {
+    final b = _b;
+    final neu = b == null || widget.werkzeug != Werkzeug.auswahl
+        ? MouseCursor.defer
+        : AuswahlBedienung.zeigerFuer(b.griffAmPunkt(e.localPosition));
+    if (neu != _zeiger) setState(() => _zeiger = neu);
+  }
+
   /// Ab dieser Bewegung (Bildschirm) ist es kein Klick mehr.
   static const _klickSpiel = 4.0;
 
@@ -108,6 +232,9 @@ class BoardAnsichtState extends State<BoardAnsicht>
     if (!_fokus.hasPrimaryFocus) _fokus.requestFocus();
     _druckStart = e.localPosition;
     _bewegt = false;
+    if (widget.werkzeug == Werkzeug.auswahl && widget.ohneText == null) {
+      _b?.druck(e.localPosition, umschalt: _umschalt);
+    }
   }
 
   void _bewegung(PointerMoveEvent e) {
@@ -120,8 +247,11 @@ class BoardAnsichtState extends State<BoardAnsicht>
     final s = _druckStart;
     if (s == null) return;
     if ((e.localPosition - s).distance > _klickSpiel) _bewegt = true;
-    if (_bewegt && widget.werkzeug != Werkzeug.auswahl) {
+    if (!_bewegt) return;
+    if (widget.werkzeug != Werkzeug.auswahl) {
       _vorschau.value = (_k.bildZuWelt(s), _k.bildZuWelt(e.localPosition));
+    } else {
+      _b?.bewegung(e.localPosition, umschalt: _umschalt);
     }
   }
 
@@ -132,6 +262,9 @@ class BoardAnsichtState extends State<BoardAnsicht>
     _vorschau.value = null;
     if (s == null) return;
     final welt = _k.bildZuWelt(e.localPosition);
+    if (widget.werkzeug == Werkzeug.auswahl) {
+      _op(_b?.los(bewegt: _bewegt));
+    }
     if (_bewegt) {
       if (widget.werkzeug != Werkzeug.auswahl) {
         widget.onAufgezogen?.call(_k.bildZuWelt(s), welt);
@@ -153,6 +286,7 @@ class BoardAnsichtState extends State<BoardAnsicht>
   }
 
   void _abbruch() {
+    _b?.abbrechen();
     _ziehen = null;
     _druckStart = null;
     _vorschau.value = null;
@@ -262,6 +396,29 @@ class BoardAnsichtState extends State<BoardAnsicht>
         taste(LogicalKeyboardKey.digit0): zoom100,
         const SingleActivator(LogicalKeyboardKey.digit1, shift: true):
             allesZeigen,
+        if (widget.auswahl != null && widget.ohneText == null) ...{
+          const SingleActivator(LogicalKeyboardKey.backspace): loeschen,
+          const SingleActivator(LogicalKeyboardKey.delete): loeschen,
+          taste(LogicalKeyboardKey.keyD): duplizieren,
+          taste(LogicalKeyboardKey.keyC): kopieren,
+          taste(LogicalKeyboardKey.keyX): () => kopieren(ausschneiden: true),
+          taste(LogicalKeyboardKey.keyV): einfuegen,
+          taste(LogicalKeyboardKey.keyA): allesAuswaehlen,
+          taste(LogicalKeyboardKey.keyF, shift: true): () =>
+              _op(BoardBefehle.nachVorne(widget.szene, _ids)),
+          taste(LogicalKeyboardKey.keyB, shift: true): () =>
+              _op(BoardBefehle.nachHinten(widget.szene, _ids)),
+          const SingleActivator(LogicalKeyboardKey.escape): escape,
+          for (final (k, r) in [
+            (LogicalKeyboardKey.arrowLeft, const Offset(-1, 0)),
+            (LogicalKeyboardKey.arrowRight, const Offset(1, 0)),
+            (LogicalKeyboardKey.arrowUp, const Offset(0, -1)),
+            (LogicalKeyboardKey.arrowDown, const Offset(0, 1)),
+          ]) ...{
+            SingleActivator(k): () => schubsen(r),
+            SingleActivator(k, shift: true): () => schubsen(r),
+          },
+        },
       },
       child: Focus(
         focusNode: _fokus,
@@ -269,76 +426,92 @@ class BoardAnsichtState extends State<BoardAnsicht>
         child: LayoutBuilder(
           builder: (context, g) {
             _groesse = g.biggest;
-            return Listener(
-              onPointerSignal: _signal,
-              onPointerPanZoomStart: (_) {
-                _animation.stop();
-                _letzteSkalierung = 1;
-              },
-              onPointerPanZoomUpdate: _panZoom,
-              onPointerDown: _druck,
-              onPointerMove: _bewegung,
-              onPointerUp: _los,
-              onPointerCancel: (_) => _abbruch(),
-              child: RawGestureDetector(
-                gestures: {
-                  // Touch: ein Finger verschiebt, zwei zoomen.
-                  ScaleGestureRecognizer:
-                      GestureRecognizerFactoryWithHandlers<
-                        ScaleGestureRecognizer
-                      >(
-                        () => ScaleGestureRecognizer(
-                          supportedDevices: {PointerDeviceKind.touch},
-                        ),
-                        (r) => r
-                          ..onStart = (_) {
-                            _animation.stop();
-                            _letzteSkalierung = 1;
-                          }
-                          ..onUpdate = (d) {
-                            // Mit Anlege-Werkzeug zieht ein Finger auf
-                            // statt zu verschieben.
-                            if (d.pointerCount < 2 &&
-                                widget.werkzeug != Werkzeug.auswahl) {
-                              return;
-                            }
-                            final f = d.scale / _letzteSkalierung;
-                            _letzteSkalierung = d.scale;
-                            if ((f - 1).abs() > 0.0001) {
-                              _k.zoomUm(d.localFocalPoint, f);
-                            }
-                            _k.schieben(d.focalPointDelta);
-                          },
-                      ),
+            return MouseRegion(
+              cursor: _zeiger,
+              onHover: _hover,
+              child: Listener(
+                onPointerSignal: _signal,
+                onPointerPanZoomStart: (_) {
+                  _animation.stop();
+                  _letzteSkalierung = 1;
                 },
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    RepaintBoundary(
-                      child: CustomPaint(
-                        painter: BoardMaler(
-                          szene: widget.szene,
-                          kamera: _k,
-                          farben: c,
-                          texte: _texte,
-                          raster: widget.raster,
-                          ohneText: widget.ohneText,
+                onPointerPanZoomUpdate: _panZoom,
+                onPointerDown: _druck,
+                onPointerMove: _bewegung,
+                onPointerUp: _los,
+                onPointerCancel: (_) => _abbruch(),
+                child: RawGestureDetector(
+                  gestures: {
+                    // Touch: ein Finger verschiebt, zwei zoomen.
+                    ScaleGestureRecognizer:
+                        GestureRecognizerFactoryWithHandlers<
+                          ScaleGestureRecognizer
+                        >(
+                          () => ScaleGestureRecognizer(
+                            supportedDevices: {PointerDeviceKind.touch},
+                          ),
+                          (r) => r
+                            ..onStart = (_) {
+                              _animation.stop();
+                              _letzteSkalierung = 1;
+                            }
+                            ..onUpdate = (d) {
+                              // Mit Anlege-Werkzeug zieht ein Finger auf
+                              // statt zu verschieben.
+                              if (d.pointerCount < 2 &&
+                                  widget.werkzeug != Werkzeug.auswahl) {
+                                return;
+                              }
+                              final f = d.scale / _letzteSkalierung;
+                              _letzteSkalierung = d.scale;
+                              if ((f - 1).abs() > 0.0001) {
+                                _k.zoomUm(d.localFocalPoint, f);
+                              }
+                              _k.schieben(d.focalPointDelta);
+                            },
+                        ),
+                  },
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      RepaintBoundary(
+                        child: CustomPaint(
+                          painter: BoardMaler(
+                            szene: widget.szene,
+                            kamera: _k,
+                            farben: c,
+                            texte: _texte,
+                            raster: widget.raster,
+                            ohneText: widget.ohneText,
+                          ),
                         ),
                       ),
-                    ),
-                    // Leichte Schicht darüber: Vorschau beim Aufziehen.
-                    IgnorePointer(
-                      child: CustomPaint(
-                        painter: _VorschauMaler(
-                          vorschau: _vorschau,
-                          kamera: _k,
-                          werkzeug: widget.werkzeug,
-                          farbe: c.auswahl,
+                      // Leichte Schicht darüber: Vorschau beim Aufziehen.
+                      IgnorePointer(
+                        child: CustomPaint(
+                          painter: _VorschauMaler(
+                            vorschau: _vorschau,
+                            kamera: _k,
+                            werkzeug: widget.werkzeug,
+                            farbe: c.auswahl,
+                          ),
                         ),
                       ),
-                    ),
-                    ?widget.ueberlagerung,
-                  ],
+                      if (widget.auswahl case final a?)
+                        IgnorePointer(
+                          child: CustomPaint(
+                            painter: AuswahlMaler(
+                              szene: widget.szene,
+                              auswahl: a,
+                              kamera: _k,
+                              farben: c,
+                              griffe: widget.ohneText == null,
+                            ),
+                          ),
+                        ),
+                      ?widget.ueberlagerung,
+                    ],
+                  ),
                 ),
               ),
             );

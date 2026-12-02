@@ -4,12 +4,14 @@ import 'dart:ui' as ui;
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:erry/beispiel.dart';
+import 'package:erry_board/erry_board.dart';
 import 'package:erry/dienste.dart';
 import 'package:erry/main.dart';
 import 'package:erry/navigation.dart';
 import 'package:erry_core/erry_core.dart';
 import 'package:erry_data/erry_data.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -198,6 +200,19 @@ void main() {
     await warten(t);
     await warten(t);
     await bild(t, k, 'board');
+
+    // Eine Notiz auswählen: Rahmen, Griffe, Drehgriff.
+    final ansicht = find.byType(BoardAnsicht);
+    final kam = t.widget<BoardAnsicht>(ansicht).kamera;
+    await t.tapAt(
+      t.getTopLeft(ansicht) + kam.weltZuBild(const Offset(350, 535)),
+      kind: PointerDeviceKind.mouse,
+    );
+    await warten(t);
+    await warten(t);
+    await bild(t, k, 'board_auswahl');
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await warten(t);
 
     nav.seiteOeffnen(
       e3.id,

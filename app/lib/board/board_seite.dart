@@ -28,6 +28,7 @@ class _BoardSeiteState extends State<BoardSeite> {
   final _kamera = Kamera();
   final _ansicht = GlobalKey<BoardAnsichtState>();
   final _verlauf = Verlauf();
+  final _auswahl = Auswahl();
   StreamSubscription<List<BoardElement>>? _abo;
   bool _geladen = false;
   Werkzeug _werkzeug = Werkzeug.auswahl;
@@ -48,6 +49,8 @@ class _BoardSeiteState extends State<BoardSeite> {
       if (!mounted) return;
       setState(() {
         _szene.aktualisieren(liste);
+        // Gelöschtes (auch von anderen Geräten) aus der Auswahl nehmen.
+        _auswahl.bereinigen((id) => _szene.element(id) != null);
         final neu = _bearbeitenSobaldDa;
         if (neu != null && _szene.element(neu) != null) {
           _bearbeitet = neu;
@@ -78,6 +81,7 @@ class _BoardSeiteState extends State<BoardSeite> {
   void dispose() {
     _abo?.cancel();
     _kamera.dispose();
+    _auswahl.dispose();
     super.dispose();
   }
 
@@ -126,6 +130,7 @@ class _BoardSeiteState extends State<BoardSeite> {
       }
     });
     await _ausfuehren(BoardOperation.anlegen([e], jetzt: DateTime.now()));
+    _auswahl.setzen({e.id});
   }
 
   void _tippen(Offset welt, BoardElement? treffer) {
@@ -208,8 +213,6 @@ class _BoardSeiteState extends State<BoardSeite> {
           taste(LogicalKeyboardKey.keyZ, shift: true): _vor,
           const SingleActivator(LogicalKeyboardKey.keyV): () =>
               werkzeug(Werkzeug.auswahl),
-          const SingleActivator(LogicalKeyboardKey.escape): () =>
-              werkzeug(Werkzeug.auswahl),
           const SingleActivator(LogicalKeyboardKey.keyT): () =>
               werkzeug(Werkzeug.text),
           const SingleActivator(LogicalKeyboardKey.keyN): () =>
@@ -238,6 +241,10 @@ class _BoardSeiteState extends State<BoardSeite> {
                 onDoppelTippen: _doppelTippen,
                 onAufgezogen: _aufgezogen,
                 ohneText: _bearbeitet,
+                auswahl: _auswahl,
+                seiteId: widget.seiteId,
+                onOperation: (op) => unawaited(_ausfuehren(op)),
+                onEscape: () => werkzeug(Werkzeug.auswahl),
                 ueberlagerung: bearbeitet == null
                     ? null
                     : TextBearbeiter(

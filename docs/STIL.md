@@ -184,7 +184,7 @@ Board-Elemente folgen nicht diesen Radien, sondern den Board-Standards (KONZEPT.
 
 - **Fläche:** `flaeche` mit Punkt-Raster (`raster`) alle 22, pro Seite abschaltbar. Beim Herauszoomen wird das Raster ausgedünnt, damit es nicht flimmert.
 - **Auswahl:** Rahmen 1,25 in `auswahl` mit 2 `halo` außen herum. So ist er auf hellen und dunklen Bildern gleich gut sichtbar.
-- **Griffe:** 8 × 8, Radius 2, weiß gefüllt, Rand 1,25 in `auswahl`. Der Drehgriff ist rund und sitzt über der Oberkante.
+- **Griffe:** 8 × 8, Radius 2, weiß gefüllt, Rand 1,25 in `auswahl`. Der Drehgriff ist rund (10), sitzt 20 über der Oberkante und hat dieselben Farben. Griffe bleiben auf dem Bildschirm gleich groß, egal wie gezoomt ist. Bei Mehrfachauswahl hat jedes Element einen dünnen Rahmen (1 ohne Saum) und die Gruppe die Griffe.
 - **Lasso (Mehrfachauswahl):** Rahmen 1 gestrichelt in `auswahl`, Füllung `auswahl` 4 %.
 - **Hilfslinien beim Einrasten:** 1 in `auswahl` mit `halo`. Abstandsmaße erscheinen als kleine Glas-Chips mit der Zahl in 11 px.
 - **Werkzeugpalette:** Glas, unten mittig über dem Board, 16 vom unteren Rand.
