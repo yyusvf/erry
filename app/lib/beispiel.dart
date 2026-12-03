@@ -1,6 +1,7 @@
 import 'package:erry_core/erry_core.dart';
 import 'package:erry_data/erry_data.dart';
 
+import 'board/beispiel_pdf.dart';
 import 'board/material_bilder.dart';
 import 'datum.dart';
 
@@ -216,6 +217,7 @@ Future<void> _moodboard(ErryDaten daten, String seite, DateTime jetzt) async {
   final terrazzo = await bild('terrazzo', 1260, 900);
   final eiche = await bild('eiche', 780, 900);
   final boucle = await bild('boucle', 900, 900);
+  final grundriss = await daten.dateiAblegen(grundrissPdf(), 'pdf');
   BoardElement e(
     ElementArt art,
     double x,
@@ -292,6 +294,16 @@ Future<void> _moodboard(ErryDaten daten, String seite, DateTime jetzt) async {
         datei: boucle,
       ),
       e(
+        ElementArt.pdf,
+        1060,
+        130,
+        421,
+        297.5,
+        inhalt: 'Grundriss Lobby',
+        datei: grundriss,
+        stil: const {'seite': 0},
+      ),
+      e(
         ElementArt.notiz,
         0,
         460,
@@ -343,7 +355,7 @@ Future<void> _moodboard(ErryDaten daten, String seite, DateTime jetzt) async {
         500,
         260,
         48,
-        inhalt: 'Eigene Bilder: hineinziehen, einfügen oder B',
+        inhalt: 'Eigene Bilder und PDFs: hineinziehen, einfügen oder B',
         stil: const {'schriftGroesse': 15, 'textFarbe': '#8D8D95'},
       ),
     ], jetzt: jetzt),

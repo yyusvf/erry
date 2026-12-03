@@ -15,6 +15,7 @@ import 'auswahl_maler.dart';
 import 'bedienung.dart';
 import 'befehle.dart';
 import 'bilder.dart';
+import 'pdf_seiten.dart';
 import 'kamera.dart';
 import 'maler.dart';
 import 'szene.dart';
@@ -40,6 +41,7 @@ class BoardAnsicht extends StatefulWidget {
     this.onOperation,
     this.onEscape,
     this.bilder,
+    this.pdfs,
     this.onSystemEinfuegen,
     super.key,
   });
@@ -58,6 +60,9 @@ class BoardAnsicht extends StatefulWidget {
 
   /// Dekodierte Bilder für den Maler.
   final BildSpeicher? bilder;
+
+  /// Gerenderte PDF-Seiten für den Maler.
+  final PdfSpeicher? pdfs;
 
   /// ⌘V: Die App schaut zuerst in die Zwischenablage des Systems (Bilder,
   /// Dateien). Gibt sie `true` zurück, hat sie eingefügt; sonst werden
@@ -582,6 +587,7 @@ class BoardAnsichtState extends State<BoardAnsicht>
                               raster: widget.raster,
                               ohneText: widget.ohneText,
                               bilder: widget.bilder,
+                              pdfs: widget.pdfs,
                               pixelDichte: MediaQuery.devicePixelRatioOf(
                                 context,
                               ),

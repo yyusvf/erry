@@ -98,8 +98,11 @@ class AuswahlBedienung {
                 e,
                 g,
                 welt,
-                // Bilder bleiben proportional, außer mit Umschalt.
-                proportional: e.art == ElementArt.bild ? !umschalt : umschalt,
+                // Bilder und PDFs bleiben proportional, außer mit Umschalt.
+                proportional:
+                    e.art == ElementArt.bild || e.art == ElementArt.pdf
+                    ? !umschalt
+                    : umschalt,
               ),
             ),
           ]);

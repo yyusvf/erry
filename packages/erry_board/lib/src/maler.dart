@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import 'bilder.dart';
 import 'kamera.dart';
+import 'pdf_seiten.dart';
 import 'szene.dart';
 import 'werkzeug.dart';
 
@@ -56,11 +57,10 @@ class BoardMaler extends CustomPainter {
     this.raster = true,
     this.ohneText,
     this.bilder,
+    this.pdfs,
     this.pixelDichte = 1,
   }) : _stand = szene.stand,
-       super(
-         repaint: bilder == null ? kamera : Listenable.merge([kamera, bilder]),
-       );
+       super(repaint: Listenable.merge([kamera, bilder, pdfs]));
 
   final Szene szene;
   final Kamera kamera;
@@ -70,6 +70,9 @@ class BoardMaler extends CustomPainter {
 
   /// Dekodierte Bilder in Detailstufen; ohne: Bilder als Fläche.
   final BildSpeicher? bilder;
+
+  /// Gerenderte PDF-Seiten (ganz oder in Kacheln); ohne: leeres Papier.
+  final PdfSpeicher? pdfs;
 
   /// Bildschirmpixel pro Punkt (Retina 2), für die passende Bildstufe.
   final double pixelDichte;
@@ -86,8 +89,10 @@ class BoardMaler extends CustomPainter {
     canvas.drawRect(Offset.zero & size, Paint()..color = farben.flaeche);
     if (raster) _raster(canvas, size);
     bilder?.neuesBild();
+    pdfs?.neuesBild();
     final z = kamera.zoom;
-    final sichtbar = szene.sichtbar(kamera.sichtbar(size));
+    final welt = kamera.sichtbar(size);
+    final sichtbar = szene.sichtbar(welt);
     zuletztGezeichnet = sichtbar.length;
     canvas
       ..save()
@@ -112,8 +117,7 @@ class BoardMaler extends CustomPainter {
         case ElementArt.bild:
           _bild(canvas, e, z);
         case ElementArt.pdf:
-          // PDFs kommen in Schritt 6.
-          canvas.drawRect(e.rechteck, Paint()..color = farben.hover);
+          _pdf(canvas, e, z, welt);
       }
       if (e.drehung != 0) canvas.restore();
     }
@@ -137,6 +141,26 @@ class BoardMaler extends CustomPainter {
       Paint()
         ..filterQuality = FilterQuality.medium
         ..isAntiAlias = true,
+    );
+  }
+
+  /// PDF-Seite: weißes Papier mit Haarlinie, darauf die Seite (STIL.md, 9).
+  void _pdf(Canvas canvas, BoardElement e, double z, Rect welt) {
+    final r = e.rechteck;
+    canvas.drawRect(r, Paint()..color = ErryBoard.pdfPapier);
+    pdfs?.zeichnen(
+      canvas,
+      e,
+      zoom: z,
+      pixelDichte: pixelDichte,
+      sichtbar: welt,
+    );
+    canvas.drawRect(
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1 / z
+        ..color = farben.linie,
     );
   }
 
@@ -253,6 +277,7 @@ class BoardMaler extends CustomPainter {
       alt.raster != raster ||
       alt.ohneText != ohneText ||
       alt.bilder != bilder ||
+      alt.pdfs != pdfs ||
       alt.pixelDichte != pixelDichte ||
       alt._stand != _stand;
 

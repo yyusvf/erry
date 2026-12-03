@@ -194,6 +194,7 @@ Board-Elemente folgen nicht diesen Radien, sondern den Board-Standards (KONZEPT.
 - **Text auf dem Board:** Inter 17, `text-1`. **Formen:** Rahmen 1,5 in `text-2`, keine Füllung.
 - **Standardgrößen beim Anlegen per Klick:** Text 240 breit (Höhe wächst mit dem Text), Notiz 200 × 200, Rechteck 160 × 120, Ellipse 140 × 140, Linie 160 lang. Wer zieht, bestimmt die Größe selbst; kleiner als 8 zählt als Klick.
 - **Bilder:** beim Hinzufügen längere Seite höchstens 480 (kleinere Bilder in ihrer Pixelgröße), mehrere nebeneinander mit 16 Abstand, mittig am Ablageort bzw. in der Mitte der Ansicht. Ecken eckig, keine Rahmen. Solange ein Bild lädt oder fehlt, eine Fläche in `hover`. Größe ändern bleibt proportional, mit ⇧ frei.
+- **PDF-Seiten:** weißes Papier (#FFFFFF, auch im Dunkelmodus, weil es Inhalt ist) mit Haarlinie in `linie`. Längere Seite beim Hinzufügen höchstens 842 (A4 hoch), kleinere Seiten in ihrer Größe; mehrere Seiten nebeneinander mit 16 Abstand. Größe ändern bleibt proportional, mit ⇧ frei. Beim Hineinzoomen werden sichtbare Teile scharf nachgerendert.
 - **Vorschau beim Aufziehen:** Rahmen 1 gestrichelt in `auswahl` (wie das Lasso).
 - **Textfeld beim Bearbeiten:** liegt exakt auf dem Element, gleiche Schrift; Cursor 2 in `text-1`, Markierung `markierung`.
 - Board-Inhalte sind Inhalte, nicht Oberfläche: Sie dürfen farbig sein (Abschnitt 5 gilt für die Oberfläche).

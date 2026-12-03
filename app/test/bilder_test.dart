@@ -202,8 +202,17 @@ void main() {
     // Bilder werden im Hintergrund in echter Zeit dekodiert.
     final ansichtW = t.widget<BoardAnsicht>(find.byType(BoardAnsicht));
     final speicher = ansichtW.bilder!;
-    final dateien = [for (final e in ansichtW.szene.elemente) ?e.datei];
+    final dateien = [
+      for (final e in ansichtW.szene.elemente)
+        if (e.art == ElementArt.bild) ?e.datei,
+    ];
     expect(dateien, hasLength(3));
+    // Das Grundriss-PDF liegt daneben (gerendert wird es nur in der App,
+    // im Test fehlt die PDF-Bibliothek).
+    expect(
+      ansichtW.szene.elemente.where((e) => e.art == ElementArt.pdf),
+      hasLength(1),
+    );
     await t.runAsync(() async {
       for (var i = 0; i < 100; i++) {
         final da = [for (final d in dateien) ?speicher.bild(d, 4000)];

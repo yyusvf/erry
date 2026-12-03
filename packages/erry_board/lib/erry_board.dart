@@ -15,3 +15,5 @@ export 'src/auswahl_maler.dart';
 export 'src/bedienung.dart';
 export 'src/befehle.dart';
 export 'src/bilder.dart';
+export 'src/grafik_speicher.dart';
+export 'src/pdf_seiten.dart';

@@ -13,6 +13,7 @@ import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 
 import 'bilder_holen.dart';
+import 'pdf_quelle.dart';
 
 /// Eine Board-Seite im Arbeitsmodus (PHASE-2.md): Elemente aus der
 /// Datenbank, gezeichnet von der Board-Engine, mit Werkzeugpalette,
@@ -39,6 +40,13 @@ class _BoardSeiteState extends State<BoardSeite> {
   late final _bilder = BildSpeicher(
     laden: _daten.dateiLesen,
     budget: (Platform.isIOS ? 96 : 256) * 1024 * 1024,
+  );
+
+  /// PDF-Seiten und -Kacheln (PHASE-2.md, Schritt 6).
+  late final _pdfQuelle = PdfQuelle(_daten.dateiLesen);
+  late final _pdfs = PdfSpeicher(
+    rendern: _pdfQuelle.rendern,
+    budget: (Platform.isIOS ? 64 : 192) * 1024 * 1024,
   );
 
   StreamSubscription<List<BoardElement>>? _abo;
@@ -95,6 +103,8 @@ class _BoardSeiteState extends State<BoardSeite> {
     _kamera.dispose();
     _auswahl.dispose();
     _bilder.dispose();
+    _pdfs.dispose();
+    _pdfQuelle.schliessen();
     super.dispose();
   }
 
@@ -146,12 +156,87 @@ class _BoardSeiteState extends State<BoardSeite> {
     _auswahl.setzen({e.id});
   }
 
-  /// Legt Bilder aufs Board, nebeneinander mittig um [mitte] (Board-
-  /// Koordinaten; ohne: Mitte der Ansicht). Ein Schritt zum Rückgängig-
-  /// machen. Gibt zurück, ob etwas hinzukam.
-  Future<bool> _bilderHinzufuegen(List<RohBild> roh, {Offset? mitte}) async {
-    final fertig = [for (final r in roh) ?await bildVorbereiten(r)];
-    if (fertig.isEmpty || !mounted) return false;
+  /// Legt Bilder und PDF-Seiten aufs Board, nebeneinander mittig um
+  /// [mitte] (Board-Koordinaten; ohne: Mitte der Ansicht). Ein Schritt zum
+  /// Rückgängigmachen. Gibt zurück, ob etwas hinzukam.
+  Future<bool> _dateienHinzufuegen(List<RohDatei> roh, {Offset? mitte}) async {
+    // Jedes Stück: Größe auf dem Board und wie das Element entsteht.
+    final stuecke =
+        <(Size, Future<BoardElement> Function(double x, double y, String r))>[];
+    for (final r in roh) {
+      if (PdfQuelle.istPdf(r.inhalt, r.name)) {
+        final seiten = await PdfQuelle.seiten(r.inhalt);
+        if (seiten == null || seiten.isEmpty || !mounted) continue;
+        var anzahl = 1;
+        if (seiten.length > 1) {
+          final alle = await _seitenFragen(r.name, seiten.length);
+          if (alle == null) continue;
+          if (alle) anzahl = seiten.length;
+        }
+        final datei = await _daten.dateiAblegen(r.inhalt, 'pdf');
+        final name = r.name.toLowerCase().endsWith('.pdf')
+            ? r.name.substring(0, r.name.length - 4)
+            : r.name;
+        for (var i = 0; i < anzahl; i++) {
+          final s = seiten[i];
+          // Längere Seite höchstens pdfGroesse, kleine Seiten in Punkten.
+          final f = math.min(
+            1.0,
+            ErryBoard.pdfGroesse / math.max(s.breite, s.hoehe),
+          );
+          final g = Size(s.breite * f, s.hoehe * f);
+          stuecke.add((
+            g,
+            (x, y, reihenfolge) async => BoardElement(
+              id: neueId(),
+              seiteId: widget.seiteId,
+              art: ElementArt.pdf,
+              x: x,
+              y: y,
+              breite: g.width,
+              hoehe: g.height,
+              reihenfolge: reihenfolge,
+              inhalt: anzahl > 1 ? '$name · Seite ${i + 1}' : name,
+              datei: datei,
+              stil: {'seite': i},
+            ),
+          ));
+        }
+        continue;
+      }
+      final b = await bildVorbereiten(r);
+      if (b == null) continue;
+      // Längere Seite höchstens bildGroesse, kleine Bilder in Pixelgröße.
+      final f = math.min(
+        1.0,
+        ErryBoard.bildGroesse / math.max(b.breite, b.hoehe),
+      );
+      final g = Size(b.breite * f, b.hoehe * f);
+      stuecke.add((
+        g,
+        (x, y, reihenfolge) async {
+          final datei = await _daten.dateiAblegen(b.inhalt, b.endung);
+          final original = b.original;
+          final originalDatei = original == null
+              ? null
+              : await _daten.dateiAblegen(original.inhalt, original.endung);
+          return BoardElement(
+            id: neueId(),
+            seiteId: widget.seiteId,
+            art: ElementArt.bild,
+            x: x,
+            y: y,
+            breite: g.width,
+            hoehe: g.height,
+            reihenfolge: reihenfolge,
+            inhalt: b.name,
+            datei: datei,
+            stil: {'original': ?originalDatei},
+          );
+        },
+      ));
+    }
+    if (stuecke.isEmpty || !mounted) return false;
     final box = context.findRenderObject() as RenderBox?;
     final ort =
         mitte ??
@@ -160,83 +245,95 @@ class _BoardSeiteState extends State<BoardSeite> {
               ? box.size.center(Offset.zero)
               : Offset.zero,
         );
-    // Größe: längere Seite höchstens bildGroesse, kleine Bilder in ihrer
-    // Pixelgröße.
-    final groessen = [
-      for (final b in fertig)
-        () {
-          final lang = math.max(b.breite, b.hoehe).toDouble();
-          final f = math.min(1.0, ErryBoard.bildGroesse / lang);
-          return Size(b.breite * f, b.hoehe * f);
-        }(),
-    ];
     final gesamt =
-        groessen.fold<double>(0, (s, g) => s + g.width) +
-        ErryBoard.bildAbstand * (groessen.length - 1);
+        stuecke.fold<double>(0, (s, t) => s + t.$1.width) +
+        ErryBoard.bildAbstand * (stuecke.length - 1);
     var x = ort.dx - gesamt / 2;
     var reihenfolge = await _daten.elementReihenfolgeOben(widget.seiteId);
     final neu = <BoardElement>[];
-    for (var i = 0; i < fertig.length; i++) {
-      final b = fertig[i];
-      final g = groessen[i];
-      final datei = await _daten.dateiAblegen(b.inhalt, b.endung);
-      final original = b.original;
-      final originalDatei = original == null
-          ? null
-          : await _daten.dateiAblegen(original.inhalt, original.endung);
-      neu.add(
-        BoardElement(
-          id: neueId(),
-          seiteId: widget.seiteId,
-          art: ElementArt.bild,
-          x: x,
-          y: ort.dy - g.height / 2,
-          breite: g.width,
-          hoehe: g.height,
-          reihenfolge: reihenfolge,
-          inhalt: b.name,
-          datei: datei,
-          stil: {'original': ?originalDatei},
-        ),
-      );
+    for (final (g, bauen) in stuecke) {
+      neu.add(await bauen(x, ort.dy - g.height / 2, reihenfolge));
       x += g.width + ErryBoard.bildAbstand;
       reihenfolge = zwischen(reihenfolge, null);
     }
     if (!mounted) return false;
     setState(() => _werkzeug = Werkzeug.auswahl);
+    final nurBilder = neu.every((e) => e.art == ElementArt.bild);
+    final nurPdf = neu.every((e) => e.art == ElementArt.pdf);
     await _ausfuehren(
       BoardOperation.anlegen(
         neu,
         jetzt: DateTime.now(),
-        name: neu.length == 1 ? 'Bild hinzufügen' : 'Bilder hinzufügen',
+        name: nurBilder
+            ? (neu.length == 1 ? 'Bild hinzufügen' : 'Bilder hinzufügen')
+            : nurPdf
+            ? 'PDF hinzufügen'
+            : 'Dateien hinzufügen',
       ),
     );
     _auswahl.setzen([for (final e in neu) e.id]);
     return true;
   }
 
+  /// Fragt bei PDFs mit mehreren Seiten: nur die erste (false) oder alle
+  /// nebeneinander (true)? Null: abgebrochen.
+  Future<bool?> _seitenFragen(
+    String name,
+    int anzahl,
+  ) => erryDialogZeigen<bool>(
+    context,
+    titel: 'PDF einfügen',
+    inhalt: (ctx, schliessen) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '„$name“ hat $anzahl Seiten.',
+          style: ErryText.oberflaeche.copyWith(color: ErryTheme.of(ctx).text1),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: ErrySpace.x6),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              ErryKnopf(label: 'Abbrechen', onTap: schliessen),
+              const SizedBox(width: ErrySpace.x2),
+              ErryKnopf(label: 'Erste Seite', onTap: () => schliessen(false)),
+              const SizedBox(width: ErrySpace.x2),
+              ErryKnopf(
+                label: 'Alle $anzahl Seiten',
+                aktiv: true,
+                onTap: () => schliessen(true),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
   Future<void> _bildAuswaehlen() async {
-    final roh = await bilderAuswaehlen();
-    if (roh.isNotEmpty) await _bilderHinzufuegen(roh);
+    final roh = await dateienAuswaehlen();
+    if (roh.isNotEmpty) await _dateienHinzufuegen(roh);
   }
 
   /// ⌘V: Bilder aus der Zwischenablage haben Vorrang vor kopierten
   /// Board-Elementen (Erry schreibt beim Kopieren immer Text hinein).
   Future<bool> _systemEinfuegen() async {
-    final roh = await bilderAusZwischenablage();
+    final roh = await dateienAusZwischenablage();
     if (roh.isEmpty) return false;
-    return _bilderHinzufuegen(roh);
+    return _dateienHinzufuegen(roh);
   }
 
   Future<void> _abgelegt(PerformDropEvent e) async {
     final mitte = _kamera.bildZuWelt(e.position.local);
-    final roh = <RohBild>[];
+    final roh = <RohDatei>[];
     for (final item in e.session.items) {
       final leser = item.dataReader;
       if (leser == null) continue;
-      if (await bildAus(leser) case final b?) roh.add(b);
+      if (await dateiAus(leser) case final b?) roh.add(b);
     }
-    if (roh.isNotEmpty) await _bilderHinzufuegen(roh, mitte: mitte);
+    if (roh.isNotEmpty) await _dateienHinzufuegen(roh, mitte: mitte);
   }
 
   /// Bilder aus Finder, Explorer oder Browser hineinziehen. In Widget-Tests
@@ -244,7 +341,7 @@ class _BoardSeiteState extends State<BoardSeite> {
   Widget _ablegbar(Widget kind) {
     if (Platform.environment.containsKey('FLUTTER_TEST')) return kind;
     return DropRegion(
-      formats: bildFormate,
+      formats: dateiFormate,
       hitTestBehavior: HitTestBehavior.opaque,
       onDropOver: (e) =>
           e.session.allowedOperations.contains(DropOperation.copy)
@@ -371,6 +468,7 @@ class _BoardSeiteState extends State<BoardSeite> {
                   onOperation: (op) => unawaited(_ausfuehren(op)),
                   onEscape: () => werkzeug(Werkzeug.auswahl),
                   bilder: _bilder,
+                  pdfs: _pdfs,
                   onSystemEinfuegen: _systemEinfuegen,
                   ueberlagerung: bearbeitet == null
                       ? null

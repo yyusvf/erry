@@ -10,8 +10,8 @@ import 'package:super_clipboard/super_clipboard.dart';
 
 /// Ein Bild, wie es von außen kommt: Bytes und Dateiname.
 @immutable
-class RohBild {
-  const RohBild(this.inhalt, this.name);
+class RohDatei {
+  const RohDatei(this.inhalt, this.name);
 
   final Uint8List inhalt;
   final String name;
@@ -43,12 +43,14 @@ class FertigesBild {
   final int hoehe;
 
   /// HEIC/TIFF-Original, wenn [inhalt] eine JPEG-Kopie ist.
-  final RohBild? original;
+  final RohDatei? original;
 }
 
 /// Formate, in denen Bilder aus Zwischenablage oder Drag & Drop kommen, in
 /// der bevorzugten Reihenfolge (PNG zuerst: Bildschirmfotos ohne Verlust).
 const _formate = <(SimpleFileFormat, String)>[
+  // PDF zuerst: Wer ein PDF kopiert, bekommt oft auch ein Vorschaubild mit.
+  (Formats.pdf, 'pdf'),
   (Formats.png, 'png'),
   (Formats.jpeg, 'jpg'),
   (Formats.heic, 'heic'),
@@ -59,15 +61,15 @@ const _formate = <(SimpleFileFormat, String)>[
   (Formats.bmp, 'bmp'),
 ];
 
-/// Was Drag & Drop anbieten soll.
-final List<DataFormat> bildFormate = [for (final (f, _) in _formate) f];
+/// Was Drag & Drop annehmen soll (Bilder und PDFs).
+final List<DataFormat> dateiFormate = [for (final (f, _) in _formate) f];
 
-/// Liest alle Bilder eines Eintrags der Zwischenablage oder eines
+/// Liest das Bild oder PDF eines Eintrags der Zwischenablage oder eines
 /// abgelegten Elements (Finder, Explorer, Browser).
-Future<RohBild?> bildAus(DataReader leser) async {
+Future<RohDatei?> dateiAus(DataReader leser) async {
   for (final (format, endung) in _formate) {
     if (!leser.canProvide(format)) continue;
-    final fertig = Completer<RohBild?>();
+    final fertig = Completer<RohDatei?>();
     final fortschritt = leser.getFile(
       format,
       (datei) async {
@@ -77,7 +79,7 @@ Future<RohBild?> bildAus(DataReader leser) async {
           if (!name.contains('.')) {
             name = '${name.isEmpty ? 'Bild' : name}.$endung';
           }
-          fertig.complete(RohBild(inhalt, name));
+          fertig.complete(RohDatei(inhalt, name));
         } on Object {
           fertig.complete(null);
         }
@@ -93,24 +95,25 @@ Future<RohBild?> bildAus(DataReader leser) async {
   return null;
 }
 
-/// Bilder aus der Zwischenablage des Systems (⌘V); leer, wenn keine darin
-/// sind.
-Future<List<RohBild>> bilderAusZwischenablage() async {
+/// Bilder und PDFs aus der Zwischenablage des Systems (⌘V); leer, wenn
+/// keine darin sind.
+Future<List<RohDatei>> dateienAusZwischenablage() async {
   final ablage = SystemClipboard.instance;
   if (ablage == null) return const [];
   try {
     final leser = await ablage.read();
-    return [for (final eintrag in leser.items) ?await bildAus(eintrag)];
+    return [for (final eintrag in leser.items) ?await dateiAus(eintrag)];
   } on Object {
     return const [];
   }
 }
 
-/// Auswahl-Dialog für Bilder.
-Future<List<RohBild>> bilderAuswaehlen() async {
+/// Auswahl-Dialog für Bilder und PDFs.
+Future<List<RohDatei>> dateienAuswaehlen() async {
   const gruppe = XTypeGroup(
-    label: 'Bilder',
+    label: 'Bilder und PDFs',
     extensions: [
+      'pdf',
       'png',
       'jpg',
       'jpeg',
@@ -122,10 +125,10 @@ Future<List<RohBild>> bilderAuswaehlen() async {
       'tiff',
       'bmp',
     ],
-    uniformTypeIdentifiers: ['public.image'],
+    uniformTypeIdentifiers: ['public.image', 'com.adobe.pdf'],
   );
   final dateien = await openFiles(acceptedTypeGroups: [gruppe]);
-  return [for (final d in dateien) RohBild(await d.readAsBytes(), d.name)];
+  return [for (final d in dateien) RohDatei(await d.readAsBytes(), d.name)];
 }
 
 const _bildwandler = MethodChannel('erry/bilder');
@@ -133,10 +136,10 @@ const _bildwandler = MethodChannel('erry/bilder');
 /// Macht ein Bild fürs Board fertig: HEIC und TIFF bekommen eine JPEG-Kopie
 /// (Mac, iPhone; Windows kann sie nicht lesen), dann wird die Größe
 /// bestimmt. Null, wenn es kein lesbares Bild ist.
-Future<FertigesBild?> bildVorbereiten(RohBild roh) async {
+Future<FertigesBild?> bildVorbereiten(RohDatei roh) async {
   var inhalt = roh.inhalt;
   var endung = roh.endung;
-  RohBild? original;
+  RohDatei? original;
   const fremd = {'heic', 'heif', 'tif', 'tiff'};
   if (fremd.contains(endung) && (Platform.isMacOS || Platform.isIOS)) {
     try {

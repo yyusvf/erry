@@ -174,6 +174,12 @@ abstract final class ErryBoard {
   static const double bildGroesse = 480;
   static const double bildAbstand = ErrySpace.x4;
 
+  /// PDF-Seiten: Papier immer weiß (Inhalt, nicht Oberfläche), Rand eine
+  /// Haarlinie in `linie`. Längere Seite beim Hinzufügen höchstens
+  /// [pdfGroesse] (A4 hoch in Punkten), kleinere Seiten in ihrer Größe.
+  static const Color pdfPapier = Color(0xFFFFFFFF);
+  static const double pdfGroesse = 842;
+
   /// Auswahl (STIL.md, 9): Rahmen, Saum, Griffe, Drehgriff.
   static const double auswahlRahmen = 1.25;
   static const double auswahlSaum = 2;
