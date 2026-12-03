@@ -95,7 +95,7 @@ final class ErryColors {
     glasDeckend: Color(0xF0FFFFFF), // Weiß 94 %
     glowRand: Color(0xF2FFFFFF), // Weiß 95 %
     schleier: Color(0x1A1C1C20), // #1C1C20 mit 10 %
-    raster: Color(0x12000000), // Schwarz 7 %
+    raster: Color(0x2E000000), // Schwarz 18 %
     auswahl: Color(0xFF1C1C1F),
     halo: Color(0xCCFFFFFF), // Weiß 80 %
     ueberfaellig: Color(0xFFC2483D),
@@ -117,7 +117,7 @@ final class ErryColors {
     glasDeckend: Color(0xF526262A), // #26262A mit 96 %
     glowRand: Color(0x1AFFFFFF), // Weiß 10 %
     schleier: Color(0x59000000), // Schwarz 35 %
-    raster: Color(0x0FFFFFFF), // Weiß 6 %
+    raster: Color(0x33FFFFFF), // Weiß 20 %
     auswahl: Color(0xFFECECEE),
     halo: Color(0xCC000000), // Schwarz 80 %
     ueberfaellig: Color(0xFFE0736A),

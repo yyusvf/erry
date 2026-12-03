@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:erry_ui/erry_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -77,7 +79,7 @@ class BoardAnsicht extends StatefulWidget {
 }
 
 class BoardAnsichtState extends State<BoardAnsicht>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   final _texte = TextSpeicher();
   late final _animation = AnimationController(
     vsync: this,
@@ -85,6 +87,20 @@ class BoardAnsichtState extends State<BoardAnsicht>
   );
   Size _groesse = Size.zero;
   double _letzteSkalierung = 1;
+
+  /// Zwei-Finger-Geste auf dem Touchscreen (iPhone, iPad).
+  bool _touch = false;
+  double _touchSkalierung = 1;
+
+  /// Schwung nach dem Wischen mit zwei Fingern (STIL.md, 11): macOS gibt
+  /// seinen eigenen Nachlauf nicht an Flutter weiter, daher wird er hier
+  /// mit derselben Reibung wie bei Apple nachgebildet.
+  late final _schwung = createTicker(_schwungSchritt);
+  VelocityTracker? _tempo;
+  bool _gezoomt = false;
+  FrictionSimulation? _schwungX;
+  FrictionSimulation? _schwungY;
+  Offset _schwungBisher = Offset.zero;
   Offset? _ziehen;
 
   /// Gedrückter Zeiger fürs Werkzeug: Start auf dem Bildschirm.
@@ -213,6 +229,7 @@ class BoardAnsichtState extends State<BoardAnsicht>
 
   @override
   void dispose() {
+    _schwung.dispose();
     _animation.dispose();
     _vorschau.dispose();
     _fokus.dispose();
@@ -220,6 +237,7 @@ class BoardAnsichtState extends State<BoardAnsicht>
   }
 
   void _druck(PointerDownEvent e) {
+    _schwungStoppen();
     // Ziehen mit Leertaste oder mittlerer Maustaste.
     final mitte = e.buttons & kMiddleMouseButton != 0;
     if (e.kind == PointerDeviceKind.mouse && (mitte || _leertaste)) {
@@ -303,6 +321,7 @@ class BoardAnsichtState extends State<BoardAnsicht>
 
   /// Weicher Übergang zu [pan] und [zoom] (Tastatur-Zoom, „Alles zeigen“).
   void gleitenZu(Offset pan, double zoom) {
+    _schwungStoppen();
     final p0 = _k.pan;
     final z0 = _k.zoom;
     if (ErryAccess.reduceMotion(context)) {
@@ -358,7 +377,9 @@ class BoardAnsichtState extends State<BoardAnsicht>
   }
 
   void _signal(PointerSignalEvent e) {
+    // Auch das Auflegen der Finger während des Nachlaufs kommt hier an.
     _animation.stop();
+    _schwungStoppen();
     if (e is PointerScrollEvent) {
       if (_taste) {
         _k.zoomUm(e.localPosition, math.exp(-e.scrollDelta.dy / 300));
@@ -370,12 +391,66 @@ class BoardAnsichtState extends State<BoardAnsicht>
     }
   }
 
+  void _panZoomStart(PointerPanZoomStartEvent e) {
+    _animation.stop();
+    _schwungStoppen();
+    _letzteSkalierung = 1;
+    _gezoomt = false;
+    _tempo = VelocityTracker.withKind(PointerDeviceKind.trackpad)
+      ..addPosition(e.timeStamp, Offset.zero);
+  }
+
   void _panZoom(PointerPanZoomUpdateEvent e) {
     _animation.stop();
     final f = e.scale / _letzteSkalierung;
     _letzteSkalierung = e.scale;
-    if ((f - 1).abs() > 0.0001) _k.zoomUm(e.localPosition, f);
+    if ((f - 1).abs() > 0.0001) {
+      _gezoomt = true;
+      _k.zoomUm(e.localPosition, f);
+    }
     _k.schieben(e.panDelta);
+    _tempo?.addPosition(e.timeStamp, e.pan);
+  }
+
+  void _panZoomEnde(PointerPanZoomEndEvent e) {
+    final tempo = _tempo;
+    _tempo = null;
+    // Nach dem Zoomen kein Nachlauf (wie in Freeform).
+    if (tempo == null || _gezoomt || ErryAccess.reduceMotion(context)) return;
+    final v = tempo.getVelocity().pixelsPerSecond;
+    if (v.distance < ErryMotion.schwungMindestens) return;
+    const genau = Tolerance(velocity: ErryMotion.schwungMindestens / 4);
+    _schwungX = FrictionSimulation(
+      ErryMotion.schwungReibung,
+      0,
+      v.dx,
+      tolerance: genau,
+    );
+    _schwungY = FrictionSimulation(
+      ErryMotion.schwungReibung,
+      0,
+      v.dy,
+      tolerance: genau,
+    );
+    _schwungBisher = Offset.zero;
+    unawaited(_schwung.start());
+  }
+
+  void _schwungSchritt(Duration vergangen) {
+    final sx = _schwungX;
+    final sy = _schwungY;
+    if (sx == null || sy == null) return;
+    final t = vergangen.inMicroseconds / Duration.microsecondsPerSecond;
+    final weg = Offset(sx.x(t), sy.x(t));
+    _k.schieben(weg - _schwungBisher);
+    _schwungBisher = weg;
+    if (sx.isDone(t) && sy.isDone(t)) _schwungStoppen();
+  }
+
+  void _schwungStoppen() {
+    if (_schwung.isActive) _schwung.stop();
+    _schwungX = null;
+    _schwungY = null;
   }
 
   @override
@@ -426,91 +501,99 @@ class BoardAnsichtState extends State<BoardAnsicht>
         child: LayoutBuilder(
           builder: (context, g) {
             _groesse = g.biggest;
-            return MouseRegion(
-              cursor: _zeiger,
-              onHover: _hover,
-              child: Listener(
-                onPointerSignal: _signal,
-                onPointerPanZoomStart: (_) {
-                  _animation.stop();
-                  _letzteSkalierung = 1;
-                },
-                onPointerPanZoomUpdate: _panZoom,
-                onPointerDown: _druck,
-                onPointerMove: _bewegung,
-                onPointerUp: _los,
-                onPointerCancel: (_) => _abbruch(),
-                child: RawGestureDetector(
-                  gestures: {
-                    // Touch: ein Finger verschiebt, zwei zoomen.
-                    ScaleGestureRecognizer:
-                        GestureRecognizerFactoryWithHandlers<
-                          ScaleGestureRecognizer
-                        >(
-                          () => ScaleGestureRecognizer(
-                            supportedDevices: {PointerDeviceKind.touch},
-                          ),
-                          (r) => r
-                            ..onStart = (_) {
-                              _animation.stop();
-                              _letzteSkalierung = 1;
-                            }
-                            ..onUpdate = (d) {
-                              // Mit Anlege-Werkzeug zieht ein Finger auf
-                              // statt zu verschieben.
-                              if (d.pointerCount < 2 &&
-                                  widget.werkzeug != Werkzeug.auswahl) {
-                                return;
+            return ClipRect(
+              // Inhalt nie über Seitenleiste und Topbar zeichnen.
+              child: MouseRegion(
+                cursor: _zeiger,
+                onHover: _hover,
+                child: Listener(
+                  onPointerSignal: _signal,
+                  onPointerPanZoomStart: _panZoomStart,
+                  onPointerPanZoomUpdate: _panZoom,
+                  onPointerPanZoomEnd: _panZoomEnde,
+                  onPointerDown: _druck,
+                  onPointerMove: _bewegung,
+                  onPointerUp: _los,
+                  onPointerCancel: (_) => _abbruch(),
+                  child: RawGestureDetector(
+                    gestures: {
+                      // Touch: ein Finger verschiebt, zwei zoomen.
+                      ScaleGestureRecognizer:
+                          GestureRecognizerFactoryWithHandlers<
+                            ScaleGestureRecognizer
+                          >(
+                            () => ScaleGestureRecognizer(
+                              supportedDevices: {PointerDeviceKind.touch},
+                            ),
+                            (r) => r
+                              ..onStart = (d) {
+                                // Trackpad-Gesten erkennt dieser Erkenner
+                                // trotz supportedDevices mit; die laufen
+                                // schon über den Listener (sonst doppelt).
+                                _touch = d.kind == PointerDeviceKind.touch;
+                                if (!_touch) return;
+                                _animation.stop();
+                                _schwungStoppen();
+                                _touchSkalierung = 1;
                               }
-                              final f = d.scale / _letzteSkalierung;
-                              _letzteSkalierung = d.scale;
-                              if ((f - 1).abs() > 0.0001) {
-                                _k.zoomUm(d.localFocalPoint, f);
-                              }
-                              _k.schieben(d.focalPointDelta);
-                            },
-                        ),
-                  },
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      RepaintBoundary(
-                        child: CustomPaint(
-                          painter: BoardMaler(
-                            szene: widget.szene,
-                            kamera: _k,
-                            farben: c,
-                            texte: _texte,
-                            raster: widget.raster,
-                            ohneText: widget.ohneText,
+                              ..onUpdate = (d) {
+                                if (!_touch) return;
+                                // Mit Anlege-Werkzeug zieht ein Finger auf
+                                // statt zu verschieben.
+                                if (d.pointerCount < 2 &&
+                                    widget.werkzeug != Werkzeug.auswahl) {
+                                  return;
+                                }
+                                final f = d.scale / _touchSkalierung;
+                                _touchSkalierung = d.scale;
+                                if ((f - 1).abs() > 0.0001) {
+                                  _k.zoomUm(d.localFocalPoint, f);
+                                }
+                                _k.schieben(d.focalPointDelta);
+                              },
                           ),
-                        ),
-                      ),
-                      // Leichte Schicht darüber: Vorschau beim Aufziehen.
-                      IgnorePointer(
-                        child: CustomPaint(
-                          painter: _VorschauMaler(
-                            vorschau: _vorschau,
-                            kamera: _k,
-                            werkzeug: widget.werkzeug,
-                            farbe: c.auswahl,
-                          ),
-                        ),
-                      ),
-                      if (widget.auswahl case final a?)
-                        IgnorePointer(
+                    },
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        RepaintBoundary(
                           child: CustomPaint(
-                            painter: AuswahlMaler(
+                            painter: BoardMaler(
                               szene: widget.szene,
-                              auswahl: a,
                               kamera: _k,
                               farben: c,
-                              griffe: widget.ohneText == null,
+                              texte: _texte,
+                              raster: widget.raster,
+                              ohneText: widget.ohneText,
                             ),
                           ),
                         ),
-                      ?widget.ueberlagerung,
-                    ],
+                        // Leichte Schicht darüber: Vorschau beim Aufziehen.
+                        IgnorePointer(
+                          child: CustomPaint(
+                            painter: _VorschauMaler(
+                              vorschau: _vorschau,
+                              kamera: _k,
+                              werkzeug: widget.werkzeug,
+                              farbe: c.auswahl,
+                            ),
+                          ),
+                        ),
+                        if (widget.auswahl case final a?)
+                          IgnorePointer(
+                            child: CustomPaint(
+                              painter: AuswahlMaler(
+                                szene: widget.szene,
+                                auswahl: a,
+                                kamera: _k,
+                                farben: c,
+                                griffe: widget.ohneText == null,
+                              ),
+                            ),
+                          ),
+                        ?widget.ueberlagerung,
+                      ],
+                    ),
                   ),
                 ),
               ),

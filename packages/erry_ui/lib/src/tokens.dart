@@ -112,6 +112,14 @@ abstract final class ErryMotion {
 
   /// Panels gleiten beim Öffnen so weit hoch.
   static const double panelHub = 6;
+
+  /// Reibung beim Nachlauf des Boards nach dem Wischen: Anteil der
+  /// Geschwindigkeit, der nach einer Sekunde bleibt (0,998 pro ms, wie
+  /// beim Scrollen auf Apple-Geräten).
+  static const double schwungReibung = 0.135;
+
+  /// Langsamer als das (Punkte pro Sekunde) gibt es keinen Nachlauf.
+  static const double schwungMindestens = 40;
 }
 
 /// Board-Werte aus docs/STIL.md, Abschnitt 9.
@@ -120,7 +128,7 @@ abstract final class ErryBoard {
   static const double raster = 22;
 
   /// Durchmesser der Raster-Punkte auf dem Bildschirm.
-  static const double rasterPunkt = 1.5;
+  static const double rasterPunkt = 2;
 
   /// Engster Punktabstand auf dem Bildschirm, sonst ausdünnen.
   static const double rasterMinAbstand = 11;
