@@ -170,4 +170,50 @@ void main() {
       }
     }
   });
+
+  test('Standards: App, Projekt darüber, ersetzen und auf dem anderen '
+      'Gerät', () async {
+    final ablage = SpeicherAblage();
+    final mac = TestGeraet('mac', uhr);
+    final pc = TestGeraet('pc', uhr);
+    await mac.oeffnen();
+    await pc.oeffnen();
+    final d = mac.daten;
+    await d.standardSetzen(
+      const BoardStandard(
+        art: ElementArt.text,
+        stil: {'ausrichtung': 'mitte', 'schriftGroesse': 20},
+      ),
+    );
+    await d.standardSetzen(
+      const BoardStandard(
+        art: ElementArt.text,
+        projektId: 'p1',
+        stil: {'schriftGroesse': 24},
+      ),
+    );
+    expect(await d.standardStil(ElementArt.text, null), {
+      'ausrichtung': 'mitte',
+      'schriftGroesse': 20,
+    });
+    expect(await d.standardStil(ElementArt.text, 'p1'), {
+      'ausrichtung': 'mitte',
+      'schriftGroesse': 24,
+    });
+    expect(await d.standardStil(ElementArt.notiz, 'p1'), isEmpty);
+
+    // Neu festlegen ersetzt: die Ausrichtung fällt weg.
+    await d.standardSetzen(
+      const BoardStandard(art: ElementArt.text, stil: {'gewicht': 600}),
+    );
+    expect(await d.standardStil(ElementArt.text, null), {'gewicht': 600});
+
+    await mac.daten.sync.abgleichen(ablage);
+    await pc.daten.sync.abgleichen(ablage);
+    expect(await pc.daten.standardStil(ElementArt.text, 'p1'), {
+      'gewicht': 600,
+      'schriftGroesse': 24,
+    });
+    expect(await pc.daten.standards().first, hasLength(2));
+  });
 }

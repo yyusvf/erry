@@ -15,6 +15,7 @@ import 'auswahl_maler.dart';
 import 'bedienung.dart';
 import 'befehle.dart';
 import 'bilder.dart';
+import 'element_stil.dart';
 import 'pdf_seiten.dart';
 import 'kamera.dart';
 import 'maler.dart';
@@ -160,10 +161,19 @@ class BoardAnsichtState extends State<BoardAnsicht>
 
   Set<String> get _ids => widget.auswahl?.ids ?? const {};
 
+  /// Ausgewählt und nicht gesperrt: nur das lässt sich löschen und bewegen.
+  Set<String> get _frei => {
+    for (final id in _ids)
+      if (widget.szene.element(id) case final e?
+          when !ElementStil.gesperrtVon(e))
+        id,
+  };
+
   void loeschen() {
-    if (_ids.isEmpty) return;
-    _op(BoardBefehle.loeschen(widget.szene, _ids));
-    widget.auswahl!.leeren();
+    final frei = _frei;
+    if (frei.isEmpty) return;
+    _op(BoardBefehle.loeschen(widget.szene, frei));
+    widget.auswahl!.setzen(_ids.difference(frei));
   }
 
   void duplizieren() {
@@ -222,9 +232,10 @@ class BoardAnsichtState extends State<BoardAnsicht>
       widget.auswahl?.setzen([for (final e in widget.szene.elemente) e.id]);
 
   void schubsen(Offset richtung) {
-    if (_ids.isEmpty) return;
+    final frei = _frei;
+    if (frei.isEmpty) return;
     final schritt = _umschalt ? 10.0 : 1.0;
-    _op(BoardBefehle.verschieben(widget.szene, _ids, richtung * schritt));
+    _op(BoardBefehle.verschieben(widget.szene, frei, richtung * schritt));
   }
 
   void escape() {

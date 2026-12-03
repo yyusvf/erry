@@ -223,3 +223,41 @@ class Verlauf {
     return op;
   }
 }
+
+/// Standard für neue Elemente einer Art (KONZEPT.md, 6): für die ganze App
+/// ([projektId] null) oder für ein Projekt, das ihn überschreibt.
+///
+/// Die Kennung ergibt sich aus Geltung und Art. So legen zwei Geräte nie
+/// zwei Standards für dasselbe an; jeder Stil-Wert synchronisiert einzeln.
+class BoardStandard {
+  const BoardStandard({
+    required this.art,
+    this.projektId,
+    this.stil = const {},
+  });
+
+  factory BoardStandard.ausFeldern(Map<String, Object?> f) => BoardStandard(
+    art: ElementArt.values.asNameMap()[f['art']] ?? ElementArt.text,
+    projektId: f['projektId'] as String?,
+    stil: {
+      for (final e in f.entries)
+        if (e.key.startsWith('s.') && e.value != null)
+          e.key.substring(2): e.value,
+    },
+  );
+
+  final ElementArt art;
+  final String? projektId;
+  final Map<String, Object?> stil;
+
+  String get id => idFuer(art, projektId);
+
+  static String idFuer(ElementArt art, String? projektId) =>
+      '${projektId ?? 'app'}:${art.name}';
+
+  Map<String, Object?> get felder => {
+    'art': art.name,
+    'projektId': projektId,
+    for (final e in stil.entries) 's.${e.key}': e.value,
+  };
+}

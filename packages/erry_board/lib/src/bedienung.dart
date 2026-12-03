@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'auswahl.dart';
 import 'auswahl_maler.dart';
 import 'bearbeiten.dart';
+import 'element_stil.dart';
 import 'kamera.dart';
 import 'szene.dart';
 
@@ -55,10 +56,14 @@ class AuswahlBedienung {
       } else if (!auswahl.enthaelt(treffer.id)) {
         auswahl.setzen({treffer.id});
       }
-      _modus = auswahl.enthaelt(treffer.id)
+      // Gesperrtes bleibt liegen; der Rest der Auswahl bewegt sich.
+      _start = [
+        for (final e in _ausgewaehlt())
+          if (!ElementStil.gesperrtVon(e)) e,
+      ];
+      _modus = auswahl.enthaelt(treffer.id) && _start.isNotEmpty
           ? _Modus.verschieben
           : _Modus.keiner;
-      _start = _ausgewaehlt();
       return;
     }
     if (!umschalt) auswahl.leeren();

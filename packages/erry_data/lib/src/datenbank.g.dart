@@ -4176,6 +4176,316 @@ class ElementeCompanion extends UpdateCompanion<ElementZeile> {
   }
 }
 
+class $StandardsTable extends Standards
+    with TableInfo<$StandardsTable, StandardZeile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StandardsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _artMeta = const VerificationMeta('art');
+  @override
+  late final GeneratedColumn<String> art = GeneratedColumn<String>(
+    'art',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _projektIdMeta = const VerificationMeta(
+    'projektId',
+  );
+  @override
+  late final GeneratedColumn<String> projektId = GeneratedColumn<String>(
+    'projekt_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Map<String, Object?>, String>
+  stil = GeneratedColumn<String>(
+    'stil',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  ).withConverter<Map<String, Object?>>($StandardsTable.$converterstil);
+  @override
+  List<GeneratedColumn> get $columns => [id, art, projektId, stil];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'standards';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StandardZeile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('art')) {
+      context.handle(
+        _artMeta,
+        art.isAcceptableOrUnknown(data['art']!, _artMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_artMeta);
+    }
+    if (data.containsKey('projekt_id')) {
+      context.handle(
+        _projektIdMeta,
+        projektId.isAcceptableOrUnknown(data['projekt_id']!, _projektIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StandardZeile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StandardZeile(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      art: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}art'],
+      )!,
+      projektId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}projekt_id'],
+      ),
+      stil: $StandardsTable.$converterstil.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}stil'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $StandardsTable createAlias(String alias) {
+    return $StandardsTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<Map<String, Object?>, String> $converterstil =
+      const KarteAlsJson();
+}
+
+class StandardZeile extends DataClass implements Insertable<StandardZeile> {
+  final String id;
+  final String art;
+  final String? projektId;
+  final Map<String, Object?> stil;
+  const StandardZeile({
+    required this.id,
+    required this.art,
+    this.projektId,
+    required this.stil,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['art'] = Variable<String>(art);
+    if (!nullToAbsent || projektId != null) {
+      map['projekt_id'] = Variable<String>(projektId);
+    }
+    {
+      map['stil'] = Variable<String>(
+        $StandardsTable.$converterstil.toSql(stil),
+      );
+    }
+    return map;
+  }
+
+  StandardsCompanion toCompanion(bool nullToAbsent) {
+    return StandardsCompanion(
+      id: Value(id),
+      art: Value(art),
+      projektId: projektId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(projektId),
+      stil: Value(stil),
+    );
+  }
+
+  factory StandardZeile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StandardZeile(
+      id: serializer.fromJson<String>(json['id']),
+      art: serializer.fromJson<String>(json['art']),
+      projektId: serializer.fromJson<String?>(json['projektId']),
+      stil: serializer.fromJson<Map<String, Object?>>(json['stil']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'art': serializer.toJson<String>(art),
+      'projektId': serializer.toJson<String?>(projektId),
+      'stil': serializer.toJson<Map<String, Object?>>(stil),
+    };
+  }
+
+  StandardZeile copyWith({
+    String? id,
+    String? art,
+    Value<String?> projektId = const Value.absent(),
+    Map<String, Object?>? stil,
+  }) => StandardZeile(
+    id: id ?? this.id,
+    art: art ?? this.art,
+    projektId: projektId.present ? projektId.value : this.projektId,
+    stil: stil ?? this.stil,
+  );
+  StandardZeile copyWithCompanion(StandardsCompanion data) {
+    return StandardZeile(
+      id: data.id.present ? data.id.value : this.id,
+      art: data.art.present ? data.art.value : this.art,
+      projektId: data.projektId.present ? data.projektId.value : this.projektId,
+      stil: data.stil.present ? data.stil.value : this.stil,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StandardZeile(')
+          ..write('id: $id, ')
+          ..write('art: $art, ')
+          ..write('projektId: $projektId, ')
+          ..write('stil: $stil')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, art, projektId, stil);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StandardZeile &&
+          other.id == this.id &&
+          other.art == this.art &&
+          other.projektId == this.projektId &&
+          other.stil == this.stil);
+}
+
+class StandardsCompanion extends UpdateCompanion<StandardZeile> {
+  final Value<String> id;
+  final Value<String> art;
+  final Value<String?> projektId;
+  final Value<Map<String, Object?>> stil;
+  final Value<int> rowid;
+  const StandardsCompanion({
+    this.id = const Value.absent(),
+    this.art = const Value.absent(),
+    this.projektId = const Value.absent(),
+    this.stil = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StandardsCompanion.insert({
+    required String id,
+    required String art,
+    this.projektId = const Value.absent(),
+    this.stil = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       art = Value(art);
+  static Insertable<StandardZeile> custom({
+    Expression<String>? id,
+    Expression<String>? art,
+    Expression<String>? projektId,
+    Expression<String>? stil,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (art != null) 'art': art,
+      if (projektId != null) 'projekt_id': projektId,
+      if (stil != null) 'stil': stil,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StandardsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? art,
+    Value<String?>? projektId,
+    Value<Map<String, Object?>>? stil,
+    Value<int>? rowid,
+  }) {
+    return StandardsCompanion(
+      id: id ?? this.id,
+      art: art ?? this.art,
+      projektId: projektId ?? this.projektId,
+      stil: stil ?? this.stil,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (art.present) {
+      map['art'] = Variable<String>(art.value);
+    }
+    if (projektId.present) {
+      map['projekt_id'] = Variable<String>(projektId.value);
+    }
+    if (stil.present) {
+      map['stil'] = Variable<String>(
+        $StandardsTable.$converterstil.toSql(stil.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StandardsCompanion(')
+          ..write('id: $id, ')
+          ..write('art: $art, ')
+          ..write('projektId: $projektId, ')
+          ..write('stil: $stil, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $FelderTable extends Felder with TableInfo<$FelderTable, FeldZeile> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -5343,6 +5653,7 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
   late final $KalenderRegelnTable kalenderRegeln = $KalenderRegelnTable(this);
   late final $TermineTable termine = $TermineTable(this);
   late final $ElementeTable elemente = $ElementeTable(this);
+  late final $StandardsTable standards = $StandardsTable(this);
   late final $FelderTable felder = $FelderTable(this);
   late final $AusgangTable ausgang = $AusgangTable(this);
   late final $SyncWerteTable syncWerte = $SyncWerteTable(this);
@@ -5421,6 +5732,7 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
     kalenderRegeln,
     termine,
     elemente,
+    standards,
     felder,
     ausgang,
     syncWerte,
@@ -7771,6 +8083,199 @@ typedef $$ElementeTableProcessedTableManager =
       ElementZeile,
       PrefetchHooks Function()
     >;
+typedef $$StandardsTableCreateCompanionBuilder = StandardsCompanion Function({
+  required String id,
+  required String art,
+  Value<String?> projektId,
+  Value<Map<String, Object?>> stil,
+  Value<int> rowid,
+});
+typedef $$StandardsTableUpdateCompanionBuilder = StandardsCompanion Function({
+  Value<String> id,
+  Value<String> art,
+  Value<String?> projektId,
+  Value<Map<String, Object?>> stil,
+  Value<int> rowid,
+});
+
+class $$StandardsTableFilterComposer
+    extends Composer<_$ErryDatenbank, $StandardsTable> {
+  $$StandardsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get art => $composableBuilder(
+    column: $table.art,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get projektId => $composableBuilder(
+    column: $table.projektId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    Map<String, Object?>,
+    Map<String, Object>,
+    String
+  >
+  get stil => $composableBuilder(
+    column: $table.stil,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+}
+
+class $$StandardsTableOrderingComposer
+    extends Composer<_$ErryDatenbank, $StandardsTable> {
+  $$StandardsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get art => $composableBuilder(
+    column: $table.art,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get projektId => $composableBuilder(
+    column: $table.projektId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stil => $composableBuilder(
+    column: $table.stil,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StandardsTableAnnotationComposer
+    extends Composer<_$ErryDatenbank, $StandardsTable> {
+  $$StandardsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get art =>
+      $composableBuilder(column: $table.art, builder: (column) => column);
+
+  GeneratedColumn<String> get projektId =>
+      $composableBuilder(column: $table.projektId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Map<String, Object?>, String> get stil =>
+      $composableBuilder(column: $table.stil, builder: (column) => column);
+}
+
+class $$StandardsTableTableManager
+    extends
+        RootTableManager<
+          _$ErryDatenbank,
+          $StandardsTable,
+          StandardZeile,
+          $$StandardsTableFilterComposer,
+          $$StandardsTableOrderingComposer,
+          $$StandardsTableAnnotationComposer,
+          $$StandardsTableCreateCompanionBuilder,
+          $$StandardsTableUpdateCompanionBuilder,
+          (
+            StandardZeile,
+            BaseReferences<_$ErryDatenbank, $StandardsTable, StandardZeile>,
+          ),
+          StandardZeile,
+          PrefetchHooks Function()
+        > {
+  $$StandardsTableTableManager(_$ErryDatenbank db, $StandardsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StandardsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StandardsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StandardsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> art = const Value.absent(),
+                Value<String?> projektId = const Value.absent(),
+                Value<Map<String, Object?>> stil = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StandardsCompanion(
+                id: id,
+                art: art,
+                projektId: projektId,
+                stil: stil,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String art,
+                Value<String?> projektId = const Value.absent(),
+                Value<Map<String, Object?>> stil = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StandardsCompanion.insert(
+                id: id,
+                art: art,
+                projektId: projektId,
+                stil: stil,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StandardsTable, StandardZeile>(table),
+                  BaseReferences<
+                    _$ErryDatenbank,
+                    $StandardsTable,
+                    StandardZeile
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StandardsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ErryDatenbank,
+      $StandardsTable,
+      StandardZeile,
+      $$StandardsTableFilterComposer,
+      $$StandardsTableOrderingComposer,
+      $$StandardsTableAnnotationComposer,
+      $$StandardsTableCreateCompanionBuilder,
+      $$StandardsTableUpdateCompanionBuilder,
+      (
+        StandardZeile,
+        BaseReferences<_$ErryDatenbank, $StandardsTable, StandardZeile>,
+      ),
+      StandardZeile,
+      PrefetchHooks Function()
+    >;
 typedef $$FelderTableCreateCompanionBuilder = FelderCompanion Function({
   required String tabelle,
   required String eintrag,
@@ -8489,6 +8994,8 @@ class $ErryDatenbankManager {
       $$TermineTableTableManager(_db, _db.termine);
   $$ElementeTableTableManager get elemente =>
       $$ElementeTableTableManager(_db, _db.elemente);
+  $$StandardsTableTableManager get standards =>
+      $$StandardsTableTableManager(_db, _db.standards);
   $$FelderTableTableManager get felder =>
       $$FelderTableTableManager(_db, _db.felder);
   $$AusgangTableTableManager get ausgang =>

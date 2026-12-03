@@ -12,16 +12,24 @@ import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 
+import '../umgebung.dart';
 import 'bilder_holen.dart';
+import 'einstellungen_panel.dart';
 import 'pdf_quelle.dart';
 
 /// Eine Board-Seite im Arbeitsmodus (PHASE-2.md): Elemente aus der
 /// Datenbank, gezeichnet von der Board-Engine, mit Werkzeugpalette,
 /// Anlegen, Textbearbeitung und Rückgängig.
 class BoardSeite extends StatefulWidget {
-  const BoardSeite({required this.daten, required this.seiteId, super.key});
+  const BoardSeite({
+    required this.daten,
+    required this.projektId,
+    required this.seiteId,
+    super.key,
+  });
 
   final ErryDaten daten;
+  final String projektId;
   final String seiteId;
 
   @override
@@ -144,6 +152,7 @@ class _BoardSeiteState extends State<BoardSeite> {
       hoehe: r.height,
       reihenfolge: await _daten.elementReihenfolgeOben(widget.seiteId),
       inhalt: art == ElementArt.form ? w.formInhalt : '',
+      stil: await _daten.standardStil(art, widget.projektId),
     );
     // Nach dem Anlegen zurück zur Auswahl (wie in Freeform).
     setState(() {
@@ -160,6 +169,14 @@ class _BoardSeiteState extends State<BoardSeite> {
   /// [mitte] (Board-Koordinaten; ohne: Mitte der Ansicht). Ein Schritt zum
   /// Rückgängigmachen. Gibt zurück, ob etwas hinzukam.
   Future<bool> _dateienHinzufuegen(List<RohDatei> roh, {Offset? mitte}) async {
+    final standardBild = await _daten.standardStil(
+      ElementArt.bild,
+      widget.projektId,
+    );
+    final standardPdf = await _daten.standardStil(
+      ElementArt.pdf,
+      widget.projektId,
+    );
     // Jedes Stück: Größe auf dem Board und wie das Element entsteht.
     final stuecke =
         <(Size, Future<BoardElement> Function(double x, double y, String r))>[];
@@ -198,7 +215,7 @@ class _BoardSeiteState extends State<BoardSeite> {
               reihenfolge: reihenfolge,
               inhalt: anzahl > 1 ? '$name · Seite ${i + 1}' : name,
               datei: datei,
-              stil: {'seite': i},
+              stil: {...standardPdf, 'seite': i},
             ),
           ));
         }
@@ -231,7 +248,7 @@ class _BoardSeiteState extends State<BoardSeite> {
             reihenfolge: reihenfolge,
             inhalt: b.name,
             datei: datei,
-            stil: {'original': ?originalDatei},
+            stil: {...standardBild, 'original': ?originalDatei},
           );
         },
       ));
@@ -363,7 +380,8 @@ class _BoardSeiteState extends State<BoardSeite> {
 
   void _doppelTippen(Offset welt, BoardElement? treffer) {
     if (treffer != null &&
-        (treffer.art == ElementArt.text || treffer.art == ElementArt.notiz)) {
+        ElementStil.hatText(treffer) &&
+        !ElementStil.gesperrtVon(treffer)) {
       setState(() => _bearbeitet = treffer.id);
     } else if (treffer == null && _werkzeug == Werkzeug.auswahl) {
       // Doppelklick auf freie Fläche: neuer Text dort (wie in Freeform).
@@ -403,8 +421,10 @@ class _BoardSeiteState extends State<BoardSeite> {
         BoardOperation.aendern('Text', [e], (x) {
           return {
             if (x.inhalt != text) 'inhalt': text,
-            if (x.art == ElementArt.text && (x.hoehe - hoehe).abs() > 0.5)
-              'hoehe': hoehe,
+            if (x.art == ElementArt.text &&
+                (x.hoehe - (hoehe + 2 * ElementStil.innenabstandVon(x))).abs() >
+                    0.5)
+              'hoehe': hoehe + 2 * ElementStil.innenabstandVon(x),
           };
         }),
       ),
@@ -413,8 +433,113 @@ class _BoardSeiteState extends State<BoardSeite> {
 
   // -------------------------------------------------------------------------
 
+  // -------------------------------------------------------------------------
+  // Einstellungs-Panel
+  // -------------------------------------------------------------------------
+
+  List<BoardElement> get _ausgewaehlt => [
+    for (final e in _szene.elemente)
+      if (_auswahl.enthaelt(e.id)) e,
+  ];
+
+  /// Änderung aus dem Panel für alle ausgewählten Elemente. Gesperrtes
+  /// lässt sich nur entsperren. Text-Elemente wachsen mit ihrem Text.
+  void _panelAendern(String name, Map<String, Object?> neu) {
+    const nurLage = {'x', 'y', 'drehung'};
+    final sperren = neu.keys.every((k) => k == 's.${ElementStil.gesperrt}');
+    final op = BoardOperation.aendern(name, _ausgewaehlt, (e) {
+      if (ElementStil.gesperrtVon(e) && !sperren) return const {};
+      final f = e.felder;
+      final n = <String, Object?>{
+        for (final x in neu.entries)
+          if (f[x.key] != x.value) x.key: x.value,
+      };
+      if (n.isEmpty) return n;
+      if (e.art == ElementArt.text &&
+          !n.containsKey('hoehe') &&
+          !n.keys.every(nurLage.contains)) {
+        final h = textHoehe(BoardElement.ausFeldern(e.id, {...f, ...n}));
+        if ((h - e.hoehe).abs() > 0.5) n['hoehe'] = h;
+      }
+      return n;
+    });
+    unawaited(_ausfuehren(op));
+  }
+
+  /// „Als Standard festlegen“: Stil des ersten ausgewählten Elements (ohne
+  /// Inhalts-Werte wie die PDF-Seite).
+  Future<String> _alsStandard({required bool projekt}) async {
+    final e = _ausgewaehlt.firstOrNull;
+    if (e == null) return '';
+    await _daten.standardSetzen(
+      BoardStandard(
+        art: e.art,
+        projektId: projekt ? widget.projektId : null,
+        stil: {
+          for (final x in e.stil.entries)
+            if (!ElementStil.nurInhalt.contains(x.key)) x.key: x.value,
+        },
+      ),
+    );
+    return projekt
+        ? 'Festgelegt für neue Elemente in diesem Projekt.'
+        : 'Festgelegt für neue Elemente in allen Projekten.';
+  }
+
+  Widget _panel(BuildContext context) {
+    final c = ErryTheme.of(context);
+    final offen = Umgebung.nav(context).einstellungen;
+    final reduziert = ErryAccess.reduceMotion(context);
+    const breite = ErrySize.einstellungsPanel + 1; // mit Haarlinie
+    return AnimatedContainer(
+      duration: reduziert ? ErryMotion.reduziert : ErryMotion.seitenleiste,
+      curve: ErryMotion.seitenleisteKurve,
+      width: offen ? breite : 0,
+      child: ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.topLeft,
+          minWidth: breite,
+          maxWidth: breite,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const ErryHairline(vertical: true),
+              Expanded(
+                child: ColoredBox(
+                  color: c.rahmen,
+                  child: ListenableBuilder(
+                    listenable: _auswahl,
+                    builder: (context, _) => EinstellungsPanel(
+                      auswahl: _ausgewaehlt,
+                      onAendern: _panelAendern,
+                      onStandard: _alsStandard,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final board = _board(context);
+    // Kein Panel auf dem iPhone (KONZEPT.md, 6). Es liegt außerhalb der
+    // Board-Kürzel, damit Tippen in seinen Feldern keine Werkzeuge wählt.
+    if (Platform.isIOS) return board;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: board),
+        _panel(context),
+      ],
+    );
+  }
+
+  Widget _board(BuildContext context) {
     final mac =
         defaultTargetPlatform == TargetPlatform.macOS ||
         defaultTargetPlatform == TargetPlatform.iOS;

@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import 'auswahl.dart';
 import 'bearbeiten.dart';
+import 'element_stil.dart';
 import 'kamera.dart';
 import 'szene.dart';
 
@@ -13,7 +14,10 @@ import 'szene.dart';
 /// Einzeln: Griffe am (gedrehten) Element, Linie: zwei Endpunkte;
 /// mehrere: Griffe am gemeinsamen Umriss, ohne Drehen.
 List<(Griff, Offset)> griffeAufBild(List<BoardElement> elemente, Kamera k) {
-  if (elemente.isEmpty) return const [];
+  // Gesperrtes hat keine Griffe (STIL.md, 9).
+  if (elemente.isEmpty || elemente.any(ElementStil.gesperrtVon)) {
+    return const [];
+  }
   if (elemente.length == 1) {
     final e = elemente.single;
     if (e.istLinie) {

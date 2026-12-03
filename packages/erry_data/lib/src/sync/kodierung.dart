@@ -12,6 +12,7 @@ abstract final class Kodierung {
   static const regel = 'regel';
   static const termin = 'termin';
   static const element = 'element';
+  static const standard = 'standard';
 
   static const tabellen = [
     bereich,
@@ -21,6 +22,7 @@ abstract final class Kodierung {
     regel,
     termin,
     element,
+    standard,
   ];
 
   static String? _datum(DateTime? d) => d?.toIso8601String();
@@ -92,6 +94,7 @@ abstract final class Kodierung {
     aufgabe: ['projektId', 'titel', 'reihenfolge'],
     regel: ['projektId'],
     termin: ['titel', 'start', 'ende'],
+    standard: ['art'],
   };
 
   static bool vollstaendig(String tabelle, Map<String, Object?> f) =>

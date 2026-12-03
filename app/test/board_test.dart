@@ -8,6 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'rahmen_test.dart' show beenden, starten, warten;
 
+/// Das Textfeld auf dem Board (das Panel daneben hat eigene Felder).
+final boardText = find.descendant(
+  of: find.byType(BoardAnsicht),
+  matching: find.byType(EditableText),
+);
+
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
@@ -45,14 +51,14 @@ void main() {
     expect(liste.single.breite, 200);
 
     // Das Textfeld ist offen: tippen, daneben klicken.
-    expect(find.byType(EditableText), findsOneWidget);
-    await t.enterText(find.byType(EditableText), 'Licht indirekt');
+    expect(boardText, findsOneWidget);
+    await t.enterText(boardText, 'Licht indirekt');
     await t.tapAt(
       mitte + const Offset(400, 250),
       kind: PointerDeviceKind.mouse,
     );
     await ruhe();
-    expect(find.byType(EditableText), findsNothing);
+    expect(boardText, findsNothing);
     liste = await elemente();
     expect(liste.single.inhalt, 'Licht indirekt');
 
@@ -103,8 +109,8 @@ void main() {
     await t.pump(const Duration(milliseconds: 100));
     await t.tapAt(frei, kind: PointerDeviceKind.mouse);
     await ruhe();
-    expect(find.byType(EditableText), findsOneWidget);
-    await t.enterText(find.byType(EditableText), 'Lobby');
+    expect(boardText, findsOneWidget);
+    await t.enterText(boardText, 'Lobby');
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await ruhe();
     expect(

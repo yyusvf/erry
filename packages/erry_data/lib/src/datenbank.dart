@@ -26,6 +26,7 @@ part 'datenbank.g.dart';
     KalenderRegeln,
     Termine,
     Elemente,
+    Standards,
     Felder,
     Ausgang,
     SyncWerte,
@@ -38,7 +39,7 @@ class ErryDatenbank extends _$ErryDatenbank {
   ErryDatenbank(super.e);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -110,6 +111,10 @@ class ErryDatenbank extends _$ErryDatenbank {
         // Board-Elemente (Phase 2).
         await m.createTable(schema.elemente);
         await m.createIndex(schema.elementeSeite);
+      },
+      from5To6: (m, schema) async {
+        // Standards für neue Board-Elemente (Phase 2, Schritt 7).
+        await m.createTable(schema.standards);
       },
     ),
   );

@@ -34,7 +34,7 @@ class SeiteAnsicht extends StatelessWidget {
           return const SizedBox();
         }
         return seite.art == SeitenArt.board
-            ? BoardSeite(daten: daten, seiteId: seiteId)
+            ? BoardSeite(daten: daten, projektId: projektId, seiteId: seiteId)
             : TextSeite(daten: daten, projektId: projektId, seiteId: seiteId);
       },
     );

@@ -276,6 +276,11 @@ void erryMenueZeigen(
       final links = position.dx + breite > groesse.width
           ? groesse.width - breite - 8
           : position.dx;
+      // Passt es unten nicht hin, rückt das Menü nach oben.
+      final hoehe = eintraege.length * ErrySize.zeile(ctx) + 10;
+      final oben = position.dy + hoehe > groesse.height - 8
+          ? (groesse.height - hoehe - 8).clamp(8.0, double.infinity)
+          : position.dy;
       return Stack(
         children: [
           Positioned.fill(
@@ -287,7 +292,7 @@ void erryMenueZeigen(
           ),
           Positioned(
             left: links,
-            top: position.dy,
+            top: oben,
             width: breite,
             child: Focus(
               autofocus: true,

@@ -6,19 +6,14 @@ import 'package:erry_ui/erry_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import 'bilder.dart';
+import 'element_stil.dart';
 import 'kamera.dart';
 import 'pdf_seiten.dart';
 import 'szene.dart';
 import 'werkzeug.dart';
 
 /// Farbe aus „#RRGGBB“ oder „#AARRGGBB“; sonst [ersatz].
-Color farbeAus(Object? wert, Color ersatz) {
-  if (wert is! String || !wert.startsWith('#')) return ersatz;
-  final h = wert.substring(1);
-  final v = int.tryParse(h, radix: 16);
-  if (v == null) return ersatz;
-  return h.length == 6 ? Color(0xFF000000 | v) : Color(v);
-}
+Color farbeAus(Object? wert, Color ersatz) => ElementStil.farbe(wert) ?? ersatz;
 
 /// Gesetzte Texte zwischenspeichern: Textlayout ist teuer, beim Verschieben
 /// und Zoomen ändert sich der Text nicht.
@@ -28,8 +23,13 @@ class TextSpeicher {
   final int groesse;
   final _eintraege = <String, TextPainter>{}; // behält die Reihenfolge
 
-  TextPainter holen(String text, TextStyle stil, double breite) {
-    final schluessel = '$breite|${stil.hashCode}|$text';
+  TextPainter holen(
+    String text,
+    TextStyle stil,
+    double breite, {
+    TextAlign ausrichtung = TextAlign.left,
+  }) {
+    final schluessel = '$breite|${stil.hashCode}|${ausrichtung.index}|$text';
     final da = _eintraege.remove(schluessel);
     if (da != null) {
       _eintraege[schluessel] = da; // nach hinten = zuletzt benutzt
@@ -37,8 +37,9 @@ class TextSpeicher {
     }
     final tp = TextPainter(
       text: TextSpan(text: text, style: stil),
+      textAlign: ausrichtung,
       textDirection: TextDirection.ltr,
-    )..layout(maxWidth: math.max(breite, 1));
+    )..layout(minWidth: math.max(breite, 1), maxWidth: math.max(breite, 1));
     _eintraege[schluessel] = tp;
     if (_eintraege.length > groesse) {
       _eintraege.remove(_eintraege.keys.first)?.dispose();
@@ -107,61 +108,10 @@ class BoardMaler extends CustomPainter {
           ..rotate(e.drehung)
           ..translate(-m.dx, -m.dy);
       }
-      switch (e.art) {
-        case ElementArt.notiz:
-          _notiz(canvas, e, z);
-        case ElementArt.text:
-          _text(canvas, e, z);
-        case ElementArt.form:
-          _form(canvas, e);
-        case ElementArt.bild:
-          _bild(canvas, e, z);
-        case ElementArt.pdf:
-          _pdf(canvas, e, z, welt);
-      }
+      _element(canvas, e, z, welt);
       if (e.drehung != 0) canvas.restore();
     }
     canvas.restore();
-  }
-
-  /// Bild in der Stufe, die zur Größe auf dem Bildschirm passt; solange es
-  /// lädt (oder fehlt), eine ruhige Fläche.
-  void _bild(Canvas canvas, BoardElement e, double z) {
-    final datei = e.datei;
-    final pixel = math.max(e.breite, e.hoehe) * z * pixelDichte;
-    final b = datei == null ? null : bilder?.bild(datei, pixel);
-    if (b == null) {
-      canvas.drawRect(e.rechteck, Paint()..color = farben.hover);
-      return;
-    }
-    canvas.drawImageRect(
-      b,
-      Rect.fromLTWH(0, 0, b.width.toDouble(), b.height.toDouble()),
-      e.rechteck,
-      Paint()
-        ..filterQuality = FilterQuality.medium
-        ..isAntiAlias = true,
-    );
-  }
-
-  /// PDF-Seite: weißes Papier mit Haarlinie, darauf die Seite (STIL.md, 9).
-  void _pdf(Canvas canvas, BoardElement e, double z, Rect welt) {
-    final r = e.rechteck;
-    canvas.drawRect(r, Paint()..color = ErryBoard.pdfPapier);
-    pdfs?.zeichnen(
-      canvas,
-      e,
-      zoom: z,
-      pixelDichte: pixelDichte,
-      sichtbar: welt,
-    );
-    canvas.drawRect(
-      r,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1 / z
-        ..color = farben.linie,
-    );
   }
 
   /// Punkt-Raster (STIL.md, 9): feste Punktgröße, ausgedünnt beim
@@ -187,46 +137,188 @@ class BoardMaler extends CustomPainter {
     canvas.drawPoints(PointMode.points, punkte, p);
   }
 
-  void _notiz(Canvas canvas, BoardElement e, double z) {
-    final r = RRect.fromRectAndRadius(
-      e.rechteck,
-      const Radius.circular(ErryBoard.notizRadius),
-    );
-    // Leichter Schatten ohne Weichzeichner (günstig bei vielen Notizen).
-    for (final (versatz, alpha) in [(1.0, 0x08), (3.0, 0x06), (6.0, 0x04)]) {
-      canvas.drawRRect(
-        r.shift(Offset(0, versatz)),
-        Paint()..color = Color.fromARGB(alpha, 0, 0, 0),
+  /// Ein Element mit allem, was der Stil hergibt (STIL.md, 9): Deckkraft,
+  /// Schatten, Füllung, Inhalt, Rahmen.
+  void _element(Canvas c, BoardElement e, double z, Rect welt) {
+    final deckkraft = ElementStil.deckkraftVon(e);
+    if (deckkraft <= 0) return;
+    final rahmen = ElementStil.rahmenStaerkeVon(e);
+    final ebene = deckkraft < 1;
+    if (ebene) {
+      c.saveLayer(
+        e.rechteck.inflate(rahmen + 8),
+        Paint()..color = Color.fromRGBO(0, 0, 0, deckkraft),
       );
     }
-    canvas.drawRRect(
-      r,
-      Paint()
-        ..color = farbeAus(e.stil['fuellung'], ErryBoard.notizFarben.first),
-    );
-    if (e.inhalt.isEmpty || e.id == ohneText) return;
-    final stil = elementSchrift(e, farben);
-    final innenRect = textBereich(e);
-    if (stil.fontSize! * z < 3) {
-      _textBalken(canvas, innenRect, stil.fontSize!, stil.color!);
-      return;
+    final umriss = _umriss(e);
+    final fuellung = ElementStil.hatFuellung(e)
+        ? ElementStil.fuellungVon(e)
+        : null;
+    final flaechig =
+        fuellung != null || e.art == ElementArt.bild || e.art == ElementArt.pdf;
+
+    // Schatten ohne Weichzeichner (günstig bei vielen Elementen).
+    if (ElementStil.schattenVon(e)) {
+      for (final (versatz, alpha) in ErryBoard.schatten) {
+        final p = Paint()..color = Color.fromRGBO(0, 0, 0, alpha);
+        if (!flaechig) {
+          p
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = math.max(rahmen, 1);
+        }
+        c.drawPath(umriss.shift(Offset(0, versatz)), p);
+      }
     }
-    final tp = texte.holen(e.inhalt, stil, innenRect.width);
-    canvas
-      ..save()
-      ..clipRect(innenRect);
-    tp.paint(canvas, innenRect.topLeft);
-    canvas.restore();
+    if (fuellung != null) c.drawPath(umriss, Paint()..color = fuellung);
+
+    switch (e.art) {
+      case ElementArt.bild:
+        _bild(c, e, z);
+      case ElementArt.pdf:
+        _pdf(c, e, z, welt);
+      case ElementArt.text || ElementArt.notiz:
+        _textInhalt(c, e, z);
+      case ElementArt.form:
+        break;
+    }
+
+    if (rahmen > 0) {
+      final p = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = rahmen
+        ..color = ElementStil.rahmenFarbeVon(e, farben);
+      final stil = ElementStil.rahmenStilVon(e);
+      if (stil == 'linie') {
+        c.drawPath(umriss, p);
+      } else {
+        final punkt = stil == 'punkt';
+        p.strokeCap = punkt ? StrokeCap.round : StrokeCap.butt;
+        c.drawPath(
+          _muster(
+            umriss,
+            strich: punkt ? 0.001 : rahmen * ErryBoard.strichLaenge,
+            luecke: math.max(
+              ErryBoard.musterMin,
+              rahmen * (punkt ? ErryBoard.punktLuecke : ErryBoard.strichLuecke),
+            ),
+          ),
+          p,
+        );
+      }
+    }
+    if (ebene) c.restore();
   }
 
-  void _text(Canvas canvas, BoardElement e, double z) {
-    if (e.id == ohneText) return;
+  /// Umriss eines Elements (Board-Koordinaten).
+  static Path _umriss(BoardElement e) {
+    final r = e.rechteck;
+    if (ElementStil.istLinie(e)) {
+      return Path()
+        ..moveTo(r.left, r.top)
+        ..lineTo(r.right, r.bottom);
+    }
+    if (e.art == ElementArt.form && e.inhalt == 'ellipse') {
+      return Path()..addOval(r);
+    }
+    final ecken = ElementStil.hatEcken(e) ? ElementStil.eckenVon(e) : 0.0;
+    return Path()..addRRect(RRect.fromRectAndRadius(r, Radius.circular(ecken)));
+  }
+
+  /// Gestrichelter oder gepunkteter Pfad.
+  static Path _muster(
+    Path pfad, {
+    required double strich,
+    required double luecke,
+  }) {
+    final aus = Path();
+    for (final m in pfad.computeMetrics()) {
+      var d = 0.0;
+      while (d < m.length) {
+        aus.addPath(
+          m.extractPath(d, math.min(d + strich, m.length)),
+          Offset.zero,
+        );
+        d += strich + luecke;
+      }
+    }
+    return aus;
+  }
+
+  /// Bild in der Stufe, die zur Größe auf dem Bildschirm passt; solange es
+  /// lädt (oder fehlt), eine ruhige Fläche.
+  void _bild(Canvas canvas, BoardElement e, double z) {
+    final datei = e.datei;
+    final pixel = math.max(e.breite, e.hoehe) * z * pixelDichte;
+    final b = datei == null ? null : bilder?.bild(datei, pixel);
+    final ecken = ElementStil.eckenVon(e);
+    if (ecken > 0) {
+      canvas
+        ..save()
+        ..clipRRect(
+          RRect.fromRectAndRadius(e.rechteck, Radius.circular(ecken)),
+        );
+    }
+    if (b == null) {
+      canvas.drawRect(e.rechteck, Paint()..color = farben.hover);
+    } else {
+      canvas.drawImageRect(
+        b,
+        Rect.fromLTWH(0, 0, b.width.toDouble(), b.height.toDouble()),
+        e.rechteck,
+        Paint()
+          ..filterQuality = FilterQuality.medium
+          ..isAntiAlias = true,
+      );
+    }
+    if (ecken > 0) canvas.restore();
+  }
+
+  /// PDF-Seite: weißes Papier mit Haarlinie, darauf die Seite (STIL.md, 9).
+  void _pdf(Canvas canvas, BoardElement e, double z, Rect welt) {
+    final r = e.rechteck;
+    canvas.drawRect(r, Paint()..color = ErryBoard.pdfPapier);
+    pdfs?.zeichnen(
+      canvas,
+      e,
+      zoom: z,
+      pixelDichte: pixelDichte,
+      sichtbar: welt,
+    );
+    canvas.drawRect(
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1 / z
+        ..color = farben.linie,
+    );
+  }
+
+  /// Text von Text und Notiz, ausgerichtet wie eingestellt.
+  void _textInhalt(Canvas canvas, BoardElement e, double z) {
+    if (e.inhalt.isEmpty || e.id == ohneText) return;
     final stil = elementSchrift(e, farben);
+    final bereich = textBereich(e);
+    if (bereich.width <= 0 || bereich.height <= 0) return;
     if (stil.fontSize! * z < 3) {
-      _textBalken(canvas, e.rechteck, stil.fontSize!, stil.color!);
+      _textBalken(canvas, bereich, stil.fontSize!, stil.color!);
       return;
     }
-    texte.holen(e.inhalt, stil, e.breite).paint(canvas, e.rechteck.topLeft);
+    final tp = texte.holen(
+      e.inhalt,
+      stil,
+      bereich.width,
+      ausrichtung: ElementStil.textAusrichtung(e),
+    );
+    final frei = bereich.height - tp.height;
+    final y = frei > 0 ? frei * ElementStil.vertikalFaktor(e) : 0.0;
+    final notiz = e.art == ElementArt.notiz;
+    if (notiz) {
+      canvas
+        ..save()
+        ..clipRect(bereich);
+    }
+    tp.paint(canvas, bereich.topLeft.translate(0, y));
+    if (notiz) canvas.restore();
   }
 
   /// Sehr klein gezoomter Text: graue Balken statt Buchstaben (spart
@@ -243,30 +335,6 @@ class BoardMaler extends CustomPainter {
         Rect.fromLTWH(r.left, y + groesse * 0.2, r.width * 0.85, groesse * 0.6),
         p,
       );
-    }
-  }
-
-  void _form(Canvas canvas, BoardElement e) {
-    final rahmen = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth =
-          (e.stil['rahmenStaerke'] as num?)?.toDouble() ?? ErryBoard.formRahmen
-      ..color = farbeAus(e.stil['rahmenFarbe'], farben.text2);
-    final fuellung = e.stil['fuellung'] == null
-        ? null
-        : (Paint()..color = farbeAus(e.stil['fuellung'], farben.karte));
-    final r = e.rechteck;
-    switch (e.inhalt) {
-      case 'ellipse':
-        if (fuellung != null) canvas.drawOval(r, fuellung);
-        canvas.drawOval(r, rahmen);
-      case 'linie':
-        canvas.drawLine(r.topLeft, r.bottomRight, rahmen);
-      default:
-        final radius = (e.stil['ecken'] as num?)?.toDouble() ?? 0;
-        final rr = RRect.fromRectAndRadius(r, Radius.circular(radius));
-        if (fuellung != null) canvas.drawRRect(rr, fuellung);
-        canvas.drawRRect(rr, rahmen);
     }
   }
 

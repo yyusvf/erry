@@ -1,0 +1,149 @@
+import 'package:erry_core/erry_core.dart';
+import 'package:erry_ui/erry_ui.dart';
+import 'package:flutter/painting.dart';
+
+/// Stil-Werte der Board-Elemente (KONZEPT.md, 6; STIL.md, 9): Namen und
+/// Standardwerte an einer Stelle, damit Zeichnen, Textfeld und
+/// Einstellungs-Panel dasselbe meinen.
+///
+/// Die Namen sind Teil des Sync-Formats (`s.<name>`): nie umbenennen.
+abstract final class ElementStil {
+  static const schriftGroesse = 'schriftGroesse';
+  static const gewicht = 'gewicht';
+  static const textFarbe = 'textFarbe';
+  static const zeilenabstand = 'zeilenabstand';
+  static const zeichenabstand = 'zeichenabstand';
+
+  /// `links`, `mitte`, `rechts`, `block`.
+  static const ausrichtung = 'ausrichtung';
+
+  /// `oben`, `mitte`, `unten`.
+  static const vertikal = 'vertikal';
+  static const innenabstand = 'innenabstand';
+
+  /// Farbe als „#RRGGBB“; `keine` = ausdrücklich ohne.
+  static const fuellung = 'fuellung';
+  static const rahmenStaerke = 'rahmenStaerke';
+  static const rahmenFarbe = 'rahmenFarbe';
+
+  /// `linie`, `strich`, `punkt`.
+  static const rahmenStil = 'rahmenStil';
+  static const ecken = 'ecken';
+  static const schatten = 'schatten';
+  static const deckkraft = 'deckkraft';
+  static const gesperrt = 'gesperrt';
+
+  /// Gehören zum Inhalt, nicht zum Aussehen: nie in Standards.
+  static const nurInhalt = {'seite', 'original', gesperrt};
+
+  static const keine = 'keine';
+
+  static double? _zahl(BoardElement e, String k) =>
+      (e.stil[k] as num?)?.toDouble();
+
+  // ---- Welche Einstellungen eine Art hat ----
+
+  static bool hatText(BoardElement e) =>
+      e.art == ElementArt.text || e.art == ElementArt.notiz;
+
+  static bool istLinie(BoardElement e) =>
+      e.art == ElementArt.form && e.inhalt == 'linie';
+
+  static bool hatFuellung(BoardElement e) =>
+      hatText(e) || (e.art == ElementArt.form && !istLinie(e));
+
+  static bool hatEcken(BoardElement e) => switch (e.art) {
+    ElementArt.form => e.inhalt != 'ellipse' && e.inhalt != 'linie',
+    ElementArt.pdf => false,
+    _ => true,
+  };
+
+  // ---- Werte mit Standard ----
+
+  static double schriftGroesseVon(BoardElement e) =>
+      _zahl(e, schriftGroesse) ??
+      (e.art == ElementArt.notiz
+          ? ErryBoard.notizSchrift
+          : ErryBoard.textSchrift);
+
+  static double gewichtVon(BoardElement e) => _zahl(e, gewicht) ?? 400;
+
+  static double zeilenabstandVon(BoardElement e) =>
+      _zahl(e, zeilenabstand) ?? ErryBoard.zeilenabstand;
+
+  static double zeichenabstandVon(BoardElement e) =>
+      _zahl(e, zeichenabstand) ?? 0;
+
+  static String ausrichtungVon(BoardElement e) =>
+      e.stil[ausrichtung] as String? ?? 'links';
+
+  static TextAlign textAusrichtung(BoardElement e) =>
+      switch (ausrichtungVon(e)) {
+        'mitte' => TextAlign.center,
+        'rechts' => TextAlign.right,
+        'block' => TextAlign.justify,
+        _ => TextAlign.left,
+      };
+
+  static String vertikalVon(BoardElement e) =>
+      e.stil[vertikal] as String? ?? 'oben';
+
+  /// 0 oben, 0,5 mittig, 1 unten.
+  static double vertikalFaktor(BoardElement e) => switch (vertikalVon(e)) {
+    'mitte' => 0.5,
+    'unten' => 1,
+    _ => 0,
+  };
+
+  static double innenabstandVon(BoardElement e) =>
+      _zahl(e, innenabstand) ??
+      (e.art == ElementArt.notiz ? ErryBoard.notizInnen : 0);
+
+  /// Füllung oder null (ohne).
+  static Color? fuellungVon(BoardElement e) {
+    final w = e.stil[fuellung];
+    if (w == keine) return null;
+    if (w is String && w.startsWith('#')) return farbe(w);
+    return e.art == ElementArt.notiz ? ErryBoard.notizFarben.first : null;
+  }
+
+  static double rahmenStaerkeVon(BoardElement e) =>
+      _zahl(e, rahmenStaerke) ??
+      (e.art == ElementArt.form ? ErryBoard.formRahmen : 0);
+
+  static Color rahmenFarbeVon(BoardElement e, ErryColors f) =>
+      farbe(e.stil[rahmenFarbe]) ?? f.text2;
+
+  static String rahmenStilVon(BoardElement e) =>
+      e.stil[rahmenStil] as String? ?? 'linie';
+
+  static double eckenVon(BoardElement e) =>
+      _zahl(e, ecken) ??
+      (e.art == ElementArt.notiz ? ErryBoard.notizRadius : 0);
+
+  static bool schattenVon(BoardElement e) =>
+      e.stil[schatten] as bool? ?? e.art == ElementArt.notiz;
+
+  static double deckkraftVon(BoardElement e) =>
+      (_zahl(e, deckkraft) ?? 1).clamp(0, 1);
+
+  static bool gesperrtVon(BoardElement e) => e.stil[gesperrt] == true;
+
+  static Color textFarbeVon(BoardElement e, ErryColors f) =>
+      farbe(e.stil[textFarbe]) ??
+      (e.art == ElementArt.notiz ? ErryBoard.notizText : f.text1);
+
+  /// Farbe aus „#RRGGBB“ oder „#AARRGGBB“; sonst null.
+  static Color? farbe(Object? wert) {
+    if (wert is! String || !wert.startsWith('#')) return null;
+    final h = wert.substring(1);
+    if (h.length != 6 && h.length != 8) return null;
+    final v = int.tryParse(h, radix: 16);
+    if (v == null) return null;
+    return h.length == 6 ? Color(0xFF000000 | v) : Color(v);
+  }
+
+  /// „#RRGGBB“ (ohne Deckkraft) für eine Farbe.
+  static String hex(Color c) =>
+      '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+}

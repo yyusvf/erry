@@ -7,3 +7,4 @@ export 'src/materials.dart';
 export 'src/theme.dart';
 export 'src/tokens.dart';
 export 'src/typography.dart';
+export 'src/panel.dart';

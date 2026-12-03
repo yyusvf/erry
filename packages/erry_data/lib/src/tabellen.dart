@@ -129,6 +129,20 @@ class Elemente extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Standards für neue Board-Elemente (ab Schema 6, PHASE-2.md, Schritt 7):
+/// pro Elementart für die App ([projektId] leer) oder ein Projekt.
+@DataClassName('StandardZeile')
+class Standards extends Table {
+  TextColumn get id => text()();
+  TextColumn get art => text()();
+  TextColumn get projektId => text().nullable()();
+  TextColumn get stil =>
+      text().map(const KarteAlsJson()).withDefault(const Constant('{}'))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Speichert eine Karte (Stil eines Elements) als JSON.
 class KarteAlsJson extends TypeConverter<Map<String, Object?>, String> {
   const KarteAlsJson();

@@ -108,6 +108,18 @@ Future<void> zeileSchreiben(
               geloeschtAm: Value(e.geloeschtAm),
             ),
           );
+    case Kodierung.standard:
+      final st = BoardStandard.ausFeldern(f);
+      await db
+          .into(db.standards)
+          .insertOnConflictUpdate(
+            StandardsCompanion.insert(
+              id: id,
+              art: st.art.name,
+              projektId: Value(st.projektId),
+              stil: Value(st.stil),
+            ),
+          );
     case Kodierung.termin:
       final t = Kodierung.zuTermin(id, f);
       await db

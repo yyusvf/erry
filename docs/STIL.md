@@ -198,6 +198,16 @@ Board-Elemente folgen nicht diesen Radien, sondern den Board-Standards (KONZEPT.
 - **Vorschau beim Aufziehen:** Rahmen 1 gestrichelt in `auswahl` (wie das Lasso).
 - **Textfeld beim Bearbeiten:** liegt exakt auf dem Element, gleiche Schrift; Cursor 2 in `text-1`, Markierung `markierung`.
 - Board-Inhalte sind Inhalte, nicht Oberfläche: Sie dürfen farbig sein (Abschnitt 5 gilt für die Oberfläche).
+- **Board-Farben** (Füllung, Rahmen, Text; im Panel als runde Felder 22, 6 pro Reihe, Abstand 8, gewählte mit Ring 2 in `auswahl` und 2 Luft):
+  - Neutral: Weiß #FFFFFF, Hellgrau #D1D1D6, Grau #8D8D95, Dunkelgrau #5C5C64, Fast-Schwarz #1C1C1F
+  - Akzente: Terrakotta #B5654A, Ocker #C49A3C, Oliv #7D8A55, Taubenblau #4F6D8F, Pflaume #7A5C7E, Rosé #C98C8C
+  - dazu die sechs Notizfarben; „keine“ ist ein Feld mit Diagonale in `text-3`. Jede andere Farbe als Hex-Wert.
+- **Rahmen-Stile:** durchgezogen; gestrichelt (Strich 4 × Stärke, Lücke 3 × Stärke, mindestens 3); gepunktet (runde Punkte, Abstand 2 × Stärke, mindestens 3). Rahmen gibt es für alle Elemente; Bilder, Text und Notizen haben standardmäßig keinen.
+- **Schatten** (an/aus): wie bei Notizen, drei Stufen ohne Weichzeichner (1, 3, 6 nach unten mit Schwarz 3 %, 2,4 %, 1,6 %). Notizen haben ihn standardmäßig an.
+- **Deckkraft:** 0 bis 100 % für das ganze Element.
+- **Text-Einstellungen:** Zeilenabstand als Faktor (Standard 1,6 wie `fliesstext`), Zeichenabstand in Punkten (Standard 0), Ausrichtung links, mittig, rechts, Blocksatz; vertikal oben, mittig, unten. Innenabstand Text 0, Notiz 16.
+- **Gesperrte Elemente** lassen sich auswählen, aber nicht verschieben, drehen, in der Größe ändern, bearbeiten oder löschen. Die Auswahl zeigt dann nur den Rahmen, keine Griffe.
+- **Einstellungs-Panel (Inhalt):** einklappbare Abschnitte mit Kopf 32 hoch (Oberfläche aktiv, Chevron 14 in `text-3`), getrennt durch Haarlinien, seitlich 16 Innenabstand. Zeilen 28 hoch mit 8 Abstand; Bezeichnung links in Oberfläche `text-2`, 84 breit. Zahlenfelder und Hex-Felder wie Eingabefelder (`hover`, Radius `r-s`), Zahlen rechtsbündig, Einheit in `text-3`; ↑/↓ ändern um 1 (mit ⇧ um 10). Auswahlgruppen (Ausrichtung, Rahmen-Stil) als Knopfreihe mit Aktiv-Karte. Unterschiedliche Werte in einer Mehrfachauswahl: Platzhalter „gemischt“ in `text-3`. Ohne Auswahl ein Hinweis in `text-3`. Ganz unten der Knopf „Als Standard festlegen“.
 
 ---
 

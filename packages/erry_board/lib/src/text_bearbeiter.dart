@@ -3,6 +3,7 @@ import 'package:erry_ui/erry_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'element_stil.dart';
 import 'kamera.dart';
 import 'szene.dart';
 import 'werkzeug.dart';
@@ -92,31 +93,35 @@ class _TextBearbeiterState extends State<TextBearbeiter> {
           width: bereich.width,
           // Notizen behalten ihre Größe, Text wächst nach unten.
           height: notiz ? bereich.height : null,
-          child: Focus(
-            onKeyEvent: (_, k) {
-              if (k is! KeyDownEvent) return KeyEventResult.ignored;
-              final enter =
-                  k.logicalKey == LogicalKeyboardKey.enter &&
-                  (HardwareKeyboard.instance.isMetaPressed ||
-                      HardwareKeyboard.instance.isControlPressed);
-              if (k.logicalKey == LogicalKeyboardKey.escape || enter) {
-                _fokus.unfocus();
-                return KeyEventResult.handled;
-              }
-              return KeyEventResult.ignored;
-            },
-            child: EditableText(
-              key: _feld,
-              controller: _c,
-              focusNode: _fokus,
-              style: elementSchrift(e, c),
-              cursorColor: c.text1,
-              cursorWidth: 2,
-              backgroundCursorColor: c.text3,
-              selectionColor: c.markierung,
-              maxLines: null,
-              keyboardType: TextInputType.multiline,
-              textInputAction: TextInputAction.newline,
+          child: Align(
+            alignment: Alignment(-1, ElementStil.vertikalFaktor(e) * 2 - 1),
+            child: Focus(
+              onKeyEvent: (_, k) {
+                if (k is! KeyDownEvent) return KeyEventResult.ignored;
+                final enter =
+                    k.logicalKey == LogicalKeyboardKey.enter &&
+                    (HardwareKeyboard.instance.isMetaPressed ||
+                        HardwareKeyboard.instance.isControlPressed);
+                if (k.logicalKey == LogicalKeyboardKey.escape || enter) {
+                  _fokus.unfocus();
+                  return KeyEventResult.handled;
+                }
+                return KeyEventResult.ignored;
+              },
+              child: EditableText(
+                key: _feld,
+                controller: _c,
+                focusNode: _fokus,
+                style: elementSchrift(e, c),
+                cursorColor: c.text1,
+                cursorWidth: 2,
+                backgroundCursorColor: c.text3,
+                selectionColor: c.markierung,
+                maxLines: null,
+                keyboardType: TextInputType.multiline,
+                textAlign: ElementStil.textAusrichtung(e),
+                textInputAction: TextInputAction.newline,
+              ),
             ),
           ),
         ),

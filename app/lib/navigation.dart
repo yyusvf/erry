@@ -36,13 +36,27 @@ class Navigation extends ChangeNotifier {
   final Dienste _dienste;
   Ziel _ziel = const ZielHeute();
   bool _seitenleiste = true;
+  bool _einstellungen = true;
 
   Ziel get ziel => _ziel;
   bool get seitenleiste => _seitenleiste;
 
+  /// Einstellungs-Panel rechts neben Boards (nur auf diesem Gerät gemerkt).
+  bool get einstellungen => _einstellungen;
+
+  void einstellungenUmschalten() {
+    _einstellungen = !_einstellungen;
+    notifyListeners();
+    _dienste.daten.lokalSchreiben(
+      'einstellungen',
+      _einstellungen ? null : 'zu',
+    );
+  }
+
   Future<void> laden() async {
     final d = _dienste.daten;
     _seitenleiste = await d.lokalLesen('seitenleiste') != 'zu';
+    _einstellungen = await d.lokalLesen('einstellungen') != 'zu';
     final p = await d.lokalLesen('projekt');
     if (p != null) {
       _ziel = ZielProjekt(p, seiteId: await d.lokalLesen('ort.$p'));

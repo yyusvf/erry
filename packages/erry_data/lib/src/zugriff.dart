@@ -217,6 +217,51 @@ class ErryDaten {
     }
   });
 
+  /// Alle Standards für neue Board-Elemente (KONZEPT.md, 6).
+  Stream<List<BoardStandard>> standards() => db
+      .select(db.standards)
+      .watch()
+      .map(
+        (z) => [
+          for (final x in z)
+            BoardStandard(
+              art: ElementArt.values.asNameMap()[x.art] ?? ElementArt.text,
+              projektId: x.projektId,
+              stil: x.stil,
+            ),
+        ],
+      );
+
+  /// Stil für ein neues Element der Art [art] im Projekt [projektId]: der
+  /// App-Standard, darüber der des Projekts.
+  Future<Map<String, Object?>> standardStil(
+    ElementArt art,
+    String? projektId,
+  ) async {
+    Future<Map<String, Object?>> von(String id) async =>
+        (await (db.select(
+          db.standards,
+        )..where((t) => t.id.equals(id))).getSingleOrNull())?.stil ??
+        const {};
+    return {
+      ...await von(BoardStandard.idFuer(art, null)),
+      if (projektId != null) ...await von(BoardStandard.idFuer(art, projektId)),
+    };
+  }
+
+  /// Legt den Standard [neu] fest und ersetzt den bisherigen ganz: Werte,
+  /// die [neu] nicht mehr hat, werden geleert (einzeln im Sync).
+  Future<void> standardSetzen(BoardStandard neu) => db.transaction(() async {
+    final alt = await (db.select(
+      db.standards,
+    )..where((t) => t.id.equals(neu.id))).getSingleOrNull();
+    await sync.setzen(Kodierung.standard, neu.id, {
+      ...neu.felder,
+      for (final k in alt?.stil.keys ?? const <String>[])
+        if (!neu.stil.containsKey(k)) 's.$k': null,
+    });
+  });
+
   /// Alle Aufgaben aller Projekte (ohne Papierkorb), für „Heute“.
   Stream<List<Aufgabe>> alleAufgaben() =>
       (db.select(db.aufgaben)

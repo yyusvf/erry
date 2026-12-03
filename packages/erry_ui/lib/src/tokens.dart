@@ -193,4 +193,53 @@ abstract final class ErryBoard {
 
   /// Kleiner gezogen zählt als Klick.
   static const double aufziehenMin = 8;
+
+  /// Board-Farben für Füllung, Rahmen und Text (STIL.md, 9); im Panel
+  /// zusammen mit den Notizfarben.
+  static const List<Color> farbenNeutral = [
+    Color(0xFFFFFFFF), // Weiß
+    Color(0xFFD1D1D6), // Hellgrau
+    Color(0xFF8D8D95), // Grau
+    Color(0xFF5C5C64), // Dunkelgrau
+    Color(0xFF1C1C1F), // Fast-Schwarz
+  ];
+  static const List<Color> farbenAkzent = [
+    Color(0xFFB5654A), // Terrakotta
+    Color(0xFFC49A3C), // Ocker
+    Color(0xFF7D8A55), // Oliv
+    Color(0xFF4F6D8F), // Taubenblau
+    Color(0xFF7A5C7E), // Pflaume
+    Color(0xFFC98C8C), // Rosé
+  ];
+
+  /// Rahmen-Stile: Strich und Lücke als Vielfaches der Stärke, Lücke
+  /// mindestens [musterMin].
+  static const double strichLaenge = 4;
+  static const double strichLuecke = 3;
+  static const double punktLuecke = 2;
+  static const double musterMin = 3;
+
+  /// Schatten ohne Weichzeichner: (Versatz nach unten, Deckkraft).
+  static const List<(double, double)> schatten = [
+    (1, 0.03),
+    (3, 0.024),
+    (6, 0.016),
+  ];
+
+  /// Zeilenabstand von Board-Texten (wie Fließtext).
+  static const double zeilenabstand = 1.6;
+}
+
+/// Inhalt des Einstellungs-Panels (STIL.md, 9).
+abstract final class ErryPanel {
+  static const double kopf = 32;
+  static const double chevron = 14;
+  static const double zeile = 28;
+  static const double zeilenAbstand = ErrySpace.x2;
+  static const double bezeichnung = 84;
+  static const double farbfeld = 22;
+  static const double farbfeldAbstand = ErrySpace.x2;
+  static const int farbenProReihe = 6;
+  static const double farbRing = 2;
+  static const double farbLuft = 2;
 }

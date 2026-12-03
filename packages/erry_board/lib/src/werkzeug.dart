@@ -1,8 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:erry_core/erry_core.dart';
 import 'package:erry_ui/erry_ui.dart';
 import 'package:flutter/widgets.dart';
 
-import 'maler.dart' show farbeAus;
+import 'element_stil.dart';
 import 'szene.dart';
 
 /// Werkzeuge der Palette (PHASE-2.md, Schritte 3 und 8).
@@ -64,23 +66,38 @@ enum Werkzeug {
 
 /// Schrift eines Text- oder Notiz-Elements. Zeichnen und Textfeld nutzen
 /// genau diese, damit das Textfeld deckungsgleich über dem Text liegt.
-TextStyle elementSchrift(BoardElement e, ErryColors farben) {
-  final notiz = e.art == ElementArt.notiz;
-  final groesse =
-      (e.stil['schriftGroesse'] as num?)?.toDouble() ??
-      (notiz ? ErryBoard.notizSchrift : ErryBoard.textSchrift);
-  final gewicht = (e.stil['gewicht'] as num?)?.toDouble() ?? 400;
-  return ErryText.fliesstext.copyWith(
-    fontSize: groesse,
-    color: farbeAus(
-      e.stil['textFarbe'],
-      notiz ? ErryBoard.notizText : farben.text1,
-    ),
-    fontVariations: [FontVariation('wght', gewicht)],
-  );
-}
+TextStyle elementSchrift(BoardElement e, ErryColors farben) =>
+    ErryText.fliesstext.copyWith(
+      fontSize: ElementStil.schriftGroesseVon(e),
+      height: ElementStil.zeilenabstandVon(e),
+      letterSpacing: ElementStil.zeichenabstandVon(e),
+      color: ElementStil.textFarbeVon(e, farben),
+      fontVariations: [FontVariation('wght', ElementStil.gewichtVon(e))],
+    );
 
 /// Bereich, in dem der Text eines Elements steht (Board-Koordinaten).
-Rect textBereich(BoardElement e) => e.art == ElementArt.notiz
-    ? e.rechteck.deflate(ErryBoard.notizInnen)
-    : e.rechteck;
+Rect textBereich(BoardElement e) {
+  final r = e.rechteck;
+  final innen = ElementStil.innenabstandVon(e);
+  final x = math.min(innen, r.width / 2);
+  final y = math.min(innen, r.height / 2);
+  return Rect.fromLTRB(r.left + x, r.top + y, r.right - x, r.bottom - y);
+}
+
+/// Höhe, die ein Text-Element für seinen Text braucht (mit Innenabstand),
+/// z. B. nachdem Schriftgröße oder Zeilenabstand geändert wurden.
+double textHoehe(BoardElement e, {String? text}) {
+  final innen = ElementStil.innenabstandVon(e);
+  final tp = TextPainter(
+    text: TextSpan(
+      // Eine leere Zeile ist so hoch wie eine mit Text.
+      text: (text ?? e.inhalt).isEmpty ? ' ' : (text ?? e.inhalt),
+      style: elementSchrift(e, ErryColors.light),
+    ),
+    textAlign: ElementStil.textAusrichtung(e),
+    textDirection: TextDirection.ltr,
+  )..layout(maxWidth: math.max(e.breite - 2 * innen, 1));
+  final h = tp.height + 2 * innen;
+  tp.dispose();
+  return h;
+}

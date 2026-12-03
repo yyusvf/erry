@@ -218,6 +218,25 @@ class _ProjektLeiste extends StatelessWidget {
           AufgabenKnopf(projektId: projekt.id),
           const SizedBox(width: ErrySpace.x1),
           TerminKnopf(projektId: projekt.id),
+          if (!Platform.isIOS)
+            StreamBuilder<List<Seite>>(
+              stream: daten.seiten(projekt.id),
+              builder: (context, s) {
+                final board =
+                    s.data?.where((x) => x.id == seiteId).firstOrNull?.art ==
+                    SeitenArt.board;
+                if (!board) return const SizedBox();
+                return Padding(
+                  padding: const EdgeInsets.only(left: ErrySpace.x1),
+                  child: ErryKnopf(
+                    icon: LucideIcons300.panelRight,
+                    aktiv: nav.einstellungen,
+                    hinweis: 'Einstellungen',
+                    onTap: nav.einstellungenUmschalten,
+                  ),
+                );
+              },
+            ),
         ],
       ],
     );
