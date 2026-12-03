@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:erry_core/erry_core.dart';
 
 import 'datenbank.dart';
+import 'dateien.dart';
 import 'sync/hlc.dart';
 import 'sync/kodierung.dart';
 import 'sync/motor.dart';
@@ -57,13 +59,16 @@ class Treffer {
 /// Die Oberfläche spricht nie direkt mit der Datenbank. So kann in Schritt 2
 /// jede Änderung an genau einer Stelle für den Sync protokolliert werden.
 class ErryDaten {
-  ErryDaten._(this.db, this.sync, this._uhr);
+  ErryDaten._(this.db, this.sync, this._uhr, this.dateien);
 
-  /// Öffnet die Zugriffsschicht samt Sync-Motor.
+  /// Öffnet die Zugriffsschicht samt Sync-Motor. [dateiOrdner]: wo Bilder
+  /// und andere Dateien auf diesem Gerät liegen (ohne: nur im Speicher
+  /// eines Temp-Ordners, für Tests).
   static Future<ErryDaten> oeffnen(
     ErryDatenbank db, {
     DateTime Function()? uhr,
     String namensVorschlag = 'geraet',
+    Directory? dateiOrdner,
   }) async {
     final u = uhr ?? DateTime.now;
     final motor = await SyncMotor.oeffnen(
@@ -71,7 +76,35 @@ class ErryDaten {
       namensVorschlag: namensVorschlag,
       wanduhr: () => u().millisecondsSinceEpoch,
     );
-    return ErryDaten._(db, motor, u);
+    return ErryDaten._(
+      db,
+      motor,
+      u,
+      Dateien(
+        dateiOrdner ?? Directory.systemTemp.createTempSync('erry_dateien'),
+      ),
+    );
+  }
+
+  /// Dateien nach Inhalt (Bilder, später PDFs), lokal und im Drive.
+  final Dateien dateien;
+
+  /// Legt eine Datei ab und gibt ihren Namen (Prüfsumme + Endung) zurück.
+  Future<String> dateiAblegen(Uint8List inhalt, String endung) =>
+      dateien.ablegen(inhalt, endung);
+
+  /// Inhalt einer Datei; fehlt sie hier, wird sie aus dem Drive geholt.
+  Future<Uint8List?> dateiLesen(String name) => dateien.lesen(name);
+
+  /// Dateien, auf die Elemente außerhalb des Papierkorbs zeigen.
+  Future<Set<String>> benutzteDateien() async {
+    final q = db.selectOnly(db.elemente, distinct: true)
+      ..addColumns([db.elemente.datei])
+      ..where(db.elemente.datei.isNotNull() & db.elemente.geloeschtAm.isNull());
+    return {
+      for (final z in await q.get())
+        if (z.read(db.elemente.datei) case final String d) d,
+    };
   }
 
   final ErryDatenbank db;

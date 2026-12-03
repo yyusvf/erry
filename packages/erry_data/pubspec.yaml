@@ -8,6 +8,7 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  crypto: ^3.0.8
   drift: ^2.35.4
   erry_core:
     path: ../erry_core

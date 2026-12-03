@@ -199,6 +199,20 @@ void main() {
     await warten(t);
     await warten(t);
     await warten(t);
+    // Bilder werden im Hintergrund in echter Zeit dekodiert.
+    final ansichtW = t.widget<BoardAnsicht>(find.byType(BoardAnsicht));
+    final speicher = ansichtW.bilder!;
+    final dateien = [for (final e in ansichtW.szene.elemente) ?e.datei];
+    expect(dateien, hasLength(3));
+    await t.runAsync(() async {
+      for (var i = 0; i < 100; i++) {
+        final da = [for (final d in dateien) ?speicher.bild(d, 4000)];
+        if (da.length == dateien.length) break;
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    await t.pump();
+    expect(speicher.belegt, greaterThan(0), reason: 'Bilder geladen');
     await bild(t, k, 'board');
 
     // Eine Notiz auswählen: Rahmen, Griffe, Drehgriff.

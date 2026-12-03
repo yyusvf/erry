@@ -15,7 +15,7 @@ dependencies:
   erry_ui:
     path: ../../packages/erry_ui
   window_manager: ^0.7.1
-  desktop_drop: ^0.9.2
+  desktop_drop: '>=0.5.0 <0.10.0'
   super_clipboard: ^0.9.1
   pdfrx: ^3.2.0
   cupertino_ui: ^1.1.7

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:erry_board/erry_board.dart';
@@ -9,6 +10,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
+import 'package:super_drag_and_drop/super_drag_and_drop.dart';
+
+import 'bilder_holen.dart';
 
 /// Eine Board-Seite im Arbeitsmodus (PHASE-2.md): Elemente aus der
 /// Datenbank, gezeichnet von der Board-Engine, mit Werkzeugpalette,
@@ -29,6 +33,14 @@ class _BoardSeiteState extends State<BoardSeite> {
   final _ansicht = GlobalKey<BoardAnsichtState>();
   final _verlauf = Verlauf();
   final _auswahl = Auswahl();
+
+  /// Dekodierte Bilder (KONZEPT.md, 6): auf dem iPhone ein kleineres
+  /// Speicherbudget.
+  late final _bilder = BildSpeicher(
+    laden: _daten.dateiLesen,
+    budget: (Platform.isIOS ? 96 : 256) * 1024 * 1024,
+  );
+
   StreamSubscription<List<BoardElement>>? _abo;
   bool _geladen = false;
   Werkzeug _werkzeug = Werkzeug.auswahl;
@@ -82,6 +94,7 @@ class _BoardSeiteState extends State<BoardSeite> {
     _abo?.cancel();
     _kamera.dispose();
     _auswahl.dispose();
+    _bilder.dispose();
     super.dispose();
   }
 
@@ -131,6 +144,115 @@ class _BoardSeiteState extends State<BoardSeite> {
     });
     await _ausfuehren(BoardOperation.anlegen([e], jetzt: DateTime.now()));
     _auswahl.setzen({e.id});
+  }
+
+  /// Legt Bilder aufs Board, nebeneinander mittig um [mitte] (Board-
+  /// Koordinaten; ohne: Mitte der Ansicht). Ein Schritt zum Rückgängig-
+  /// machen. Gibt zurück, ob etwas hinzukam.
+  Future<bool> _bilderHinzufuegen(List<RohBild> roh, {Offset? mitte}) async {
+    final fertig = [for (final r in roh) ?await bildVorbereiten(r)];
+    if (fertig.isEmpty || !mounted) return false;
+    final box = context.findRenderObject() as RenderBox?;
+    final ort =
+        mitte ??
+        _kamera.bildZuWelt(
+          box != null && box.hasSize
+              ? box.size.center(Offset.zero)
+              : Offset.zero,
+        );
+    // Größe: längere Seite höchstens bildGroesse, kleine Bilder in ihrer
+    // Pixelgröße.
+    final groessen = [
+      for (final b in fertig)
+        () {
+          final lang = math.max(b.breite, b.hoehe).toDouble();
+          final f = math.min(1.0, ErryBoard.bildGroesse / lang);
+          return Size(b.breite * f, b.hoehe * f);
+        }(),
+    ];
+    final gesamt =
+        groessen.fold<double>(0, (s, g) => s + g.width) +
+        ErryBoard.bildAbstand * (groessen.length - 1);
+    var x = ort.dx - gesamt / 2;
+    var reihenfolge = await _daten.elementReihenfolgeOben(widget.seiteId);
+    final neu = <BoardElement>[];
+    for (var i = 0; i < fertig.length; i++) {
+      final b = fertig[i];
+      final g = groessen[i];
+      final datei = await _daten.dateiAblegen(b.inhalt, b.endung);
+      final original = b.original;
+      final originalDatei = original == null
+          ? null
+          : await _daten.dateiAblegen(original.inhalt, original.endung);
+      neu.add(
+        BoardElement(
+          id: neueId(),
+          seiteId: widget.seiteId,
+          art: ElementArt.bild,
+          x: x,
+          y: ort.dy - g.height / 2,
+          breite: g.width,
+          hoehe: g.height,
+          reihenfolge: reihenfolge,
+          inhalt: b.name,
+          datei: datei,
+          stil: {'original': ?originalDatei},
+        ),
+      );
+      x += g.width + ErryBoard.bildAbstand;
+      reihenfolge = zwischen(reihenfolge, null);
+    }
+    if (!mounted) return false;
+    setState(() => _werkzeug = Werkzeug.auswahl);
+    await _ausfuehren(
+      BoardOperation.anlegen(
+        neu,
+        jetzt: DateTime.now(),
+        name: neu.length == 1 ? 'Bild hinzufügen' : 'Bilder hinzufügen',
+      ),
+    );
+    _auswahl.setzen([for (final e in neu) e.id]);
+    return true;
+  }
+
+  Future<void> _bildAuswaehlen() async {
+    final roh = await bilderAuswaehlen();
+    if (roh.isNotEmpty) await _bilderHinzufuegen(roh);
+  }
+
+  /// ⌘V: Bilder aus der Zwischenablage haben Vorrang vor kopierten
+  /// Board-Elementen (Erry schreibt beim Kopieren immer Text hinein).
+  Future<bool> _systemEinfuegen() async {
+    final roh = await bilderAusZwischenablage();
+    if (roh.isEmpty) return false;
+    return _bilderHinzufuegen(roh);
+  }
+
+  Future<void> _abgelegt(PerformDropEvent e) async {
+    final mitte = _kamera.bildZuWelt(e.position.local);
+    final roh = <RohBild>[];
+    for (final item in e.session.items) {
+      final leser = item.dataReader;
+      if (leser == null) continue;
+      if (await bildAus(leser) case final b?) roh.add(b);
+    }
+    if (roh.isNotEmpty) await _bilderHinzufuegen(roh, mitte: mitte);
+  }
+
+  /// Bilder aus Finder, Explorer oder Browser hineinziehen. In Widget-Tests
+  /// fehlt der native Teil dafür, dort ohne.
+  Widget _ablegbar(Widget kind) {
+    if (Platform.environment.containsKey('FLUTTER_TEST')) return kind;
+    return DropRegion(
+      formats: bildFormate,
+      hitTestBehavior: HitTestBehavior.opaque,
+      onDropOver: (e) =>
+          e.session.allowedOperations.contains(DropOperation.copy)
+          ? DropOperation.copy
+          : DropOperation.none,
+      onPerformDrop: _abgelegt,
+      child: kind,
+    );
   }
 
   void _tippen(Offset welt, BoardElement? treffer) {
@@ -223,36 +345,42 @@ class _BoardSeiteState extends State<BoardSeite> {
               werkzeug(Werkzeug.ellipse),
           const SingleActivator(LogicalKeyboardKey.keyL): () =>
               werkzeug(Werkzeug.linie),
+          const SingleActivator(LogicalKeyboardKey.keyB): () =>
+              unawaited(_bildAuswaehlen()),
         },
       },
       child: Stack(
         children: [
           Positioned.fill(
-            child: MouseRegion(
-              cursor: _werkzeug == Werkzeug.auswahl
-                  ? MouseCursor.defer
-                  : SystemMouseCursors.precise,
-              child: BoardAnsicht(
-                key: _ansicht,
-                szene: _szene,
-                kamera: _kamera,
-                werkzeug: _werkzeug,
-                onTippen: _tippen,
-                onDoppelTippen: _doppelTippen,
-                onAufgezogen: _aufgezogen,
-                ohneText: _bearbeitet,
-                auswahl: _auswahl,
-                seiteId: widget.seiteId,
-                onOperation: (op) => unawaited(_ausfuehren(op)),
-                onEscape: () => werkzeug(Werkzeug.auswahl),
-                ueberlagerung: bearbeitet == null
-                    ? null
-                    : TextBearbeiter(
-                        key: ValueKey('text:${bearbeitet.id}'),
-                        element: bearbeitet,
-                        kamera: _kamera,
-                        onFertig: _textFertig,
-                      ),
+            child: _ablegbar(
+              MouseRegion(
+                cursor: _werkzeug == Werkzeug.auswahl
+                    ? MouseCursor.defer
+                    : SystemMouseCursors.precise,
+                child: BoardAnsicht(
+                  key: _ansicht,
+                  szene: _szene,
+                  kamera: _kamera,
+                  werkzeug: _werkzeug,
+                  onTippen: _tippen,
+                  onDoppelTippen: _doppelTippen,
+                  onAufgezogen: _aufgezogen,
+                  ohneText: _bearbeitet,
+                  auswahl: _auswahl,
+                  seiteId: widget.seiteId,
+                  onOperation: (op) => unawaited(_ausfuehren(op)),
+                  onEscape: () => werkzeug(Werkzeug.auswahl),
+                  bilder: _bilder,
+                  onSystemEinfuegen: _systemEinfuegen,
+                  ueberlagerung: bearbeitet == null
+                      ? null
+                      : TextBearbeiter(
+                          key: ValueKey('text:${bearbeitet.id}'),
+                          element: bearbeitet,
+                          kamera: _kamera,
+                          onFertig: _textFertig,
+                        ),
+                ),
               ),
             ),
           ),
@@ -261,7 +389,11 @@ class _BoardSeiteState extends State<BoardSeite> {
             right: 0,
             bottom: ErrySpace.x4,
             child: Center(
-              child: _Palette(aktiv: _werkzeug, onWahl: werkzeug),
+              child: _Palette(
+                aktiv: _werkzeug,
+                onWahl: werkzeug,
+                onBild: () => unawaited(_bildAuswaehlen()),
+              ),
             ),
           ),
         ],
@@ -273,10 +405,15 @@ class _BoardSeiteState extends State<BoardSeite> {
 /// Werkzeugpalette aus Glas unten mittig (STIL.md, 9). Feinschliff folgt in
 /// Schritt 8.
 class _Palette extends StatelessWidget {
-  const _Palette({required this.aktiv, required this.onWahl});
+  const _Palette({
+    required this.aktiv,
+    required this.onWahl,
+    required this.onBild,
+  });
 
   final Werkzeug aktiv;
   final ValueChanged<Werkzeug> onWahl;
+  final VoidCallback onBild;
 
   static const _knoepfe = [
     (Werkzeug.auswahl, LucideIcons300.mousePointer2, 'Auswahl (V)'),
@@ -303,6 +440,13 @@ class _Palette extends StatelessWidget {
               hinweis: name,
               onTap: () => onWahl(w),
             ),
+          ErryKnopf(
+            icon: LucideIcons300.image,
+            breite: ErrySize.werkzeugknopf.width,
+            hoehe: ErrySize.werkzeugknopf.height,
+            hinweis: 'Bild (B)',
+            onTap: onBild,
+          ),
         ],
       ),
     ),

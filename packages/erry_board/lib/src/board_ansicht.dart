@@ -14,6 +14,7 @@ import 'auswahl.dart';
 import 'auswahl_maler.dart';
 import 'bedienung.dart';
 import 'befehle.dart';
+import 'bilder.dart';
 import 'kamera.dart';
 import 'maler.dart';
 import 'szene.dart';
@@ -38,6 +39,8 @@ class BoardAnsicht extends StatefulWidget {
     this.seiteId,
     this.onOperation,
     this.onEscape,
+    this.bilder,
+    this.onSystemEinfuegen,
     super.key,
   });
 
@@ -52,6 +55,14 @@ class BoardAnsicht extends StatefulWidget {
 
   /// Escape ohne Auswahl (z. B. zurück zum Auswahl-Werkzeug).
   final VoidCallback? onEscape;
+
+  /// Dekodierte Bilder für den Maler.
+  final BildSpeicher? bilder;
+
+  /// ⌘V: Die App schaut zuerst in die Zwischenablage des Systems (Bilder,
+  /// Dateien). Gibt sie `true` zurück, hat sie eingefügt; sonst werden
+  /// kopierte Board-Elemente eingefügt.
+  final Future<bool> Function()? onSystemEinfuegen;
 
   final Szene szene;
   final Kamera kamera;
@@ -178,11 +189,16 @@ class BoardAnsichtState extends State<BoardAnsicht>
               !const ['rechteck', 'ellipse', 'linie'].contains(t),
         )
         .join('\n\n');
-    if (text.isNotEmpty) Clipboard.setData(ClipboardData(text: text));
+    // Immer schreiben, auch leer: Sonst läge beim nächsten ⌘V noch ein
+    // früher kopiertes Bild aus einem anderen Programm darin.
+    unawaited(Clipboard.setData(ClipboardData(text: text)));
     if (ausschneiden) loeschen();
   }
 
-  void einfuegen() {
+  Future<void> einfuegen() async {
+    final system = widget.onSystemEinfuegen;
+    if (system != null && await system()) return;
+    if (!mounted) return;
     final seite = widget.seiteId;
     if (_ablage.isEmpty || seite == null) return;
     _eingefuegt++;
@@ -565,6 +581,10 @@ class BoardAnsichtState extends State<BoardAnsicht>
                               texte: _texte,
                               raster: widget.raster,
                               ohneText: widget.ohneText,
+                              bilder: widget.bilder,
+                              pixelDichte: MediaQuery.devicePixelRatioOf(
+                                context,
+                              ),
                             ),
                           ),
                         ),

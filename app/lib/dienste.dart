@@ -79,6 +79,7 @@ class Dienste {
     final daten = await ErryDaten.oeffnen(
       db,
       namensVorschlag: Platform.operatingSystem,
+      dateiOrdner: await dateiOrdner(),
     );
     const projekt = GoogleProjekt.ausUmgebung();
     final zugang = google && !beispiel && projekt.vollstaendig
@@ -138,6 +139,11 @@ class Dienste {
         : null,
   );
 
+  /// Ordner für Bilder und andere Dateien auf diesem Gerät (alle
+  /// Datenbanken teilen ihn; Dateien sind nach Inhalt benannt).
+  static Future<Directory> dateiOrdner() async =>
+      Directory('${(await getApplicationSupportDirectory()).path}/dateien');
+
   /// Name der Datenbank im Beispiel-Modus.
   static const beispielDatenbank = 'erry_beispiel';
 
@@ -173,12 +179,16 @@ class Dienste {
     _takt?.cancel();
     _ablage = null;
     _gestartet = false;
+    daten.dateien.fern = null;
     await zugang?.abmelden();
     zustand.value = const SyncZustand(SyncPhase.nichtVerbunden);
   }
 
   void _verbunden() {
     _ablage = DriveAblage(zugang!.driveApi!);
+    daten.dateien
+      ..fern = _ablage
+      ..fernVergessen();
     _takt?.cancel();
     _takt = Timer.periodic(takt, (_) => abgleichen());
     unawaited(abgleichen());
@@ -201,6 +211,12 @@ class Dienste {
         _gestartet = true;
       } else {
         await daten.sync.abgleichen(ablage);
+      }
+      // Bilder und andere Dateien: eigene hochladen; auf Mac und Windows
+      // fehlende vorab holen, das iPhone holt nur, was es gerade zeigt.
+      await daten.dateien.hochladen();
+      if (!Platform.isIOS) {
+        await daten.dateien.vorabHolen(await daten.benutzteDateien());
       }
       // Etwa alle 10 Minuten: Gesamtstand schreiben und aufräumen.
       if (++_runden % 40 == 0) {

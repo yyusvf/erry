@@ -92,7 +92,16 @@ class AuswahlBedienung {
         if (_start.length == 1) {
           final e = _start.single;
           szene.vorschau([
-            _mit(e, groesseAendern(e, g, welt, proportional: umschalt)),
+            _mit(
+              e,
+              groesseAendern(
+                e,
+                g,
+                welt,
+                // Bilder bleiben proportional, außer mit Umschalt.
+                proportional: e.art == ElementArt.bild ? !umschalt : umschalt,
+              ),
+            ),
           ]);
         } else {
           final neu = gruppeSkalieren(_start, g, welt, proportional: umschalt);

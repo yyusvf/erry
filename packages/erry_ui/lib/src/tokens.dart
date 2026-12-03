@@ -169,6 +169,11 @@ abstract final class ErryBoard {
   static const Size ellipseGroesse = Size(140, 140);
   static const double linieLaenge = 160;
 
+  /// Bilder beim Hinzufügen: längere Seite höchstens so lang (kleinere
+  /// Bilder in ihrer Pixelgröße); mehrere nebeneinander mit [bildAbstand].
+  static const double bildGroesse = 480;
+  static const double bildAbstand = ErrySpace.x4;
+
   /// Auswahl (STIL.md, 9): Rahmen, Saum, Griffe, Drehgriff.
   static const double auswahlRahmen = 1.25;
   static const double auswahlSaum = 2;

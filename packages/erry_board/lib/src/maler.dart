@@ -5,6 +5,7 @@ import 'package:erry_core/erry_core.dart';
 import 'package:erry_ui/erry_ui.dart';
 import 'package:flutter/widgets.dart';
 
+import 'bilder.dart';
 import 'kamera.dart';
 import 'szene.dart';
 import 'werkzeug.dart';
@@ -54,14 +55,24 @@ class BoardMaler extends CustomPainter {
     required this.texte,
     this.raster = true,
     this.ohneText,
+    this.bilder,
+    this.pixelDichte = 1,
   }) : _stand = szene.stand,
-       super(repaint: kamera);
+       super(
+         repaint: bilder == null ? kamera : Listenable.merge([kamera, bilder]),
+       );
 
   final Szene szene;
   final Kamera kamera;
   final ErryColors farben;
   final TextSpeicher texte;
   final bool raster;
+
+  /// Dekodierte Bilder in Detailstufen; ohne: Bilder als Fläche.
+  final BildSpeicher? bilder;
+
+  /// Bildschirmpixel pro Punkt (Retina 2), für die passende Bildstufe.
+  final double pixelDichte;
 
   /// Element, dessen Text gerade im Textfeld bearbeitet wird: hier nur den
   /// Hintergrund zeichnen.
@@ -74,6 +85,7 @@ class BoardMaler extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = farben.flaeche);
     if (raster) _raster(canvas, size);
+    bilder?.neuesBild();
     final z = kamera.zoom;
     final sichtbar = szene.sichtbar(kamera.sichtbar(size));
     zuletztGezeichnet = sichtbar.length;
@@ -98,13 +110,34 @@ class BoardMaler extends CustomPainter {
         case ElementArt.form:
           _form(canvas, e);
         case ElementArt.bild:
+          _bild(canvas, e, z);
         case ElementArt.pdf:
-          // Bilder und PDFs kommen in den Schritten 5 und 6.
+          // PDFs kommen in Schritt 6.
           canvas.drawRect(e.rechteck, Paint()..color = farben.hover);
       }
       if (e.drehung != 0) canvas.restore();
     }
     canvas.restore();
+  }
+
+  /// Bild in der Stufe, die zur Größe auf dem Bildschirm passt; solange es
+  /// lädt (oder fehlt), eine ruhige Fläche.
+  void _bild(Canvas canvas, BoardElement e, double z) {
+    final datei = e.datei;
+    final pixel = math.max(e.breite, e.hoehe) * z * pixelDichte;
+    final b = datei == null ? null : bilder?.bild(datei, pixel);
+    if (b == null) {
+      canvas.drawRect(e.rechteck, Paint()..color = farben.hover);
+      return;
+    }
+    canvas.drawImageRect(
+      b,
+      Rect.fromLTWH(0, 0, b.width.toDouble(), b.height.toDouble()),
+      e.rechteck,
+      Paint()
+        ..filterQuality = FilterQuality.medium
+        ..isAntiAlias = true,
+    );
   }
 
   /// Punkt-Raster (STIL.md, 9): feste Punktgröße, ausgedünnt beim
@@ -219,6 +252,8 @@ class BoardMaler extends CustomPainter {
       alt.farben != farben ||
       alt.raster != raster ||
       alt.ohneText != ohneText ||
+      alt.bilder != bilder ||
+      alt.pixelDichte != pixelDichte ||
       alt._stand != _stand;
 
   /// Stand der Szene beim Erzeugen; ändert er sich, wird neu gezeichnet.

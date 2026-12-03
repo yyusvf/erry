@@ -1,6 +1,7 @@
 import Cocoa
 import EventKit
 import FlutterMacOS
+import ImageIO
 
 class MainFlutterWindow: NSWindow {
   /// Höhe der Erry-Topbar (docs/STIL.md, 2). Die Ampel-Knöpfe sitzen
@@ -8,6 +9,7 @@ class MainFlutterWindow: NSWindow {
   private let topbarHoehe: CGFloat = 46
   private let ampelLinks: CGFloat = 16
   private var kalender: ErryKalender?
+  private var bilder: ErryBilder?
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
@@ -17,6 +19,7 @@ class MainFlutterWindow: NSWindow {
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     kalender = ErryKalender(messenger: flutterViewController.engine.binaryMessenger)
+    bilder = ErryBilder(messenger: flutterViewController.engine.binaryMessenger)
 
     super.awakeFromNib()
 
@@ -130,5 +133,49 @@ final class ErryKalender {
       "kalender": e.calendar.title,
       "farbe": farbe,
     ]
+  }
+}
+
+/// Wandelt Bilder, die Flutter nicht lesen kann (HEIC, TIFF), in JPEG um
+/// (PHASE-2.md, Schritt 5). Kanal „erry/bilder“, Methode „jpeg“:
+/// Bytes rein, JPEG-Bytes raus (Ausrichtung eingerechnet), sonst nil.
+final class ErryBilder {
+  private let kanal: FlutterMethodChannel
+
+  init(messenger: FlutterBinaryMessenger) {
+    kanal = FlutterMethodChannel(name: "erry/bilder", binaryMessenger: messenger)
+    kanal.setMethodCallHandler { aufruf, antwort in
+      guard aufruf.method == "jpeg",
+            let daten = aufruf.arguments as? FlutterStandardTypedData else {
+        antwort(FlutterMethodNotImplemented)
+        return
+      }
+      DispatchQueue.global(qos: .userInitiated).async {
+        let jpeg = ErryBilder.jpeg(daten.data)
+        DispatchQueue.main.async {
+          antwort(jpeg.map { FlutterStandardTypedData(bytes: $0) })
+        }
+      }
+    }
+  }
+
+  static func jpeg(_ daten: Data) -> Data? {
+    guard let quelle = CGImageSourceCreateWithData(daten as CFData, nil) else { return nil }
+    let optionen: [CFString: Any] = [
+      kCGImageSourceCreateThumbnailFromImageAlways: true,
+      kCGImageSourceCreateThumbnailWithTransform: true,
+      kCGImageSourceThumbnailMaxPixelSize: 8192,
+    ]
+    guard let bild = CGImageSourceCreateThumbnailAtIndex(quelle, 0, optionen as CFDictionary)
+    else { return nil }
+    let ausgabe = NSMutableData()
+    guard let ziel = CGImageDestinationCreateWithData(
+      ausgabe, "public.jpeg" as CFString, 1, nil
+    ) else { return nil }
+    CGImageDestinationAddImage(
+      ziel, bild, [kCGImageDestinationLossyCompressionQuality: 0.9] as CFDictionary
+    )
+    guard CGImageDestinationFinalize(ziel) else { return nil }
+    return ausgabe as Data
   }
 }

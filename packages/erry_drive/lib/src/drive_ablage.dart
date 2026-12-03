@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:erry_data/erry_data.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
@@ -13,7 +15,7 @@ import 'fehler.dart';
 ///
 /// Statt bei jedem Abgleich alles aufzulisten, fragt die Ablage Drive nur
 /// nach Änderungen seit dem letzten Mal (Changes-API).
-class DriveAblage implements Ablage {
+class DriveAblage implements Ablage, DateiFern {
   DriveAblage(this.api, {this.wurzel = 'Erry'});
 
   final drive.DriveApi api;
@@ -270,6 +272,98 @@ class DriveAblage implements Ablage {
       }
     }
   }
+
+  // -------------------------------------------------------------------------
+  // Dateien (Bilder, PDFs) in `<wurzel>/dateien`, als normale Dateien
+  // -------------------------------------------------------------------------
+
+  String? _dateiOrdner;
+
+  /// Dateiname → Drive-ID im Dateien-Ordner.
+  final Map<String, String> _dateiIds = {};
+
+  Future<String> _dateienOrdner() async {
+    if (_dateiOrdner != null) return _dateiOrdner!;
+    final oben = await _ordnerFinden(wurzel, null);
+    return _dateiOrdner = await _ordnerFinden('dateien', oben);
+  }
+
+  @override
+  Future<Set<String>> dateienListe() async {
+    final ordner = await _dateienOrdner();
+    String? seite;
+    do {
+      final r = await _a(
+        () => api.files.list(
+          q: "'$ordner' in parents and trashed = false",
+          pageSize: 1000,
+          pageToken: seite,
+          $fields: 'nextPageToken, files(id,name)',
+        ),
+      );
+      for (final f in r.files ?? <drive.File>[]) {
+        _dateiIds[f.name!] = f.id!;
+      }
+      seite = r.nextPageToken;
+    } while (seite != null);
+    return _dateiIds.keys.toSet();
+  }
+
+  @override
+  Future<void> dateiSchreiben(String name, Uint8List inhalt) async {
+    final ordner = await _dateienOrdner();
+    final f = await _a(
+      () => api.files.create(
+        drive.File(name: name, parents: [ordner]),
+        uploadMedia: drive.Media(
+          Stream.value(inhalt),
+          inhalt.length,
+          contentType: _mimeTyp(name),
+        ),
+        $fields: 'id',
+      ),
+    );
+    _dateiIds[name] = f.id!;
+  }
+
+  @override
+  Future<Uint8List> dateiLesen(String name) async {
+    var id = _dateiIds[name];
+    if (id == null) {
+      final ordner = await _dateienOrdner();
+      final r = await _a(
+        () => api.files.list(
+          q: "name = '$name' and '$ordner' in parents and trashed = false",
+          $fields: 'files(id)',
+        ),
+      );
+      id = r.files?.firstOrNull?.id;
+      if (id == null) throw StateError('Datei fehlt im Drive: $name');
+      _dateiIds[name] = id;
+    }
+    final fertigeId = id;
+    final media = await _a(
+      () => api.files.get(
+        fertigeId,
+        downloadOptions: drive.DownloadOptions.fullMedia,
+      ),
+    ) as drive.Media;
+    final teile = BytesBuilder(copy: false);
+    await media.stream.forEach(teile.add);
+    return teile.takeBytes();
+  }
+
+  static String _mimeTyp(String name) =>
+      switch (name.substring(name.lastIndexOf('.') + 1)) {
+        'jpg' || 'jpeg' => 'image/jpeg',
+        'png' => 'image/png',
+        'gif' => 'image/gif',
+        'webp' => 'image/webp',
+        'heic' => 'image/heic',
+        'tif' || 'tiff' => 'image/tiff',
+        'pdf' => 'application/pdf',
+        _ => 'application/octet-stream',
+      };
 
   /// Nur für Tests: den ganzen Testordner in den Papierkorb legen.
   Future<void> wurzelInPapierkorb() async {

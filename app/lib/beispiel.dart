@@ -1,6 +1,7 @@
 import 'package:erry_core/erry_core.dart';
 import 'package:erry_data/erry_data.dart';
 
+import 'board/material_bilder.dart';
 import 'datum.dart';
 
 /// Beispieldaten für den Beispiel-Modus und die Bilder in den Tests.
@@ -206,10 +207,15 @@ Future<void> beispielDatenAnlegen(ErryDaten daten, DateTime jetzt) async {
   );
 }
 
-/// Ein kleines Moodboard: Titel, Notizen in den Board-Farben, Formen als
-/// Platzhalter für Bilder (Bilder kommen in Phase 2, Schritt 5).
+/// Ein kleines Moodboard: Titel, Materialbilder, Notizen in den
+/// Board-Farben.
 Future<void> _moodboard(ErryDaten daten, String seite, DateTime jetzt) async {
   final reihe = amEnde(null, 20).iterator;
+  Future<String> bild(String art, int b, int h) async =>
+      daten.dateiAblegen(await materialBild(art, b, h), 'png');
+  final terrazzo = await bild('terrazzo', 1260, 900);
+  final eiche = await bild('eiche', 780, 900);
+  final boucle = await bild('boucle', 900, 900);
   BoardElement e(
     ElementArt art,
     double x,
@@ -219,6 +225,7 @@ Future<void> _moodboard(ErryDaten daten, String seite, DateTime jetzt) async {
     String inhalt = '',
     Map<String, Object?> stil = const {},
     double drehung = 0,
+    String? datei,
   }) {
     reihe.moveNext();
     return BoardElement(
@@ -233,6 +240,7 @@ Future<void> _moodboard(ErryDaten daten, String seite, DateTime jetzt) async {
       reihenfolge: reihe.current,
       inhalt: inhalt,
       stil: stil,
+      datei: datei,
     );
   }
 
@@ -257,39 +265,31 @@ Future<void> _moodboard(ErryDaten daten, String seite, DateTime jetzt) async {
         stil: const {'textFarbe': '#5C5C64'},
       ),
       e(
-        ElementArt.form,
+        ElementArt.bild,
         0,
         130,
         420,
         300,
-        inhalt: 'rechteck',
-        stil: const {
-          'fuellung': '#E9E1D6',
-          'rahmenFarbe': '#D6CBBB',
-          'ecken': 6,
-        },
+        inhalt: 'Terrazzo.png',
+        datei: terrazzo,
       ),
       e(
-        ElementArt.form,
+        ElementArt.bild,
         440,
         130,
         260,
         300,
-        inhalt: 'rechteck',
-        stil: const {
-          'fuellung': '#CFC6BA',
-          'rahmenFarbe': '#BDB2A4',
-          'ecken': 6,
-        },
+        inhalt: 'Eiche geölt.png',
+        datei: eiche,
       ),
       e(
-        ElementArt.form,
+        ElementArt.bild,
         720,
         130,
         300,
         300,
-        inhalt: 'ellipse',
-        stil: const {'fuellung': '#D9C7A7', 'rahmenFarbe': '#C2AE8C'},
+        inhalt: 'Bouclé.png',
+        datei: boucle,
       ),
       e(
         ElementArt.notiz,
@@ -343,7 +343,7 @@ Future<void> _moodboard(ErryDaten daten, String seite, DateTime jetzt) async {
         500,
         260,
         48,
-        inhalt: 'Bilder folgen mit den Dateien',
+        inhalt: 'Eigene Bilder: hineinziehen, einfügen oder B',
         stil: const {'schriftGroesse': 15, 'textFarbe': '#8D8D95'},
       ),
     ], jetzt: jetzt),
