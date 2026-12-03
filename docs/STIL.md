@@ -219,7 +219,7 @@ Board-Elemente folgen nicht diesen Radien, sondern den Board-Standards (KONZEPT.
 | Dialog öffnen | 240 ms | leichtes Überschwingen, cubic-bezier(0.2, 0.9, 0.3, 1.1) |
 | Seitenleiste ein- oder ausklappen | 300 ms | cubic-bezier(0.2, 0.9, 0.3, 1) |
 | Wechsel zwischen Seiten-Tabs | 180 ms | Überblenden |
-| Board verschieben und zoomen | direkt | Schwung physikalisch nachlaufend: Reibung 0,135 pro Sekunde (0,998 pro ms wie bei Apple), unter 40 pro Sekunde kein Nachlauf, nach dem Zoomen kein Nachlauf, Auflegen der Finger stoppt sofort; Zoom per Tastatur 200 ms |
+| Board verschieben und zoomen | direkt | Schwung physikalisch nachlaufend: Reibung 0,000043 pro Sekunde (0,99 pro ms, Apples schnelles Abbremsen für Zeichenflächen, wie Freeform), unter 40 pro Sekunde kein Nachlauf, nach dem Zoomen kein Nachlauf, Auflegen der Finger stoppt sofort; Zoom per Tastatur 200 ms |
 
 Ist die Systemeinstellung „Bewegung reduzieren“ aktiv, wird nur noch überblendet, höchstens 120 ms.
 

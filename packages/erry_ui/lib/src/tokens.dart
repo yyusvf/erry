@@ -114,9 +114,10 @@ abstract final class ErryMotion {
   static const double panelHub = 6;
 
   /// Reibung beim Nachlauf des Boards nach dem Wischen: Anteil der
-  /// Geschwindigkeit, der nach einer Sekunde bleibt (0,998 pro ms, wie
-  /// beim Scrollen auf Apple-Geräten).
-  static const double schwungReibung = 0.135;
+  /// Geschwindigkeit, der nach einer Sekunde bleibt. 0,99 pro ms wie
+  /// Apples „schnelles“ Abbremsen bei Zeichenflächen und Karten
+  /// (0,99^1000 ≈ 0,000043); bremst deutlich stärker als Listen.
+  static const double schwungReibung = 0.000043;
 
   /// Langsamer als das (Punkte pro Sekunde) gibt es keinen Nachlauf.
   static const double schwungMindestens = 40;
