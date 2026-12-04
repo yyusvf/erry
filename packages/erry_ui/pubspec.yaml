@@ -24,3 +24,19 @@ flutter:
         - asset: fonts/InterVariable.ttf
         - asset: fonts/InterVariable-Italic.ttf
           style: italic
+    # Board-Schriften (STIL.md, 9), alle variabel und unter OFL.
+    - family: Newsreader
+      fonts:
+        - asset: fonts/Newsreader.ttf
+    - family: Jost
+      fonts:
+        - asset: fonts/Jost.ttf
+    - family: Syne
+      fonts:
+        - asset: fonts/Syne.ttf
+    - family: JetBrainsMono
+      fonts:
+        - asset: fonts/JetBrainsMono.ttf
+    - family: Caveat
+      fonts:
+        - asset: fonts/Caveat.ttf

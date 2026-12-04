@@ -413,3 +413,4 @@ Ausführlicher Plan: [PHASE-2.md](PHASE-2.md).
 | 02.12.2026 | App-Symbol „Karten“ (Entwurf A von dreien) | zeigt, worum es geht: Seiten und Board, ruhig und hell wie die Oberfläche; Details in STIL.md, 13a |
 | 01.12.2026 | Text-Editor: super_editor, gestaltet nach STIL.md | im Vergleich das bessere Tippgefühl und läuft mit aktuellem Flutter; AppFlowy sah von Haus aus schöner aus, baute aber nur mit dem GitHub-Stand. Die Optik kommt bei super_editor komplett aus Errys Tokens |
 | 01.12.2026 | Flutter endgültig, ohne auf die Prototyp-Checkliste zu warten | alle messbaren Ziele aus Phase 0 deutlich erreicht; der Nutzer vertraut dem Ergebnis, Rückmeldungen zum Gefühl fließen in Phase 1 ein |
+| 04.12.2026 | Board-Schriften: Inter, Newsreader, Jost, Syne, JetBrains Mono, Caveat (je eine Art), mitgeliefert | vom Nutzer an Claude übergeben; frei (OFL), variabel, auf Mac und Windows gleich, damit Boards nach dem Abgleich überall gleich aussehen |

@@ -8,6 +8,8 @@ import 'package:flutter/painting.dart';
 ///
 /// Die Namen sind Teil des Sync-Formats (`s.<name>`): nie umbenennen.
 abstract final class ElementStil {
+  /// Kennung einer mitgelieferten Schrift (`ErrySchriften`).
+  static const schrift = 'schrift';
   static const schriftGroesse = 'schriftGroesse';
   static const gewicht = 'gewicht';
   static const textFarbe = 'textFarbe';
@@ -66,7 +68,14 @@ abstract final class ElementStil {
           ? ErryBoard.notizSchrift
           : ErryBoard.textSchrift);
 
-  static double gewichtVon(BoardElement e) => _zahl(e, gewicht) ?? 400;
+  static ErrySchrift schriftVon(BoardElement e) =>
+      ErrySchriften.von(e.stil[schrift]);
+
+  /// Gewicht, begrenzt auf den Bereich der Schrift.
+  static double gewichtVon(BoardElement e) {
+    final s = schriftVon(e);
+    return (_zahl(e, gewicht) ?? 400).clamp(s.gewichtMin, s.gewichtMax);
+  }
 
   static double zeilenabstandVon(BoardElement e) =>
       _zahl(e, zeilenabstand) ?? ErryBoard.zeilenabstand;

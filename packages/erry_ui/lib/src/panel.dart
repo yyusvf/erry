@@ -527,3 +527,124 @@ class _FarbfeldMaler extends CustomPainter {
   bool shouldRepaint(_FarbfeldMaler alt) =>
       alt.farbe != farbe || alt.gewaehlt != gewaehlt || alt.c != c;
 }
+
+/// Schriftwahl (STIL.md, 9): eine Zeile je mitgelieferter Schrift, der
+/// Name in der Schrift selbst, die Art in `text-3`. Die gewählte steht als
+/// Aktiv-Karte. [wert] null: gemischt (keine aktiv).
+class ErrySchriftwahl extends StatelessWidget {
+  const ErrySchriftwahl({required this.wert, required this.onWahl, super.key});
+
+  final String? wert;
+  final ValueChanged<String> onWahl;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: ErryTheme.of(context).hover,
+      borderRadius: BorderRadius.circular(ErryRadius.s),
+    ),
+    padding: const EdgeInsets.all(2),
+    child: Column(
+      children: [
+        for (final s in ErrySchriften.alle)
+          _SchriftZeile(
+            schrift: s,
+            aktiv: s.id == wert,
+            onTap: () => onWahl(s.id),
+          ),
+      ],
+    ),
+  );
+}
+
+class _SchriftZeile extends StatefulWidget {
+  const _SchriftZeile({
+    required this.schrift,
+    required this.aktiv,
+    required this.onTap,
+  });
+
+  final ErrySchrift schrift;
+  final bool aktiv;
+  final VoidCallback onTap;
+
+  @override
+  State<_SchriftZeile> createState() => _SchriftZeileState();
+}
+
+class _SchriftZeileState extends State<_SchriftZeile> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ErryTheme.of(context);
+    final s = widget.schrift;
+    return Semantics(
+      button: true,
+      selected: widget.aktiv,
+      label: 'schrift:${s.id}',
+      excludeSemantics: true,
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: ErryMotion.hover,
+            curve: ErryMotion.ausklingend,
+            height: ErryPanel.zeile,
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.symmetric(horizontal: ErrySpace.x2),
+            decoration: BoxDecoration(
+              color: widget.aktiv
+                  ? c.karte
+                  : _hover
+                  ? c.hover
+                  : const Color(0x00000000),
+              borderRadius: BorderRadius.circular(ErryRadius.s - 2),
+              border: Border.all(
+                width: 0.5,
+                color: widget.aktiv
+                    ? const Color(0x0F000000)
+                    : const Color(0x00000000),
+              ),
+              boxShadow: widget.aktiv ? ErryShadow.aktivKarte : const [],
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(
+                  child: Text(
+                    s.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ErryText.oberflaeche.copyWith(
+                      fontFamily: s.familie,
+                      package: 'erry_ui',
+                      color: widget.aktiv ? c.text1 : c.text2,
+                      fontVariations: [
+                        FontVariation(
+                          'wght',
+                          (widget.aktiv ? 500.0 : 400.0).clamp(
+                            s.gewichtMin,
+                            s.gewichtMax,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Text(
+                  s.art,
+                  style: ErryText.oberflaeche.copyWith(color: c.text3),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

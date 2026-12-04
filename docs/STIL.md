@@ -191,6 +191,7 @@ Board-Elemente folgen nicht diesen Radien, sondern den Board-Standards (KONZEPT.
 - **Zoom:** 5 % bis 800 %. Tastatur-Stufen 10, 25, 50, 75, 100, 150, 200, 400, 800 %. „Alles zeigen“ lässt 48 Rand.
 - **Raster-Punkte:** Durchmesser 2 auf dem Bildschirm, unabhängig vom Zoom. Liegen sie enger als 11 auf dem Bildschirm, zählt nur jeder zweite (dann vierte usw.).
 - **Notizen:** sechs gedämpfte Farben – Gelb #F3E3B5 (Standard), Rosa #F2D3D6, Grün #D5E6CF, Blau #D3E1EF, Lila #E1D7EC, Grau #E7E7EA. Text darauf in `text-1` (hell) bzw. #1C1C1F (auch im Dunkelmodus, weil die Notiz hell bleibt). Ecken 4, Schatten `schatten-schwebend` schwach (Hälfte der Deckkraft). Innenabstand 16, Schrift 15.
+- **Board-Schriften** (mitgeliefert, alle variabel und unter OFL, auf Mac und Windows gleich): Inter (Grotesk, Standard), Newsreader (Serif), Jost (Geometrisch), Syne (Display), JetBrains Mono (Mono), Caveat (Handschrift). Gewicht stufenlos im Bereich der jeweiligen Schrift; Schriften mit optischer Größe folgen der Schriftgröße. Im Panel als Liste, jeder Name in seiner Schrift, die Art in `text-3`.
 - **Text auf dem Board:** Inter 17, `text-1`. **Formen:** Rahmen 1,5 in `text-2`, keine Füllung.
 - **Standardgrößen beim Anlegen per Klick:** Text 240 breit (Höhe wächst mit dem Text), Notiz 200 × 200, Rechteck 160 × 120, Ellipse 140 × 140, Linie 160 lang. Wer zieht, bestimmt die Größe selbst; kleiner als 8 zählt als Klick.
 - **Bilder:** beim Hinzufügen längere Seite höchstens 480 (kleinere Bilder in ihrer Pixelgröße), mehrere nebeneinander mit 16 Abstand, mittig am Ablageort bzw. in der Mitte der Ansicht. Ecken eckig, keine Rahmen. Solange ein Bild lädt oder fehlt, eine Fläche in `hover`. Größe ändern bleibt proportional, mit ⇧ frei.
@@ -272,4 +273,3 @@ Festgelegt am 02.12.2026: **Karten** – zwei weiße Blätter wie auf dem Board,
 
 - Dunkelmodus visuell prüfen: die Materialstudie um eine dunkle Fassung von D erweitern
 - Leistung von Glas über einem bewegten Board im Prototyp messen (Phase 0)
-- Welche Schriften Erry für das Board mitliefert

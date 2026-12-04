@@ -230,6 +230,80 @@ abstract final class ErryBoard {
   static const double zeilenabstand = 1.6;
 }
 
+/// Eine Schrift für Board-Texte (STIL.md, 9).
+class ErrySchrift {
+  const ErrySchrift(
+    this.id,
+    this.familie,
+    this.name,
+    this.art, {
+    this.gewichtMin = 100,
+    this.gewichtMax = 900,
+    this.optischeGroesse,
+  });
+
+  /// Gespeichert im Stil `schrift` (Teil des Sync-Formats: nie ändern).
+  final String id;
+  final String familie;
+  final String name;
+  final String art;
+  final double gewichtMin;
+  final double gewichtMax;
+
+  /// Bereich der Achse „optische Größe“, falls die Schrift eine hat.
+  final (double, double)? optischeGroesse;
+}
+
+/// Mitgelieferte Board-Schriften: je eine Art, alle variabel (Gewicht
+/// stufenlos) und unter der freien OFL. Die erste ist der Standard.
+abstract final class ErrySchriften {
+  static const alle = [
+    ErrySchrift(
+      'inter',
+      'Inter',
+      'Inter',
+      'Grotesk',
+      optischeGroesse: (14, 32),
+    ),
+    ErrySchrift(
+      'newsreader',
+      'Newsreader',
+      'Newsreader',
+      'Serif',
+      gewichtMin: 200,
+      gewichtMax: 800,
+      optischeGroesse: (6, 72),
+    ),
+    ErrySchrift('jost', 'Jost', 'Jost', 'Geometrisch'),
+    ErrySchrift(
+      'syne',
+      'Syne',
+      'Syne',
+      'Display',
+      gewichtMin: 400,
+      gewichtMax: 800,
+    ),
+    ErrySchrift(
+      'mono',
+      'JetBrainsMono',
+      'JetBrains Mono',
+      'Mono',
+      gewichtMax: 800,
+    ),
+    ErrySchrift(
+      'hand',
+      'Caveat',
+      'Caveat',
+      'Handschrift',
+      gewichtMin: 400,
+      gewichtMax: 700,
+    ),
+  ];
+
+  static ErrySchrift von(Object? id) =>
+      alle.where((s) => s.id == id).firstOrNull ?? alle.first;
+}
+
 /// Inhalt des Einstellungs-Panels (STIL.md, 9).
 abstract final class ErryPanel {
   static const double kopf = 32;

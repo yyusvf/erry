@@ -57,6 +57,11 @@ void main() {
     await warten(t);
     expect((await element()).stil['fuellung'], '#4F6D8F');
 
+    // Schrift wählen.
+    await t.tap(find.bySemanticsLabel('schrift:newsreader'));
+    await warten(t);
+    expect((await element()).stil['schrift'], 'newsreader');
+
     // Schriftgröße eintippen und übernehmen.
     await t.enterText(
       find.descendant(
@@ -80,7 +85,11 @@ void main() {
     final standard = await t.runAsync(
       () => daten.standardStil(ElementArt.notiz, p.id),
     );
-    expect(standard, {'fuellung': '#4F6D8F', 'schriftGroesse': 22});
+    expect(standard, {
+      'fuellung': '#4F6D8F',
+      'schrift': 'newsreader',
+      'schriftGroesse': 22,
+    });
     expect(
       await t.runAsync(() => daten.standardStil(ElementArt.notiz, null)),
       isEmpty,

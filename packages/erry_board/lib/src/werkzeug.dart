@@ -66,14 +66,23 @@ enum Werkzeug {
 
 /// Schrift eines Text- oder Notiz-Elements. Zeichnen und Textfeld nutzen
 /// genau diese, damit das Textfeld deckungsgleich über dem Text liegt.
-TextStyle elementSchrift(BoardElement e, ErryColors farben) =>
-    ErryText.fliesstext.copyWith(
-      fontSize: ElementStil.schriftGroesseVon(e),
-      height: ElementStil.zeilenabstandVon(e),
-      letterSpacing: ElementStil.zeichenabstandVon(e),
-      color: ElementStil.textFarbeVon(e, farben),
-      fontVariations: [FontVariation('wght', ElementStil.gewichtVon(e))],
-    );
+TextStyle elementSchrift(BoardElement e, ErryColors farben) {
+  final schrift = ElementStil.schriftVon(e);
+  final groesse = ElementStil.schriftGroesseVon(e);
+  final opsz = schrift.optischeGroesse;
+  return TextStyle(
+    fontFamily: schrift.familie,
+    package: 'erry_ui',
+    fontSize: groesse,
+    height: ElementStil.zeilenabstandVon(e),
+    letterSpacing: ElementStil.zeichenabstandVon(e),
+    color: ElementStil.textFarbeVon(e, farben),
+    fontVariations: [
+      FontVariation('wght', ElementStil.gewichtVon(e)),
+      if (opsz != null) FontVariation('opsz', groesse.clamp(opsz.$1, opsz.$2)),
+    ],
+  );
+}
 
 /// Bereich, in dem der Text eines Elements steht (Board-Koordinaten).
 Rect textBereich(BoardElement e) {

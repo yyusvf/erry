@@ -154,6 +154,10 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
   ];
 
   Widget _text(ErryColors c) => _abschnitt('Text', [
+    ErrySchriftwahl(
+      wert: _gemeinsam((e) => ElementStil.schriftVon(e).id),
+      onWahl: (id) => _stil('Schrift', ElementStil.schrift, id),
+    ),
     ErryPanelZeile(
       'Größe',
       ErryZahlFeld(
