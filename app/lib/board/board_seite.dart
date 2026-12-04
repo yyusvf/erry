@@ -70,6 +70,42 @@ class _BoardSeiteState extends State<BoardSeite> {
 
   ErryDaten get _daten => widget.daten;
 
+  /// Zuletzt gesehener Ausschnitt dieser Seite (nur auf diesem Gerät):
+  /// Board-Punkt in der Mitte und Zoom.
+  String get _ansichtSchluessel => 'ansicht.${widget.seiteId}';
+  Timer? _ansichtMerken;
+  bool _ansichtBereit = false;
+
+  /// Zuletzt gemessene Größe (beim Schließen ist das Board schon weg).
+  Size? _letzteGroesse;
+
+  Size? get _boardGroesse {
+    final box = _ansicht.currentContext?.findRenderObject() as RenderBox?;
+    return box != null && box.hasSize ? box.size : null;
+  }
+
+  void _kameraBewegt() {
+    _letzteGroesse = _boardGroesse ?? _letzteGroesse;
+    _ansichtMerken?.cancel();
+    _ansichtMerken = Timer(
+      const Duration(milliseconds: 400),
+      _ansichtSpeichern,
+    );
+  }
+
+  void _ansichtSpeichern() {
+    final g = _letzteGroesse;
+    if (g == null || !_ansichtBereit) return;
+    final m = _kamera.bildZuWelt(g.center(Offset.zero));
+    unawaited(
+      _daten.lokalSchreiben(
+        _ansichtSchluessel,
+        '${m.dx.toStringAsFixed(1)},${m.dy.toStringAsFixed(1)},'
+        '${_kamera.zoom.toStringAsFixed(4)}',
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -87,27 +123,41 @@ class _BoardSeiteState extends State<BoardSeite> {
       });
       if (!_geladen) {
         _geladen = true;
-        WidgetsBinding.instance.addPostFrameCallback((_) => _startAnsicht());
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => unawaited(_startAnsicht()),
+        );
       }
     });
   }
 
-  /// Beim Öffnen: alles zeigen bzw. leeres Board mittig bei 100 %.
-  void _startAnsicht() {
-    final box = context.findRenderObject() as RenderBox?;
-    if (box == null || !box.hasSize) return;
-    final g = _szene.gesamt;
-    if (g == null) {
-      _kamera.setzen(box.size.center(Offset.zero), 1);
-    } else {
-      final (pan, zoom) = Kamera.eingepasst(g, box.size);
+  /// Beim Öffnen: der zuletzt gesehene Ausschnitt; beim ersten Mal alles
+  /// zeigen bzw. leeres Board mittig bei 100 %.
+  Future<void> _startAnsicht() async {
+    final gemerkt = await _daten.lokalLesen(_ansichtSchluessel);
+    final groesse = _boardGroesse;
+    if (!mounted || groesse == null) return;
+    final teile = gemerkt?.split(',').map(double.tryParse).toList();
+    if (teile != null && teile.length == 3 && !teile.contains(null)) {
+      final zoom = Kamera.begrenzen(teile[2]!);
+      final mitte = Offset(teile[0]!, teile[1]!);
+      _kamera.setzen(groesse.center(Offset.zero) - mitte * zoom, zoom);
+    } else if (_szene.gesamt case final g?) {
+      final (pan, zoom) = Kamera.eingepasst(g, groesse);
       _kamera.setzen(pan, zoom);
+    } else {
+      _kamera.setzen(groesse.center(Offset.zero), 1);
     }
+    _ansichtBereit = true;
+    _kamera.addListener(_kameraBewegt);
   }
 
   @override
   void dispose() {
     _abo?.cancel();
+    if (_ansichtMerken?.isActive ?? false) {
+      _ansichtMerken!.cancel();
+      _ansichtSpeichern();
+    }
     _kamera.dispose();
     _auswahl.dispose();
     _bilder.dispose();
@@ -432,6 +482,106 @@ class _BoardSeiteState extends State<BoardSeite> {
   }
 
   // -------------------------------------------------------------------------
+  // Kontextmenü
+  // -------------------------------------------------------------------------
+
+  static bool get _mac =>
+      defaultTargetPlatform == TargetPlatform.macOS ||
+      defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// Kürzel zum Anzeigen: „⌘D“ auf dem Mac, „Strg+D“ auf Windows.
+  static String kuerzel(String taste, {bool shift = false}) => _mac
+      ? '${shift ? '⇧' : ''}⌘$taste'
+      : 'Strg+${shift ? 'Umschalt+' : ''}$taste';
+
+  void _kontextmenue(Offset global, BoardElement? treffer) {
+    final a = _ansicht.currentState;
+    if (a == null) return;
+    final auswahl = _ausgewaehlt;
+    if (auswahl.isEmpty) {
+      erryMenueZeigen(context, global, [
+        MenueEintrag(
+          'Einfügen',
+          () => unawaited(a.einfuegen()),
+          icon: LucideIcons300.clipboardPaste,
+          kuerzel: kuerzel('V'),
+        ),
+        MenueEintrag(
+          'Alles auswählen',
+          a.allesAuswaehlen,
+          icon: LucideIcons300.boxSelect,
+          kuerzel: kuerzel('A'),
+        ),
+        MenueEintrag(
+          'Alles zeigen',
+          a.allesZeigen,
+          icon: LucideIcons300.scan,
+          kuerzel: '⇧1',
+          trennerDavor: true,
+        ),
+      ]);
+      return;
+    }
+    final gesperrt = auswahl.every(ElementStil.gesperrtVon);
+    final einzeln = auswahl.length == 1 ? auswahl.single : null;
+    erryMenueZeigen(context, global, [
+      if (einzeln != null && ElementStil.hatText(einzeln) && !gesperrt)
+        MenueEintrag(
+          'Text bearbeiten',
+          () => setState(() => _bearbeitet = einzeln.id),
+          icon: LucideIcons300.textCursorInput,
+        ),
+      MenueEintrag(
+        'Kopieren',
+        a.kopieren,
+        icon: LucideIcons300.copy,
+        kuerzel: kuerzel('C'),
+      ),
+      if (!gesperrt)
+        MenueEintrag(
+          'Ausschneiden',
+          () => a.kopieren(ausschneiden: true),
+          icon: LucideIcons300.scissors,
+          kuerzel: kuerzel('X'),
+        ),
+      MenueEintrag(
+        'Duplizieren',
+        a.duplizieren,
+        icon: LucideIcons300.copyPlus,
+        kuerzel: kuerzel('D'),
+      ),
+      MenueEintrag(
+        'Nach vorne',
+        a.nachVorne,
+        icon: LucideIcons300.bringToFront,
+        kuerzel: kuerzel('F', shift: true),
+        trennerDavor: true,
+      ),
+      MenueEintrag(
+        'Nach hinten',
+        a.nachHinten,
+        icon: LucideIcons300.sendToBack,
+        kuerzel: kuerzel('B', shift: true),
+      ),
+      MenueEintrag(
+        gesperrt ? 'Entsperren' : 'Sperren',
+        () => _panelAendern(gesperrt ? 'Entsperren' : 'Sperren', {
+          's.${ElementStil.gesperrt}': gesperrt ? null : true,
+        }),
+        icon: gesperrt ? LucideIcons300.lockOpen : LucideIcons300.lock,
+        trennerDavor: true,
+      ),
+      if (!gesperrt)
+        MenueEintrag(
+          'In den Papierkorb',
+          a.loeschen,
+          icon: LucideIcons300.trash2,
+          kuerzel: _mac ? '⌫' : 'Entf',
+          gefahr: true,
+          trennerDavor: true,
+        ),
+    ]);
+  }
 
   // -------------------------------------------------------------------------
   // Einstellungs-Panel
@@ -539,6 +689,38 @@ class _BoardSeiteState extends State<BoardSeite> {
     );
   }
 
+  /// Menü der Zoom-Anzeige in der Palette.
+  void _zoomMenue(Offset global) {
+    final a = _ansicht.currentState;
+    if (a == null) return;
+    erryMenueZeigen(context, global, [
+      MenueEintrag(
+        'Vergrößern',
+        () => a.zoomStufe(groesser: true),
+        icon: LucideIcons300.zoomIn,
+        kuerzel: kuerzel('+'),
+      ),
+      MenueEintrag(
+        'Verkleinern',
+        () => a.zoomStufe(groesser: false),
+        icon: LucideIcons300.zoomOut,
+        kuerzel: kuerzel('−'),
+      ),
+      MenueEintrag(
+        '100 %',
+        a.zoom100,
+        icon: LucideIcons300.percent,
+        kuerzel: kuerzel('0'),
+      ),
+      MenueEintrag(
+        'Alles zeigen',
+        a.allesZeigen,
+        icon: LucideIcons300.scan,
+        kuerzel: '⇧1',
+      ),
+    ], nachOben: true);
+  }
+
   Widget _board(BuildContext context) {
     final mac =
         defaultTargetPlatform == TargetPlatform.macOS ||
@@ -595,6 +777,7 @@ class _BoardSeiteState extends State<BoardSeite> {
                   bilder: _bilder,
                   pdfs: _pdfs,
                   onSystemEinfuegen: _systemEinfuegen,
+                  onKontextmenue: _kontextmenue,
                   ueberlagerung: bearbeitet == null
                       ? null
                       : TextBearbeiter(
@@ -616,6 +799,8 @@ class _BoardSeiteState extends State<BoardSeite> {
                 aktiv: _werkzeug,
                 onWahl: werkzeug,
                 onBild: () => unawaited(_bildAuswaehlen()),
+                kamera: _kamera,
+                onZoom: _zoomMenue,
               ),
             ),
           ),
@@ -625,27 +810,54 @@ class _BoardSeiteState extends State<BoardSeite> {
   }
 }
 
-/// Werkzeugpalette aus Glas unten mittig (STIL.md, 9). Feinschliff folgt in
-/// Schritt 8.
+/// Werkzeugpalette aus Glas unten mittig (STIL.md, 9): Gruppen durch
+/// Haarlinien getrennt, Hinweise mit Kürzel, rechts die Zoom-Anzeige.
 class _Palette extends StatelessWidget {
   const _Palette({
     required this.aktiv,
     required this.onWahl,
     required this.onBild,
+    required this.kamera,
+    required this.onZoom,
   });
 
   final Werkzeug aktiv;
   final ValueChanged<Werkzeug> onWahl;
   final VoidCallback onBild;
+  final Kamera kamera;
+  final ValueChanged<Offset> onZoom;
 
-  static const _knoepfe = [
-    (Werkzeug.auswahl, LucideIcons300.mousePointer2, 'Auswahl (V)'),
-    (Werkzeug.text, LucideIcons300.type, 'Text (T)'),
-    (Werkzeug.notiz, LucideIcons300.stickyNote, 'Notiz (N)'),
-    (Werkzeug.rechteck, LucideIcons300.square, 'Rechteck (R)'),
-    (Werkzeug.ellipse, LucideIcons300.circle, 'Ellipse (O)'),
-    (Werkzeug.linie, LucideIcons300.minus, 'Linie (L)'),
+  static const _gruppen = [
+    [(Werkzeug.auswahl, LucideIcons300.mousePointer2, 'Auswahl', 'V')],
+    [
+      (Werkzeug.text, LucideIcons300.type, 'Text', 'T'),
+      (Werkzeug.notiz, LucideIcons300.stickyNote, 'Notiz', 'N'),
+    ],
+    [
+      (Werkzeug.rechteck, LucideIcons300.square, 'Rechteck', 'R'),
+      (Werkzeug.ellipse, LucideIcons300.circle, 'Ellipse', 'O'),
+      (Werkzeug.linie, LucideIcons300.minus, 'Linie', 'L'),
+    ],
   ];
+
+  Widget _knopf(
+    IconData icon,
+    String name,
+    String taste,
+    VoidCallback onTap, {
+    bool aktiv = false,
+  }) => ErryHinweis(
+    text: name,
+    kuerzel: taste,
+    child: ErryKnopf(
+      icon: icon,
+      aktiv: aktiv,
+      breite: ErrySize.werkzeugknopf.width,
+      hoehe: ErrySize.werkzeugknopf.height,
+      hinweis: '$name ($taste)',
+      onTap: onTap,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => ErryGlass(
@@ -654,24 +866,46 @@ class _Palette extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final (w, icon, name) in _knoepfe)
-            ErryKnopf(
-              icon: icon,
-              aktiv: w == aktiv,
-              breite: ErrySize.werkzeugknopf.width,
-              hoehe: ErrySize.werkzeugknopf.height,
-              hinweis: name,
-              onTap: () => onWahl(w),
+          for (final g in _gruppen) ...[
+            for (final (w, icon, name, taste) in g)
+              _knopf(icon, name, taste, () => onWahl(w), aktiv: w == aktiv),
+            const _Trenner(),
+          ],
+          _knopf(LucideIcons300.image, 'Bild', 'B', onBild),
+          const _Trenner(),
+          ListenableBuilder(
+            listenable: kamera,
+            builder: (context, _) => Builder(
+              builder: (knopf) => ErryHinweis(
+                text: 'Zoom',
+                child: ErryKnopf(
+                  label: '${(kamera.zoom * 100).round()} %',
+                  breite: ErrySize.zoomAnzeige,
+                  hoehe: ErrySize.werkzeugknopf.height,
+                  hinweis: 'zoom',
+                  onTap: () {
+                    final box = knopf.findRenderObject()! as RenderBox;
+                    onZoom(box.localToGlobal(Offset.zero));
+                  },
+                ),
+              ),
             ),
-          ErryKnopf(
-            icon: LucideIcons300.image,
-            breite: ErrySize.werkzeugknopf.width,
-            hoehe: ErrySize.werkzeugknopf.height,
-            hinweis: 'Bild (B)',
-            onTap: onBild,
           ),
         ],
       ),
+    ),
+  );
+}
+
+class _Trenner extends StatelessWidget {
+  const _Trenner();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.symmetric(horizontal: ErrySize.paletteTrennerLuft),
+    child: SizedBox(
+      height: ErrySize.paletteTrenner,
+      child: ErryHairline(vertical: true),
     ),
   );
 }

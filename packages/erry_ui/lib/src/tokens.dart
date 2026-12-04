@@ -44,6 +44,14 @@ abstract final class ErrySize {
       ErryAccess.touch(context) ? listenzeileTouch : listenzeile;
   static const double knopf = 28;
   static const Size werkzeugknopf = Size(32, 30);
+
+  /// Werkzeugpalette: Trenner zwischen Gruppen und Zoom-Anzeige.
+  static const double paletteTrenner = 20;
+  static const double paletteTrennerLuft = 4;
+  static const double zoomAnzeige = 56;
+
+  /// Hinweis (Tooltip) über dem Knopf.
+  static const double hinweisAbstand = 8;
   static const double aufgabenPanel = 240;
   static const double dialog = 360;
 
@@ -102,6 +110,9 @@ abstract final class ErryMotion {
   static const Duration tabWechsel = Duration(milliseconds: 180);
   static const Duration zoomTastatur = Duration(milliseconds: 200);
   static const Duration reduziert = Duration(milliseconds: 120);
+
+  /// So lange muss der Zeiger ruhen, bis ein Hinweis erscheint.
+  static const Duration hinweisVerzoegerung = Duration(milliseconds: 500);
 
   static const Curve ausklingend = Curves.easeOutCubic;
   static const Curve dialog = Cubic(0.2, 0.9, 0.3, 1.1);

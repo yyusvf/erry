@@ -228,6 +228,8 @@ class _ErryZahlFeldState extends State<ErryZahlFeld> {
             controller: _c,
             focusNode: _fokus,
             textAlign: TextAlign.right,
+            // Auch ohne Einheit senkrecht mittig wie die anderen Felder.
+            textAlignVertical: TextAlignVertical.center,
             placeholder: widget.wert == null ? 'gemischt' : null,
             placeholderStyle: ErryText.oberflaeche.copyWith(color: c.text3),
             style: ErryText.oberflaeche.copyWith(color: c.text1),

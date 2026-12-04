@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTextField;
 import 'package:flutter/services.dart';
@@ -249,25 +250,47 @@ class ErryAufgleiten extends StatelessWidget {
 
 /// Ein Eintrag in einem [erryMenueZeigen]-Menü.
 class MenueEintrag {
-  const MenueEintrag(this.text, this.aktion, {this.icon, this.gefahr = false});
+  const MenueEintrag(
+    this.text,
+    this.aktion, {
+    this.icon,
+    this.gefahr = false,
+    this.kuerzel,
+    this.trennerDavor = false,
+  });
 
   final String text;
   final VoidCallback aktion;
   final IconData? icon;
+
+  /// Tastenkürzel rechts in `text-3` (z. B. „⌘D“), damit man es lernt.
+  final String? kuerzel;
+
+  /// Haarlinie über dem Eintrag: trennt Gruppen.
+  final bool trennerDavor;
 
   /// Rot (z. B. „In den Papierkorb“).
   final bool gefahr;
 }
 
 /// Zeigt ein Kontextmenü aus Glas an [position] (globale Koordinaten).
+/// [nachOben]: das Menü endet über [position] (z. B. über der Palette).
 void erryMenueZeigen(
   BuildContext context,
   Offset position,
-  List<MenueEintrag> eintraege,
-) {
+  List<MenueEintrag> eintraege, {
+  bool nachOben = false,
+}) {
   final overlay = Overlay.of(context);
+  // Danach bekommt wieder, wer vorher die Tastatur hatte (z. B. das
+  // Board), sonst gingen Kürzel ins Leere.
+  final vorher = FocusManager.instance.primaryFocus;
   late final OverlayEntry eintrag;
-  void schliessen() => eintrag.remove();
+  void schliessen() {
+    eintrag.remove();
+    if (vorher != null && vorher.context != null) vorher.requestFocus();
+  }
+
   eintrag = OverlayEntry(
     builder: (ctx) {
       final c = ErryTheme.of(ctx);
@@ -277,8 +300,13 @@ void erryMenueZeigen(
           ? groesse.width - breite - 8
           : position.dx;
       // Passt es unten nicht hin, rückt das Menü nach oben.
-      final hoehe = eintraege.length * ErrySize.zeile(ctx) + 10;
-      final oben = position.dy + hoehe > groesse.height - 8
+      final hoehe =
+          eintraege.length * ErrySize.zeile(ctx) +
+          eintraege.where((m) => m.trennerDavor).length * 11 +
+          10;
+      final oben = nachOben
+          ? math.max(8.0, position.dy - hoehe - ErrySize.hinweisAbstand)
+          : position.dy + hoehe > groesse.height - 8
           ? (groesse.height - hoehe - 8).clamp(8.0, double.infinity)
           : position.dy;
       return Stack(
@@ -312,20 +340,48 @@ void erryMenueZeigen(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (final m in eintraege)
-                          ErryKnopf(
-                            icon: m.icon,
-                            label: m.text,
-                            radius: ErryRadius.m,
-                            hoehe: ErrySize.zeile(ctx),
-                            linksbuendig: true,
-                            farbe: m.gefahr ? c.ueberfaellig : c.text1,
-                            hinweis: 'menue:${m.text}',
-                            onTap: () {
-                              schliessen();
-                              m.aktion();
-                            },
+                        for (final m in eintraege) ...[
+                          if (m.trennerDavor)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(
+                                vertical: 5,
+                                horizontal: 10,
+                              ),
+                              child: ErryHairline(),
+                            ),
+                          Stack(
+                            children: [
+                              ErryKnopf(
+                                icon: m.icon,
+                                label: m.text,
+                                radius: ErryRadius.m,
+                                hoehe: ErrySize.zeile(ctx),
+                                linksbuendig: true,
+                                farbe: m.gefahr ? c.ueberfaellig : c.text1,
+                                hinweis: 'menue:${m.text}',
+                                onTap: () {
+                                  schliessen();
+                                  m.aktion();
+                                },
+                              ),
+                              if (m.kuerzel case final k?)
+                                Positioned.fill(
+                                  right: 10,
+                                  child: IgnorePointer(
+                                    child: Align(
+                                      alignment: Alignment.centerRight,
+                                      child: Text(
+                                        k,
+                                        style: ErryText.oberflaeche.copyWith(
+                                          color: c.text3,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
+                        ],
                       ],
                     ),
                   ),
@@ -559,4 +615,128 @@ class _ErryHakenState extends State<ErryHaken> {
       ),
     );
   }
+}
+
+/// Hinweis beim Darüberfahren (STIL.md, 9): Glas über dem [child], Name in
+/// `text-1`, Kürzel in `text-3`. Erscheint nach kurzer Verzögerung, nicht
+/// auf Touch-Geräten.
+class ErryHinweis extends StatefulWidget {
+  const ErryHinweis({
+    required this.text,
+    required this.child,
+    this.kuerzel,
+    super.key,
+  });
+
+  final String text;
+  final String? kuerzel;
+  final Widget child;
+
+  @override
+  State<ErryHinweis> createState() => _ErryHinweisState();
+}
+
+class _ErryHinweisState extends State<ErryHinweis> {
+  Timer? _warten;
+  OverlayEntry? _eintrag;
+
+  void _rein(PointerEnterEvent _) {
+    _warten?.cancel();
+    _warten = Timer(ErryMotion.hinweisVerzoegerung, _zeigen);
+  }
+
+  void _raus([Object? _]) {
+    _warten?.cancel();
+    _eintrag?.remove();
+    _eintrag = null;
+  }
+
+  void _zeigen() {
+    final box = context.findRenderObject() as RenderBox?;
+    if (!mounted || box == null || !box.hasSize) return;
+    final oben = box.localToGlobal(Offset(box.size.width / 2, 0));
+    _eintrag = OverlayEntry(
+      builder: (ctx) {
+        final c = ErryTheme.of(ctx);
+        return Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          height: oben.dy - ErrySize.hinweisAbstand,
+          child: IgnorePointer(
+            child: CustomSingleChildLayout(
+              delegate: _UeberPunkt(oben.dx),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: ErryMotion.hover,
+                curve: ErryMotion.ausklingend,
+                builder: (_, o, kind) => Opacity(opacity: o, child: kind),
+                child: ErryGlass(
+                  radius: ErryRadius.s,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: ErrySpace.x2,
+                      vertical: ErrySpace.x1,
+                    ),
+                    child: Text.rich(
+                      TextSpan(
+                        text: widget.text,
+                        style: ErryText.oberflaeche.copyWith(color: c.text1),
+                        children: [
+                          if (widget.kuerzel case final k?)
+                            TextSpan(
+                              text: '  $k',
+                              style: TextStyle(color: c.text3),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    Overlay.of(context).insert(_eintrag!);
+  }
+
+  @override
+  void dispose() {
+    _raus();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (ErryAccess.touch(context)) return widget.child;
+    return MouseRegion(
+      onEnter: _rein,
+      onExit: _raus,
+      child: Listener(onPointerDown: _raus, child: widget.child),
+    );
+  }
+}
+
+/// Setzt das Kind mittig über [x], unten bündig, innerhalb des Fensters.
+class _UeberPunkt extends SingleChildLayoutDelegate {
+  _UeberPunkt(this.x);
+
+  final double x;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints c) => c.loosen();
+
+  @override
+  Offset getPositionForChild(Size groesse, Size kind) => Offset(
+    (x - kind.width / 2).clamp(
+      ErrySpace.x2,
+      math.max(ErrySpace.x2, groesse.width - kind.width - ErrySpace.x2),
+    ),
+    groesse.height - kind.height,
+  );
+
+  @override
+  bool shouldRelayout(_UeberPunkt alt) => alt.x != x;
 }

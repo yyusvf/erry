@@ -44,8 +44,13 @@ class BoardAnsicht extends StatefulWidget {
     this.bilder,
     this.pdfs,
     this.onSystemEinfuegen,
+    this.onKontextmenue,
     super.key,
   });
+
+  /// Rechtsklick: globale Position fürs Menü und das Element darunter
+  /// (schon ausgewählt; null: freie Fläche, Auswahl aufgehoben).
+  final void Function(Offset global, BoardElement? treffer)? onKontextmenue;
 
   /// Auswahl; ohne sie ist das Board nur zum Ansehen.
   final Auswahl? auswahl;
@@ -276,6 +281,10 @@ class BoardAnsichtState extends State<BoardAnsicht>
       _ziehen = e.localPosition;
       return;
     }
+    if (e.buttons & kSecondaryButton != 0) {
+      _kontext(e);
+      return;
+    }
     if (e.buttons & kPrimaryButton == 0) return;
     // Klick aufs Board holt die Tastatur (und beendet ein offenes
     // Textfeld, weil es dabei den Fokus verliert).
@@ -286,6 +295,29 @@ class BoardAnsichtState extends State<BoardAnsicht>
       _b?.druck(e.localPosition, umschalt: _umschalt);
     }
   }
+
+  /// Rechtsklick: Element darunter auswählen (wenn es nicht schon dazu
+  /// gehört), dann das Menü der App.
+  void _kontext(PointerDownEvent e) {
+    final melden = widget.onKontextmenue;
+    if (melden == null || widget.ohneText != null) return;
+    if (!_fokus.hasPrimaryFocus) _fokus.requestFocus();
+    final welt = _k.bildZuWelt(e.localPosition);
+    final treffer = widget.szene.amPunkt(welt, toleranz: 4 / _k.zoom);
+    final a = widget.auswahl;
+    if (a != null) {
+      if (treffer == null) {
+        a.leeren();
+      } else if (!a.enthaelt(treffer.id)) {
+        a.setzen({treffer.id});
+      }
+    }
+    melden(e.position, treffer);
+  }
+
+  void nachVorne() => _op(BoardBefehle.nachVorne(widget.szene, _ids));
+
+  void nachHinten() => _op(BoardBefehle.nachHinten(widget.szene, _ids));
 
   void _bewegung(PointerMoveEvent e) {
     final z = _ziehen;
@@ -511,10 +543,8 @@ class BoardAnsichtState extends State<BoardAnsicht>
           taste(LogicalKeyboardKey.keyX): () => kopieren(ausschneiden: true),
           taste(LogicalKeyboardKey.keyV): einfuegen,
           taste(LogicalKeyboardKey.keyA): allesAuswaehlen,
-          taste(LogicalKeyboardKey.keyF, shift: true): () =>
-              _op(BoardBefehle.nachVorne(widget.szene, _ids)),
-          taste(LogicalKeyboardKey.keyB, shift: true): () =>
-              _op(BoardBefehle.nachHinten(widget.szene, _ids)),
+          taste(LogicalKeyboardKey.keyF, shift: true): nachVorne,
+          taste(LogicalKeyboardKey.keyB, shift: true): nachHinten,
           const SingleActivator(LogicalKeyboardKey.escape): escape,
           for (final (k, r) in [
             (LogicalKeyboardKey.arrowLeft, const Offset(-1, 0)),
