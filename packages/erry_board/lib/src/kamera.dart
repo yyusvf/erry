@@ -59,8 +59,11 @@ class Kamera extends ChangeNotifier {
   }
 
   /// Kamera, die [inhalt] mit Rand in [groesse] zeigt (höchstens 100 %).
-  static (Offset, double) eingepasst(Rect inhalt, Size groesse) {
-    const rand = ErryBoard.einpassenRand;
+  static (Offset, double) eingepasst(
+    Rect inhalt,
+    Size groesse, {
+    double rand = ErryBoard.einpassenRand,
+  }) {
     final b = math.max(groesse.width - 2 * rand, 1.0);
     final h = math.max(groesse.height - 2 * rand, 1.0);
     final z = begrenzen(

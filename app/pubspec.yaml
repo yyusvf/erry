@@ -37,4 +37,5 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  image: ^4.13.1
   test: ^1.32.0

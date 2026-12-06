@@ -1518,6 +1518,745 @@ class SeitenTexteCompanion extends UpdateCompanion<SeitenTextZeile> {
   }
 }
 
+class $ElementeTable extends Elemente
+    with TableInfo<$ElementeTable, ElementZeile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ElementeTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seiteIdMeta = const VerificationMeta(
+    'seiteId',
+  );
+  @override
+  late final GeneratedColumn<String> seiteId = GeneratedColumn<String>(
+    'seite_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _artMeta = const VerificationMeta('art');
+  @override
+  late final GeneratedColumn<String> art = GeneratedColumn<String>(
+    'art',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _xMeta = const VerificationMeta('x');
+  @override
+  late final GeneratedColumn<double> x = GeneratedColumn<double>(
+    'x',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _yMeta = const VerificationMeta('y');
+  @override
+  late final GeneratedColumn<double> y = GeneratedColumn<double>(
+    'y',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _breiteMeta = const VerificationMeta('breite');
+  @override
+  late final GeneratedColumn<double> breite = GeneratedColumn<double>(
+    'breite',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hoeheMeta = const VerificationMeta('hoehe');
+  @override
+  late final GeneratedColumn<double> hoehe = GeneratedColumn<double>(
+    'hoehe',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _drehungMeta = const VerificationMeta(
+    'drehung',
+  );
+  @override
+  late final GeneratedColumn<double> drehung = GeneratedColumn<double>(
+    'drehung',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _reihenfolgeMeta = const VerificationMeta(
+    'reihenfolge',
+  );
+  @override
+  late final GeneratedColumn<String> reihenfolge = GeneratedColumn<String>(
+    'reihenfolge',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _inhaltMeta = const VerificationMeta('inhalt');
+  @override
+  late final GeneratedColumn<String> inhalt = GeneratedColumn<String>(
+    'inhalt',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _dateiMeta = const VerificationMeta('datei');
+  @override
+  late final GeneratedColumn<String> datei = GeneratedColumn<String>(
+    'datei',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Map<String, Object?>, String>
+  stil = GeneratedColumn<String>(
+    'stil',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  ).withConverter<Map<String, Object?>>($ElementeTable.$converterstil);
+  static const VerificationMeta _geloeschtAmMeta = const VerificationMeta(
+    'geloeschtAm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> geloeschtAm = GeneratedColumn<DateTime>(
+    'geloescht_am',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    seiteId,
+    art,
+    x,
+    y,
+    breite,
+    hoehe,
+    drehung,
+    reihenfolge,
+    inhalt,
+    datei,
+    stil,
+    geloeschtAm,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'elemente';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ElementZeile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('seite_id')) {
+      context.handle(
+        _seiteIdMeta,
+        seiteId.isAcceptableOrUnknown(data['seite_id']!, _seiteIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_seiteIdMeta);
+    }
+    if (data.containsKey('art')) {
+      context.handle(
+        _artMeta,
+        art.isAcceptableOrUnknown(data['art']!, _artMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_artMeta);
+    }
+    if (data.containsKey('x')) {
+      context.handle(_xMeta, x.isAcceptableOrUnknown(data['x']!, _xMeta));
+    } else if (isInserting) {
+      context.missing(_xMeta);
+    }
+    if (data.containsKey('y')) {
+      context.handle(_yMeta, y.isAcceptableOrUnknown(data['y']!, _yMeta));
+    } else if (isInserting) {
+      context.missing(_yMeta);
+    }
+    if (data.containsKey('breite')) {
+      context.handle(
+        _breiteMeta,
+        breite.isAcceptableOrUnknown(data['breite']!, _breiteMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_breiteMeta);
+    }
+    if (data.containsKey('hoehe')) {
+      context.handle(
+        _hoeheMeta,
+        hoehe.isAcceptableOrUnknown(data['hoehe']!, _hoeheMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hoeheMeta);
+    }
+    if (data.containsKey('drehung')) {
+      context.handle(
+        _drehungMeta,
+        drehung.isAcceptableOrUnknown(data['drehung']!, _drehungMeta),
+      );
+    }
+    if (data.containsKey('reihenfolge')) {
+      context.handle(
+        _reihenfolgeMeta,
+        reihenfolge.isAcceptableOrUnknown(
+          data['reihenfolge']!,
+          _reihenfolgeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_reihenfolgeMeta);
+    }
+    if (data.containsKey('inhalt')) {
+      context.handle(
+        _inhaltMeta,
+        inhalt.isAcceptableOrUnknown(data['inhalt']!, _inhaltMeta),
+      );
+    }
+    if (data.containsKey('datei')) {
+      context.handle(
+        _dateiMeta,
+        datei.isAcceptableOrUnknown(data['datei']!, _dateiMeta),
+      );
+    }
+    if (data.containsKey('geloescht_am')) {
+      context.handle(
+        _geloeschtAmMeta,
+        geloeschtAm.isAcceptableOrUnknown(
+          data['geloescht_am']!,
+          _geloeschtAmMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ElementZeile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ElementZeile(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      seiteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}seite_id'],
+      )!,
+      art: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}art'],
+      )!,
+      x: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}x'],
+      )!,
+      y: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}y'],
+      )!,
+      breite: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}breite'],
+      )!,
+      hoehe: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}hoehe'],
+      )!,
+      drehung: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}drehung'],
+      )!,
+      reihenfolge: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reihenfolge'],
+      )!,
+      inhalt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}inhalt'],
+      )!,
+      datei: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}datei'],
+      ),
+      stil: $ElementeTable.$converterstil.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}stil'],
+        )!,
+      ),
+      geloeschtAm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}geloescht_am'],
+      ),
+    );
+  }
+
+  @override
+  $ElementeTable createAlias(String alias) {
+    return $ElementeTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<Map<String, Object?>, String> $converterstil =
+      const KarteAlsJson();
+}
+
+class ElementZeile extends DataClass implements Insertable<ElementZeile> {
+  final String id;
+  final String seiteId;
+  final String art;
+  final double x;
+  final double y;
+  final double breite;
+  final double hoehe;
+  final double drehung;
+  final String reihenfolge;
+  final String inhalt;
+  final String? datei;
+  final Map<String, Object?> stil;
+  final DateTime? geloeschtAm;
+  const ElementZeile({
+    required this.id,
+    required this.seiteId,
+    required this.art,
+    required this.x,
+    required this.y,
+    required this.breite,
+    required this.hoehe,
+    required this.drehung,
+    required this.reihenfolge,
+    required this.inhalt,
+    this.datei,
+    required this.stil,
+    this.geloeschtAm,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['seite_id'] = Variable<String>(seiteId);
+    map['art'] = Variable<String>(art);
+    map['x'] = Variable<double>(x);
+    map['y'] = Variable<double>(y);
+    map['breite'] = Variable<double>(breite);
+    map['hoehe'] = Variable<double>(hoehe);
+    map['drehung'] = Variable<double>(drehung);
+    map['reihenfolge'] = Variable<String>(reihenfolge);
+    map['inhalt'] = Variable<String>(inhalt);
+    if (!nullToAbsent || datei != null) {
+      map['datei'] = Variable<String>(datei);
+    }
+    {
+      map['stil'] = Variable<String>($ElementeTable.$converterstil.toSql(stil));
+    }
+    if (!nullToAbsent || geloeschtAm != null) {
+      map['geloescht_am'] = Variable<DateTime>(geloeschtAm);
+    }
+    return map;
+  }
+
+  ElementeCompanion toCompanion(bool nullToAbsent) {
+    return ElementeCompanion(
+      id: Value(id),
+      seiteId: Value(seiteId),
+      art: Value(art),
+      x: Value(x),
+      y: Value(y),
+      breite: Value(breite),
+      hoehe: Value(hoehe),
+      drehung: Value(drehung),
+      reihenfolge: Value(reihenfolge),
+      inhalt: Value(inhalt),
+      datei: datei == null && nullToAbsent
+          ? const Value.absent()
+          : Value(datei),
+      stil: Value(stil),
+      geloeschtAm: geloeschtAm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(geloeschtAm),
+    );
+  }
+
+  factory ElementZeile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ElementZeile(
+      id: serializer.fromJson<String>(json['id']),
+      seiteId: serializer.fromJson<String>(json['seiteId']),
+      art: serializer.fromJson<String>(json['art']),
+      x: serializer.fromJson<double>(json['x']),
+      y: serializer.fromJson<double>(json['y']),
+      breite: serializer.fromJson<double>(json['breite']),
+      hoehe: serializer.fromJson<double>(json['hoehe']),
+      drehung: serializer.fromJson<double>(json['drehung']),
+      reihenfolge: serializer.fromJson<String>(json['reihenfolge']),
+      inhalt: serializer.fromJson<String>(json['inhalt']),
+      datei: serializer.fromJson<String?>(json['datei']),
+      stil: serializer.fromJson<Map<String, Object?>>(json['stil']),
+      geloeschtAm: serializer.fromJson<DateTime?>(json['geloeschtAm']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'seiteId': serializer.toJson<String>(seiteId),
+      'art': serializer.toJson<String>(art),
+      'x': serializer.toJson<double>(x),
+      'y': serializer.toJson<double>(y),
+      'breite': serializer.toJson<double>(breite),
+      'hoehe': serializer.toJson<double>(hoehe),
+      'drehung': serializer.toJson<double>(drehung),
+      'reihenfolge': serializer.toJson<String>(reihenfolge),
+      'inhalt': serializer.toJson<String>(inhalt),
+      'datei': serializer.toJson<String?>(datei),
+      'stil': serializer.toJson<Map<String, Object?>>(stil),
+      'geloeschtAm': serializer.toJson<DateTime?>(geloeschtAm),
+    };
+  }
+
+  ElementZeile copyWith({
+    String? id,
+    String? seiteId,
+    String? art,
+    double? x,
+    double? y,
+    double? breite,
+    double? hoehe,
+    double? drehung,
+    String? reihenfolge,
+    String? inhalt,
+    Value<String?> datei = const Value.absent(),
+    Map<String, Object?>? stil,
+    Value<DateTime?> geloeschtAm = const Value.absent(),
+  }) => ElementZeile(
+    id: id ?? this.id,
+    seiteId: seiteId ?? this.seiteId,
+    art: art ?? this.art,
+    x: x ?? this.x,
+    y: y ?? this.y,
+    breite: breite ?? this.breite,
+    hoehe: hoehe ?? this.hoehe,
+    drehung: drehung ?? this.drehung,
+    reihenfolge: reihenfolge ?? this.reihenfolge,
+    inhalt: inhalt ?? this.inhalt,
+    datei: datei.present ? datei.value : this.datei,
+    stil: stil ?? this.stil,
+    geloeschtAm: geloeschtAm.present ? geloeschtAm.value : this.geloeschtAm,
+  );
+  ElementZeile copyWithCompanion(ElementeCompanion data) {
+    return ElementZeile(
+      id: data.id.present ? data.id.value : this.id,
+      seiteId: data.seiteId.present ? data.seiteId.value : this.seiteId,
+      art: data.art.present ? data.art.value : this.art,
+      x: data.x.present ? data.x.value : this.x,
+      y: data.y.present ? data.y.value : this.y,
+      breite: data.breite.present ? data.breite.value : this.breite,
+      hoehe: data.hoehe.present ? data.hoehe.value : this.hoehe,
+      drehung: data.drehung.present ? data.drehung.value : this.drehung,
+      reihenfolge: data.reihenfolge.present
+          ? data.reihenfolge.value
+          : this.reihenfolge,
+      inhalt: data.inhalt.present ? data.inhalt.value : this.inhalt,
+      datei: data.datei.present ? data.datei.value : this.datei,
+      stil: data.stil.present ? data.stil.value : this.stil,
+      geloeschtAm: data.geloeschtAm.present
+          ? data.geloeschtAm.value
+          : this.geloeschtAm,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ElementZeile(')
+          ..write('id: $id, ')
+          ..write('seiteId: $seiteId, ')
+          ..write('art: $art, ')
+          ..write('x: $x, ')
+          ..write('y: $y, ')
+          ..write('breite: $breite, ')
+          ..write('hoehe: $hoehe, ')
+          ..write('drehung: $drehung, ')
+          ..write('reihenfolge: $reihenfolge, ')
+          ..write('inhalt: $inhalt, ')
+          ..write('datei: $datei, ')
+          ..write('stil: $stil, ')
+          ..write('geloeschtAm: $geloeschtAm')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    seiteId,
+    art,
+    x,
+    y,
+    breite,
+    hoehe,
+    drehung,
+    reihenfolge,
+    inhalt,
+    datei,
+    stil,
+    geloeschtAm,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ElementZeile &&
+          other.id == this.id &&
+          other.seiteId == this.seiteId &&
+          other.art == this.art &&
+          other.x == this.x &&
+          other.y == this.y &&
+          other.breite == this.breite &&
+          other.hoehe == this.hoehe &&
+          other.drehung == this.drehung &&
+          other.reihenfolge == this.reihenfolge &&
+          other.inhalt == this.inhalt &&
+          other.datei == this.datei &&
+          other.stil == this.stil &&
+          other.geloeschtAm == this.geloeschtAm);
+}
+
+class ElementeCompanion extends UpdateCompanion<ElementZeile> {
+  final Value<String> id;
+  final Value<String> seiteId;
+  final Value<String> art;
+  final Value<double> x;
+  final Value<double> y;
+  final Value<double> breite;
+  final Value<double> hoehe;
+  final Value<double> drehung;
+  final Value<String> reihenfolge;
+  final Value<String> inhalt;
+  final Value<String?> datei;
+  final Value<Map<String, Object?>> stil;
+  final Value<DateTime?> geloeschtAm;
+  final Value<int> rowid;
+  const ElementeCompanion({
+    this.id = const Value.absent(),
+    this.seiteId = const Value.absent(),
+    this.art = const Value.absent(),
+    this.x = const Value.absent(),
+    this.y = const Value.absent(),
+    this.breite = const Value.absent(),
+    this.hoehe = const Value.absent(),
+    this.drehung = const Value.absent(),
+    this.reihenfolge = const Value.absent(),
+    this.inhalt = const Value.absent(),
+    this.datei = const Value.absent(),
+    this.stil = const Value.absent(),
+    this.geloeschtAm = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ElementeCompanion.insert({
+    required String id,
+    required String seiteId,
+    required String art,
+    required double x,
+    required double y,
+    required double breite,
+    required double hoehe,
+    this.drehung = const Value.absent(),
+    required String reihenfolge,
+    this.inhalt = const Value.absent(),
+    this.datei = const Value.absent(),
+    this.stil = const Value.absent(),
+    this.geloeschtAm = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       seiteId = Value(seiteId),
+       art = Value(art),
+       x = Value(x),
+       y = Value(y),
+       breite = Value(breite),
+       hoehe = Value(hoehe),
+       reihenfolge = Value(reihenfolge);
+  static Insertable<ElementZeile> custom({
+    Expression<String>? id,
+    Expression<String>? seiteId,
+    Expression<String>? art,
+    Expression<double>? x,
+    Expression<double>? y,
+    Expression<double>? breite,
+    Expression<double>? hoehe,
+    Expression<double>? drehung,
+    Expression<String>? reihenfolge,
+    Expression<String>? inhalt,
+    Expression<String>? datei,
+    Expression<String>? stil,
+    Expression<DateTime>? geloeschtAm,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (seiteId != null) 'seite_id': seiteId,
+      if (art != null) 'art': art,
+      if (x != null) 'x': x,
+      if (y != null) 'y': y,
+      if (breite != null) 'breite': breite,
+      if (hoehe != null) 'hoehe': hoehe,
+      if (drehung != null) 'drehung': drehung,
+      if (reihenfolge != null) 'reihenfolge': reihenfolge,
+      if (inhalt != null) 'inhalt': inhalt,
+      if (datei != null) 'datei': datei,
+      if (stil != null) 'stil': stil,
+      if (geloeschtAm != null) 'geloescht_am': geloeschtAm,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ElementeCompanion copyWith({
+    Value<String>? id,
+    Value<String>? seiteId,
+    Value<String>? art,
+    Value<double>? x,
+    Value<double>? y,
+    Value<double>? breite,
+    Value<double>? hoehe,
+    Value<double>? drehung,
+    Value<String>? reihenfolge,
+    Value<String>? inhalt,
+    Value<String?>? datei,
+    Value<Map<String, Object?>>? stil,
+    Value<DateTime?>? geloeschtAm,
+    Value<int>? rowid,
+  }) {
+    return ElementeCompanion(
+      id: id ?? this.id,
+      seiteId: seiteId ?? this.seiteId,
+      art: art ?? this.art,
+      x: x ?? this.x,
+      y: y ?? this.y,
+      breite: breite ?? this.breite,
+      hoehe: hoehe ?? this.hoehe,
+      drehung: drehung ?? this.drehung,
+      reihenfolge: reihenfolge ?? this.reihenfolge,
+      inhalt: inhalt ?? this.inhalt,
+      datei: datei ?? this.datei,
+      stil: stil ?? this.stil,
+      geloeschtAm: geloeschtAm ?? this.geloeschtAm,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (seiteId.present) {
+      map['seite_id'] = Variable<String>(seiteId.value);
+    }
+    if (art.present) {
+      map['art'] = Variable<String>(art.value);
+    }
+    if (x.present) {
+      map['x'] = Variable<double>(x.value);
+    }
+    if (y.present) {
+      map['y'] = Variable<double>(y.value);
+    }
+    if (breite.present) {
+      map['breite'] = Variable<double>(breite.value);
+    }
+    if (hoehe.present) {
+      map['hoehe'] = Variable<double>(hoehe.value);
+    }
+    if (drehung.present) {
+      map['drehung'] = Variable<double>(drehung.value);
+    }
+    if (reihenfolge.present) {
+      map['reihenfolge'] = Variable<String>(reihenfolge.value);
+    }
+    if (inhalt.present) {
+      map['inhalt'] = Variable<String>(inhalt.value);
+    }
+    if (datei.present) {
+      map['datei'] = Variable<String>(datei.value);
+    }
+    if (stil.present) {
+      map['stil'] = Variable<String>(
+        $ElementeTable.$converterstil.toSql(stil.value),
+      );
+    }
+    if (geloeschtAm.present) {
+      map['geloescht_am'] = Variable<DateTime>(geloeschtAm.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ElementeCompanion(')
+          ..write('id: $id, ')
+          ..write('seiteId: $seiteId, ')
+          ..write('art: $art, ')
+          ..write('x: $x, ')
+          ..write('y: $y, ')
+          ..write('breite: $breite, ')
+          ..write('hoehe: $hoehe, ')
+          ..write('drehung: $drehung, ')
+          ..write('reihenfolge: $reihenfolge, ')
+          ..write('inhalt: $inhalt, ')
+          ..write('datei: $datei, ')
+          ..write('stil: $stil, ')
+          ..write('geloeschtAm: $geloeschtAm, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AufgabenTable extends Aufgaben
     with TableInfo<$AufgabenTable, AufgabeZeile> {
   @override
@@ -3437,745 +4176,6 @@ class TermineCompanion extends UpdateCompanion<TerminZeile> {
   }
 }
 
-class $ElementeTable extends Elemente
-    with TableInfo<$ElementeTable, ElementZeile> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $ElementeTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _seiteIdMeta = const VerificationMeta(
-    'seiteId',
-  );
-  @override
-  late final GeneratedColumn<String> seiteId = GeneratedColumn<String>(
-    'seite_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _artMeta = const VerificationMeta('art');
-  @override
-  late final GeneratedColumn<String> art = GeneratedColumn<String>(
-    'art',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _xMeta = const VerificationMeta('x');
-  @override
-  late final GeneratedColumn<double> x = GeneratedColumn<double>(
-    'x',
-    aliasedName,
-    false,
-    type: DriftSqlType.double,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _yMeta = const VerificationMeta('y');
-  @override
-  late final GeneratedColumn<double> y = GeneratedColumn<double>(
-    'y',
-    aliasedName,
-    false,
-    type: DriftSqlType.double,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _breiteMeta = const VerificationMeta('breite');
-  @override
-  late final GeneratedColumn<double> breite = GeneratedColumn<double>(
-    'breite',
-    aliasedName,
-    false,
-    type: DriftSqlType.double,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _hoeheMeta = const VerificationMeta('hoehe');
-  @override
-  late final GeneratedColumn<double> hoehe = GeneratedColumn<double>(
-    'hoehe',
-    aliasedName,
-    false,
-    type: DriftSqlType.double,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _drehungMeta = const VerificationMeta(
-    'drehung',
-  );
-  @override
-  late final GeneratedColumn<double> drehung = GeneratedColumn<double>(
-    'drehung',
-    aliasedName,
-    false,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _reihenfolgeMeta = const VerificationMeta(
-    'reihenfolge',
-  );
-  @override
-  late final GeneratedColumn<String> reihenfolge = GeneratedColumn<String>(
-    'reihenfolge',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _inhaltMeta = const VerificationMeta('inhalt');
-  @override
-  late final GeneratedColumn<String> inhalt = GeneratedColumn<String>(
-    'inhalt',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _dateiMeta = const VerificationMeta('datei');
-  @override
-  late final GeneratedColumn<String> datei = GeneratedColumn<String>(
-    'datei',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  @override
-  late final GeneratedColumnWithTypeConverter<Map<String, Object?>, String>
-  stil = GeneratedColumn<String>(
-    'stil',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('{}'),
-  ).withConverter<Map<String, Object?>>($ElementeTable.$converterstil);
-  static const VerificationMeta _geloeschtAmMeta = const VerificationMeta(
-    'geloeschtAm',
-  );
-  @override
-  late final GeneratedColumn<DateTime> geloeschtAm = GeneratedColumn<DateTime>(
-    'geloescht_am',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    seiteId,
-    art,
-    x,
-    y,
-    breite,
-    hoehe,
-    drehung,
-    reihenfolge,
-    inhalt,
-    datei,
-    stil,
-    geloeschtAm,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'elemente';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<ElementZeile> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('seite_id')) {
-      context.handle(
-        _seiteIdMeta,
-        seiteId.isAcceptableOrUnknown(data['seite_id']!, _seiteIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_seiteIdMeta);
-    }
-    if (data.containsKey('art')) {
-      context.handle(
-        _artMeta,
-        art.isAcceptableOrUnknown(data['art']!, _artMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_artMeta);
-    }
-    if (data.containsKey('x')) {
-      context.handle(_xMeta, x.isAcceptableOrUnknown(data['x']!, _xMeta));
-    } else if (isInserting) {
-      context.missing(_xMeta);
-    }
-    if (data.containsKey('y')) {
-      context.handle(_yMeta, y.isAcceptableOrUnknown(data['y']!, _yMeta));
-    } else if (isInserting) {
-      context.missing(_yMeta);
-    }
-    if (data.containsKey('breite')) {
-      context.handle(
-        _breiteMeta,
-        breite.isAcceptableOrUnknown(data['breite']!, _breiteMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_breiteMeta);
-    }
-    if (data.containsKey('hoehe')) {
-      context.handle(
-        _hoeheMeta,
-        hoehe.isAcceptableOrUnknown(data['hoehe']!, _hoeheMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_hoeheMeta);
-    }
-    if (data.containsKey('drehung')) {
-      context.handle(
-        _drehungMeta,
-        drehung.isAcceptableOrUnknown(data['drehung']!, _drehungMeta),
-      );
-    }
-    if (data.containsKey('reihenfolge')) {
-      context.handle(
-        _reihenfolgeMeta,
-        reihenfolge.isAcceptableOrUnknown(
-          data['reihenfolge']!,
-          _reihenfolgeMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_reihenfolgeMeta);
-    }
-    if (data.containsKey('inhalt')) {
-      context.handle(
-        _inhaltMeta,
-        inhalt.isAcceptableOrUnknown(data['inhalt']!, _inhaltMeta),
-      );
-    }
-    if (data.containsKey('datei')) {
-      context.handle(
-        _dateiMeta,
-        datei.isAcceptableOrUnknown(data['datei']!, _dateiMeta),
-      );
-    }
-    if (data.containsKey('geloescht_am')) {
-      context.handle(
-        _geloeschtAmMeta,
-        geloeschtAm.isAcceptableOrUnknown(
-          data['geloescht_am']!,
-          _geloeschtAmMeta,
-        ),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  ElementZeile map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return ElementZeile(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      seiteId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}seite_id'],
-      )!,
-      art: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}art'],
-      )!,
-      x: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}x'],
-      )!,
-      y: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}y'],
-      )!,
-      breite: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}breite'],
-      )!,
-      hoehe: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}hoehe'],
-      )!,
-      drehung: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}drehung'],
-      )!,
-      reihenfolge: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}reihenfolge'],
-      )!,
-      inhalt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}inhalt'],
-      )!,
-      datei: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}datei'],
-      ),
-      stil: $ElementeTable.$converterstil.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}stil'],
-        )!,
-      ),
-      geloeschtAm: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}geloescht_am'],
-      ),
-    );
-  }
-
-  @override
-  $ElementeTable createAlias(String alias) {
-    return $ElementeTable(attachedDatabase, alias);
-  }
-
-  static TypeConverter<Map<String, Object?>, String> $converterstil =
-      const KarteAlsJson();
-}
-
-class ElementZeile extends DataClass implements Insertable<ElementZeile> {
-  final String id;
-  final String seiteId;
-  final String art;
-  final double x;
-  final double y;
-  final double breite;
-  final double hoehe;
-  final double drehung;
-  final String reihenfolge;
-  final String inhalt;
-  final String? datei;
-  final Map<String, Object?> stil;
-  final DateTime? geloeschtAm;
-  const ElementZeile({
-    required this.id,
-    required this.seiteId,
-    required this.art,
-    required this.x,
-    required this.y,
-    required this.breite,
-    required this.hoehe,
-    required this.drehung,
-    required this.reihenfolge,
-    required this.inhalt,
-    this.datei,
-    required this.stil,
-    this.geloeschtAm,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['seite_id'] = Variable<String>(seiteId);
-    map['art'] = Variable<String>(art);
-    map['x'] = Variable<double>(x);
-    map['y'] = Variable<double>(y);
-    map['breite'] = Variable<double>(breite);
-    map['hoehe'] = Variable<double>(hoehe);
-    map['drehung'] = Variable<double>(drehung);
-    map['reihenfolge'] = Variable<String>(reihenfolge);
-    map['inhalt'] = Variable<String>(inhalt);
-    if (!nullToAbsent || datei != null) {
-      map['datei'] = Variable<String>(datei);
-    }
-    {
-      map['stil'] = Variable<String>($ElementeTable.$converterstil.toSql(stil));
-    }
-    if (!nullToAbsent || geloeschtAm != null) {
-      map['geloescht_am'] = Variable<DateTime>(geloeschtAm);
-    }
-    return map;
-  }
-
-  ElementeCompanion toCompanion(bool nullToAbsent) {
-    return ElementeCompanion(
-      id: Value(id),
-      seiteId: Value(seiteId),
-      art: Value(art),
-      x: Value(x),
-      y: Value(y),
-      breite: Value(breite),
-      hoehe: Value(hoehe),
-      drehung: Value(drehung),
-      reihenfolge: Value(reihenfolge),
-      inhalt: Value(inhalt),
-      datei: datei == null && nullToAbsent
-          ? const Value.absent()
-          : Value(datei),
-      stil: Value(stil),
-      geloeschtAm: geloeschtAm == null && nullToAbsent
-          ? const Value.absent()
-          : Value(geloeschtAm),
-    );
-  }
-
-  factory ElementZeile.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return ElementZeile(
-      id: serializer.fromJson<String>(json['id']),
-      seiteId: serializer.fromJson<String>(json['seiteId']),
-      art: serializer.fromJson<String>(json['art']),
-      x: serializer.fromJson<double>(json['x']),
-      y: serializer.fromJson<double>(json['y']),
-      breite: serializer.fromJson<double>(json['breite']),
-      hoehe: serializer.fromJson<double>(json['hoehe']),
-      drehung: serializer.fromJson<double>(json['drehung']),
-      reihenfolge: serializer.fromJson<String>(json['reihenfolge']),
-      inhalt: serializer.fromJson<String>(json['inhalt']),
-      datei: serializer.fromJson<String?>(json['datei']),
-      stil: serializer.fromJson<Map<String, Object?>>(json['stil']),
-      geloeschtAm: serializer.fromJson<DateTime?>(json['geloeschtAm']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'seiteId': serializer.toJson<String>(seiteId),
-      'art': serializer.toJson<String>(art),
-      'x': serializer.toJson<double>(x),
-      'y': serializer.toJson<double>(y),
-      'breite': serializer.toJson<double>(breite),
-      'hoehe': serializer.toJson<double>(hoehe),
-      'drehung': serializer.toJson<double>(drehung),
-      'reihenfolge': serializer.toJson<String>(reihenfolge),
-      'inhalt': serializer.toJson<String>(inhalt),
-      'datei': serializer.toJson<String?>(datei),
-      'stil': serializer.toJson<Map<String, Object?>>(stil),
-      'geloeschtAm': serializer.toJson<DateTime?>(geloeschtAm),
-    };
-  }
-
-  ElementZeile copyWith({
-    String? id,
-    String? seiteId,
-    String? art,
-    double? x,
-    double? y,
-    double? breite,
-    double? hoehe,
-    double? drehung,
-    String? reihenfolge,
-    String? inhalt,
-    Value<String?> datei = const Value.absent(),
-    Map<String, Object?>? stil,
-    Value<DateTime?> geloeschtAm = const Value.absent(),
-  }) => ElementZeile(
-    id: id ?? this.id,
-    seiteId: seiteId ?? this.seiteId,
-    art: art ?? this.art,
-    x: x ?? this.x,
-    y: y ?? this.y,
-    breite: breite ?? this.breite,
-    hoehe: hoehe ?? this.hoehe,
-    drehung: drehung ?? this.drehung,
-    reihenfolge: reihenfolge ?? this.reihenfolge,
-    inhalt: inhalt ?? this.inhalt,
-    datei: datei.present ? datei.value : this.datei,
-    stil: stil ?? this.stil,
-    geloeschtAm: geloeschtAm.present ? geloeschtAm.value : this.geloeschtAm,
-  );
-  ElementZeile copyWithCompanion(ElementeCompanion data) {
-    return ElementZeile(
-      id: data.id.present ? data.id.value : this.id,
-      seiteId: data.seiteId.present ? data.seiteId.value : this.seiteId,
-      art: data.art.present ? data.art.value : this.art,
-      x: data.x.present ? data.x.value : this.x,
-      y: data.y.present ? data.y.value : this.y,
-      breite: data.breite.present ? data.breite.value : this.breite,
-      hoehe: data.hoehe.present ? data.hoehe.value : this.hoehe,
-      drehung: data.drehung.present ? data.drehung.value : this.drehung,
-      reihenfolge: data.reihenfolge.present
-          ? data.reihenfolge.value
-          : this.reihenfolge,
-      inhalt: data.inhalt.present ? data.inhalt.value : this.inhalt,
-      datei: data.datei.present ? data.datei.value : this.datei,
-      stil: data.stil.present ? data.stil.value : this.stil,
-      geloeschtAm: data.geloeschtAm.present
-          ? data.geloeschtAm.value
-          : this.geloeschtAm,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('ElementZeile(')
-          ..write('id: $id, ')
-          ..write('seiteId: $seiteId, ')
-          ..write('art: $art, ')
-          ..write('x: $x, ')
-          ..write('y: $y, ')
-          ..write('breite: $breite, ')
-          ..write('hoehe: $hoehe, ')
-          ..write('drehung: $drehung, ')
-          ..write('reihenfolge: $reihenfolge, ')
-          ..write('inhalt: $inhalt, ')
-          ..write('datei: $datei, ')
-          ..write('stil: $stil, ')
-          ..write('geloeschtAm: $geloeschtAm')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    seiteId,
-    art,
-    x,
-    y,
-    breite,
-    hoehe,
-    drehung,
-    reihenfolge,
-    inhalt,
-    datei,
-    stil,
-    geloeschtAm,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is ElementZeile &&
-          other.id == this.id &&
-          other.seiteId == this.seiteId &&
-          other.art == this.art &&
-          other.x == this.x &&
-          other.y == this.y &&
-          other.breite == this.breite &&
-          other.hoehe == this.hoehe &&
-          other.drehung == this.drehung &&
-          other.reihenfolge == this.reihenfolge &&
-          other.inhalt == this.inhalt &&
-          other.datei == this.datei &&
-          other.stil == this.stil &&
-          other.geloeschtAm == this.geloeschtAm);
-}
-
-class ElementeCompanion extends UpdateCompanion<ElementZeile> {
-  final Value<String> id;
-  final Value<String> seiteId;
-  final Value<String> art;
-  final Value<double> x;
-  final Value<double> y;
-  final Value<double> breite;
-  final Value<double> hoehe;
-  final Value<double> drehung;
-  final Value<String> reihenfolge;
-  final Value<String> inhalt;
-  final Value<String?> datei;
-  final Value<Map<String, Object?>> stil;
-  final Value<DateTime?> geloeschtAm;
-  final Value<int> rowid;
-  const ElementeCompanion({
-    this.id = const Value.absent(),
-    this.seiteId = const Value.absent(),
-    this.art = const Value.absent(),
-    this.x = const Value.absent(),
-    this.y = const Value.absent(),
-    this.breite = const Value.absent(),
-    this.hoehe = const Value.absent(),
-    this.drehung = const Value.absent(),
-    this.reihenfolge = const Value.absent(),
-    this.inhalt = const Value.absent(),
-    this.datei = const Value.absent(),
-    this.stil = const Value.absent(),
-    this.geloeschtAm = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  ElementeCompanion.insert({
-    required String id,
-    required String seiteId,
-    required String art,
-    required double x,
-    required double y,
-    required double breite,
-    required double hoehe,
-    this.drehung = const Value.absent(),
-    required String reihenfolge,
-    this.inhalt = const Value.absent(),
-    this.datei = const Value.absent(),
-    this.stil = const Value.absent(),
-    this.geloeschtAm = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       seiteId = Value(seiteId),
-       art = Value(art),
-       x = Value(x),
-       y = Value(y),
-       breite = Value(breite),
-       hoehe = Value(hoehe),
-       reihenfolge = Value(reihenfolge);
-  static Insertable<ElementZeile> custom({
-    Expression<String>? id,
-    Expression<String>? seiteId,
-    Expression<String>? art,
-    Expression<double>? x,
-    Expression<double>? y,
-    Expression<double>? breite,
-    Expression<double>? hoehe,
-    Expression<double>? drehung,
-    Expression<String>? reihenfolge,
-    Expression<String>? inhalt,
-    Expression<String>? datei,
-    Expression<String>? stil,
-    Expression<DateTime>? geloeschtAm,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (seiteId != null) 'seite_id': seiteId,
-      if (art != null) 'art': art,
-      if (x != null) 'x': x,
-      if (y != null) 'y': y,
-      if (breite != null) 'breite': breite,
-      if (hoehe != null) 'hoehe': hoehe,
-      if (drehung != null) 'drehung': drehung,
-      if (reihenfolge != null) 'reihenfolge': reihenfolge,
-      if (inhalt != null) 'inhalt': inhalt,
-      if (datei != null) 'datei': datei,
-      if (stil != null) 'stil': stil,
-      if (geloeschtAm != null) 'geloescht_am': geloeschtAm,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  ElementeCompanion copyWith({
-    Value<String>? id,
-    Value<String>? seiteId,
-    Value<String>? art,
-    Value<double>? x,
-    Value<double>? y,
-    Value<double>? breite,
-    Value<double>? hoehe,
-    Value<double>? drehung,
-    Value<String>? reihenfolge,
-    Value<String>? inhalt,
-    Value<String?>? datei,
-    Value<Map<String, Object?>>? stil,
-    Value<DateTime?>? geloeschtAm,
-    Value<int>? rowid,
-  }) {
-    return ElementeCompanion(
-      id: id ?? this.id,
-      seiteId: seiteId ?? this.seiteId,
-      art: art ?? this.art,
-      x: x ?? this.x,
-      y: y ?? this.y,
-      breite: breite ?? this.breite,
-      hoehe: hoehe ?? this.hoehe,
-      drehung: drehung ?? this.drehung,
-      reihenfolge: reihenfolge ?? this.reihenfolge,
-      inhalt: inhalt ?? this.inhalt,
-      datei: datei ?? this.datei,
-      stil: stil ?? this.stil,
-      geloeschtAm: geloeschtAm ?? this.geloeschtAm,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (seiteId.present) {
-      map['seite_id'] = Variable<String>(seiteId.value);
-    }
-    if (art.present) {
-      map['art'] = Variable<String>(art.value);
-    }
-    if (x.present) {
-      map['x'] = Variable<double>(x.value);
-    }
-    if (y.present) {
-      map['y'] = Variable<double>(y.value);
-    }
-    if (breite.present) {
-      map['breite'] = Variable<double>(breite.value);
-    }
-    if (hoehe.present) {
-      map['hoehe'] = Variable<double>(hoehe.value);
-    }
-    if (drehung.present) {
-      map['drehung'] = Variable<double>(drehung.value);
-    }
-    if (reihenfolge.present) {
-      map['reihenfolge'] = Variable<String>(reihenfolge.value);
-    }
-    if (inhalt.present) {
-      map['inhalt'] = Variable<String>(inhalt.value);
-    }
-    if (datei.present) {
-      map['datei'] = Variable<String>(datei.value);
-    }
-    if (stil.present) {
-      map['stil'] = Variable<String>(
-        $ElementeTable.$converterstil.toSql(stil.value),
-      );
-    }
-    if (geloeschtAm.present) {
-      map['geloescht_am'] = Variable<DateTime>(geloeschtAm.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('ElementeCompanion(')
-          ..write('id: $id, ')
-          ..write('seiteId: $seiteId, ')
-          ..write('art: $art, ')
-          ..write('x: $x, ')
-          ..write('y: $y, ')
-          ..write('breite: $breite, ')
-          ..write('hoehe: $hoehe, ')
-          ..write('drehung: $drehung, ')
-          ..write('reihenfolge: $reihenfolge, ')
-          ..write('inhalt: $inhalt, ')
-          ..write('datei: $datei, ')
-          ..write('stil: $stil, ')
-          ..write('geloeschtAm: $geloeschtAm, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
 class $StandardsTable extends Standards
     with TableInfo<$StandardsTable, StandardZeile> {
   @override
@@ -5620,8 +5620,9 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
   );
   late final $SeitenTable seiten = $SeitenTable(this);
   late final $SeitenTexteTable seitenTexte = $SeitenTexteTable(this);
+  late final $ElementeTable elemente = $ElementeTable(this);
   late final Trigger sucheSeiteNeu = Trigger(
-    'CREATE TRIGGER suche_seite_neu AFTER INSERT ON seiten BEGIN DELETE FROM suchindex WHERE art = \'seite\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'seite\', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte AS t WHERE t.id = new.id), \'\') WHERE new.geloescht_am IS NULL;END',
+    'CREATE TRIGGER suche_seite_neu AFTER INSERT ON seiten BEGIN DELETE FROM suchindex WHERE art = \'seite\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'seite\', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte AS t WHERE t.id = new.id), \'\') || coalesce((SELECT \' \' || group_concat(e.inhalt, \' \') FROM elemente AS e WHERE e.seite_id = new.id AND e.geloescht_am IS NULL AND e.art <> \'form\' AND e.inhalt <> \'\'), \'\') WHERE new.geloescht_am IS NULL;END',
     'suche_seite_neu',
   );
   late final $AufgabenTable aufgaben = $AufgabenTable(this);
@@ -5634,7 +5635,7 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
     'suche_projekt_geaendert',
   );
   late final Trigger sucheSeiteGeaendert = Trigger(
-    'CREATE TRIGGER suche_seite_geaendert AFTER UPDATE ON seiten BEGIN DELETE FROM suchindex WHERE art = \'seite\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'seite\', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte AS t WHERE t.id = new.id), \'\') WHERE new.geloescht_am IS NULL;END',
+    'CREATE TRIGGER suche_seite_geaendert AFTER UPDATE ON seiten BEGIN DELETE FROM suchindex WHERE art = \'seite\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'seite\', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte AS t WHERE t.id = new.id), \'\') || coalesce((SELECT \' \' || group_concat(e.inhalt, \' \') FROM elemente AS e WHERE e.seite_id = new.id AND e.geloescht_am IS NULL AND e.art <> \'form\' AND e.inhalt <> \'\'), \'\') WHERE new.geloescht_am IS NULL;END',
     'suche_seite_geaendert',
   );
   late final Trigger sucheAufgabeGeaendert = Trigger(
@@ -5649,10 +5650,17 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
     'CREATE TRIGGER suche_text_geaendert AFTER UPDATE ON seiten_texte BEGIN UPDATE suchindex SET inhalt = new.klartext WHERE art = \'seite\' AND eintrag = new.id;END',
     'suche_text_geaendert',
   );
+  late final Trigger sucheElementNeu = Trigger(
+    'CREATE TRIGGER suche_element_neu AFTER INSERT ON elemente BEGIN UPDATE suchindex SET inhalt = (SELECT coalesce((SELECT t.klartext FROM seiten_texte AS t WHERE t.id = new.seite_id), \'\') || coalesce((SELECT \' \' || group_concat(e.inhalt, \' \') FROM elemente AS e WHERE e.seite_id = new.seite_id AND e.geloescht_am IS NULL AND e.art <> \'form\' AND e.inhalt <> \'\'), \'\')) WHERE art = \'seite\' AND eintrag = new.seite_id;END',
+    'suche_element_neu',
+  );
+  late final Trigger sucheElementGeaendert = Trigger(
+    'CREATE TRIGGER suche_element_geaendert AFTER UPDATE OF inhalt, geloescht_am, seite_id ON elemente BEGIN UPDATE suchindex SET inhalt = (SELECT coalesce((SELECT t.klartext FROM seiten_texte AS t WHERE t.id = new.seite_id), \'\') || coalesce((SELECT \' \' || group_concat(e.inhalt, \' \') FROM elemente AS e WHERE e.seite_id = new.seite_id AND e.geloescht_am IS NULL AND e.art <> \'form\' AND e.inhalt <> \'\'), \'\')) WHERE art = \'seite\' AND eintrag = new.seite_id;END',
+    'suche_element_geaendert',
+  );
   late final $BereicheTable bereiche = $BereicheTable(this);
   late final $KalenderRegelnTable kalenderRegeln = $KalenderRegelnTable(this);
   late final $TermineTable termine = $TermineTable(this);
-  late final $ElementeTable elemente = $ElementeTable(this);
   late final $StandardsTable standards = $StandardsTable(this);
   late final $FelderTable felder = $FelderTable(this);
   late final $AusgangTable ausgang = $AusgangTable(this);
@@ -5720,6 +5728,7 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
     sucheProjektNeu,
     seiten,
     seitenTexte,
+    elemente,
     sucheSeiteNeu,
     aufgaben,
     sucheAufgabeNeu,
@@ -5728,10 +5737,11 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
     sucheAufgabeGeaendert,
     sucheTextNeu,
     sucheTextGeaendert,
+    sucheElementNeu,
+    sucheElementGeaendert,
     bereiche,
     kalenderRegeln,
     termine,
-    elemente,
     standards,
     felder,
     ausgang,
@@ -5819,6 +5829,20 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'seiten_texte',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('suchindex', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'elemente',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('suchindex', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'elemente',
         limitUpdateKind: UpdateKind.update,
       ),
       result: [TableUpdate('suchindex', kind: UpdateKind.update)],
@@ -6680,6 +6704,374 @@ typedef $$SeitenTexteTableProcessedTableManager =
         BaseReferences<_$ErryDatenbank, $SeitenTexteTable, SeitenTextZeile>,
       ),
       SeitenTextZeile,
+      PrefetchHooks Function()
+    >;
+typedef $$ElementeTableCreateCompanionBuilder = ElementeCompanion Function({
+  required String id,
+  required String seiteId,
+  required String art,
+  required double x,
+  required double y,
+  required double breite,
+  required double hoehe,
+  Value<double> drehung,
+  required String reihenfolge,
+  Value<String> inhalt,
+  Value<String?> datei,
+  Value<Map<String, Object?>> stil,
+  Value<DateTime?> geloeschtAm,
+  Value<int> rowid,
+});
+typedef $$ElementeTableUpdateCompanionBuilder = ElementeCompanion Function({
+  Value<String> id,
+  Value<String> seiteId,
+  Value<String> art,
+  Value<double> x,
+  Value<double> y,
+  Value<double> breite,
+  Value<double> hoehe,
+  Value<double> drehung,
+  Value<String> reihenfolge,
+  Value<String> inhalt,
+  Value<String?> datei,
+  Value<Map<String, Object?>> stil,
+  Value<DateTime?> geloeschtAm,
+  Value<int> rowid,
+});
+
+class $$ElementeTableFilterComposer
+    extends Composer<_$ErryDatenbank, $ElementeTable> {
+  $$ElementeTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get seiteId => $composableBuilder(
+    column: $table.seiteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get art => $composableBuilder(
+    column: $table.art,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get x => $composableBuilder(
+    column: $table.x,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get y => $composableBuilder(
+    column: $table.y,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get breite => $composableBuilder(
+    column: $table.breite,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get hoehe => $composableBuilder(
+    column: $table.hoehe,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get drehung => $composableBuilder(
+    column: $table.drehung,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reihenfolge => $composableBuilder(
+    column: $table.reihenfolge,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get inhalt => $composableBuilder(
+    column: $table.inhalt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get datei => $composableBuilder(
+    column: $table.datei,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    Map<String, Object?>,
+    Map<String, Object>,
+    String
+  >
+  get stil => $composableBuilder(
+    column: $table.stil,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get geloeschtAm => $composableBuilder(
+    column: $table.geloeschtAm,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ElementeTableOrderingComposer
+    extends Composer<_$ErryDatenbank, $ElementeTable> {
+  $$ElementeTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get seiteId => $composableBuilder(
+    column: $table.seiteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get art => $composableBuilder(
+    column: $table.art,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get x => $composableBuilder(
+    column: $table.x,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get y => $composableBuilder(
+    column: $table.y,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get breite => $composableBuilder(
+    column: $table.breite,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get hoehe => $composableBuilder(
+    column: $table.hoehe,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get drehung => $composableBuilder(
+    column: $table.drehung,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reihenfolge => $composableBuilder(
+    column: $table.reihenfolge,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get inhalt => $composableBuilder(
+    column: $table.inhalt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get datei => $composableBuilder(
+    column: $table.datei,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stil => $composableBuilder(
+    column: $table.stil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get geloeschtAm => $composableBuilder(
+    column: $table.geloeschtAm,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ElementeTableAnnotationComposer
+    extends Composer<_$ErryDatenbank, $ElementeTable> {
+  $$ElementeTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get seiteId =>
+      $composableBuilder(column: $table.seiteId, builder: (column) => column);
+
+  GeneratedColumn<String> get art =>
+      $composableBuilder(column: $table.art, builder: (column) => column);
+
+  GeneratedColumn<double> get x =>
+      $composableBuilder(column: $table.x, builder: (column) => column);
+
+  GeneratedColumn<double> get y =>
+      $composableBuilder(column: $table.y, builder: (column) => column);
+
+  GeneratedColumn<double> get breite =>
+      $composableBuilder(column: $table.breite, builder: (column) => column);
+
+  GeneratedColumn<double> get hoehe =>
+      $composableBuilder(column: $table.hoehe, builder: (column) => column);
+
+  GeneratedColumn<double> get drehung =>
+      $composableBuilder(column: $table.drehung, builder: (column) => column);
+
+  GeneratedColumn<String> get reihenfolge => $composableBuilder(
+    column: $table.reihenfolge,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get inhalt =>
+      $composableBuilder(column: $table.inhalt, builder: (column) => column);
+
+  GeneratedColumn<String> get datei =>
+      $composableBuilder(column: $table.datei, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Map<String, Object?>, String> get stil =>
+      $composableBuilder(column: $table.stil, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get geloeschtAm => $composableBuilder(
+    column: $table.geloeschtAm,
+    builder: (column) => column,
+  );
+}
+
+class $$ElementeTableTableManager
+    extends
+        RootTableManager<
+          _$ErryDatenbank,
+          $ElementeTable,
+          ElementZeile,
+          $$ElementeTableFilterComposer,
+          $$ElementeTableOrderingComposer,
+          $$ElementeTableAnnotationComposer,
+          $$ElementeTableCreateCompanionBuilder,
+          $$ElementeTableUpdateCompanionBuilder,
+          (
+            ElementZeile,
+            BaseReferences<_$ErryDatenbank, $ElementeTable, ElementZeile>,
+          ),
+          ElementZeile,
+          PrefetchHooks Function()
+        > {
+  $$ElementeTableTableManager(_$ErryDatenbank db, $ElementeTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ElementeTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ElementeTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ElementeTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> seiteId = const Value.absent(),
+                Value<String> art = const Value.absent(),
+                Value<double> x = const Value.absent(),
+                Value<double> y = const Value.absent(),
+                Value<double> breite = const Value.absent(),
+                Value<double> hoehe = const Value.absent(),
+                Value<double> drehung = const Value.absent(),
+                Value<String> reihenfolge = const Value.absent(),
+                Value<String> inhalt = const Value.absent(),
+                Value<String?> datei = const Value.absent(),
+                Value<Map<String, Object?>> stil = const Value.absent(),
+                Value<DateTime?> geloeschtAm = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ElementeCompanion(
+                id: id,
+                seiteId: seiteId,
+                art: art,
+                x: x,
+                y: y,
+                breite: breite,
+                hoehe: hoehe,
+                drehung: drehung,
+                reihenfolge: reihenfolge,
+                inhalt: inhalt,
+                datei: datei,
+                stil: stil,
+                geloeschtAm: geloeschtAm,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String seiteId,
+                required String art,
+                required double x,
+                required double y,
+                required double breite,
+                required double hoehe,
+                Value<double> drehung = const Value.absent(),
+                required String reihenfolge,
+                Value<String> inhalt = const Value.absent(),
+                Value<String?> datei = const Value.absent(),
+                Value<Map<String, Object?>> stil = const Value.absent(),
+                Value<DateTime?> geloeschtAm = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ElementeCompanion.insert(
+                id: id,
+                seiteId: seiteId,
+                art: art,
+                x: x,
+                y: y,
+                breite: breite,
+                hoehe: hoehe,
+                drehung: drehung,
+                reihenfolge: reihenfolge,
+                inhalt: inhalt,
+                datei: datei,
+                stil: stil,
+                geloeschtAm: geloeschtAm,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ElementeTable, ElementZeile>(table),
+                  BaseReferences<_$ErryDatenbank, $ElementeTable, ElementZeile>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ElementeTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ErryDatenbank,
+      $ElementeTable,
+      ElementZeile,
+      $$ElementeTableFilterComposer,
+      $$ElementeTableOrderingComposer,
+      $$ElementeTableAnnotationComposer,
+      $$ElementeTableCreateCompanionBuilder,
+      $$ElementeTableUpdateCompanionBuilder,
+      (
+        ElementZeile,
+        BaseReferences<_$ErryDatenbank, $ElementeTable, ElementZeile>,
+      ),
+      ElementZeile,
       PrefetchHooks Function()
     >;
 typedef $$AufgabenTableCreateCompanionBuilder = AufgabenCompanion Function({
@@ -7715,374 +8107,6 @@ typedef $$TermineTableProcessedTableManager =
       TerminZeile,
       PrefetchHooks Function()
     >;
-typedef $$ElementeTableCreateCompanionBuilder = ElementeCompanion Function({
-  required String id,
-  required String seiteId,
-  required String art,
-  required double x,
-  required double y,
-  required double breite,
-  required double hoehe,
-  Value<double> drehung,
-  required String reihenfolge,
-  Value<String> inhalt,
-  Value<String?> datei,
-  Value<Map<String, Object?>> stil,
-  Value<DateTime?> geloeschtAm,
-  Value<int> rowid,
-});
-typedef $$ElementeTableUpdateCompanionBuilder = ElementeCompanion Function({
-  Value<String> id,
-  Value<String> seiteId,
-  Value<String> art,
-  Value<double> x,
-  Value<double> y,
-  Value<double> breite,
-  Value<double> hoehe,
-  Value<double> drehung,
-  Value<String> reihenfolge,
-  Value<String> inhalt,
-  Value<String?> datei,
-  Value<Map<String, Object?>> stil,
-  Value<DateTime?> geloeschtAm,
-  Value<int> rowid,
-});
-
-class $$ElementeTableFilterComposer
-    extends Composer<_$ErryDatenbank, $ElementeTable> {
-  $$ElementeTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get seiteId => $composableBuilder(
-    column: $table.seiteId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get art => $composableBuilder(
-    column: $table.art,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get x => $composableBuilder(
-    column: $table.x,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get y => $composableBuilder(
-    column: $table.y,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get breite => $composableBuilder(
-    column: $table.breite,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get hoehe => $composableBuilder(
-    column: $table.hoehe,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get drehung => $composableBuilder(
-    column: $table.drehung,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get reihenfolge => $composableBuilder(
-    column: $table.reihenfolge,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get inhalt => $composableBuilder(
-    column: $table.inhalt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get datei => $composableBuilder(
-    column: $table.datei,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnWithTypeConverterFilters<
-    Map<String, Object?>,
-    Map<String, Object>,
-    String
-  >
-  get stil => $composableBuilder(
-    column: $table.stil,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
-  );
-
-  ColumnFilters<DateTime> get geloeschtAm => $composableBuilder(
-    column: $table.geloeschtAm,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$ElementeTableOrderingComposer
-    extends Composer<_$ErryDatenbank, $ElementeTable> {
-  $$ElementeTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get seiteId => $composableBuilder(
-    column: $table.seiteId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get art => $composableBuilder(
-    column: $table.art,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get x => $composableBuilder(
-    column: $table.x,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get y => $composableBuilder(
-    column: $table.y,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get breite => $composableBuilder(
-    column: $table.breite,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get hoehe => $composableBuilder(
-    column: $table.hoehe,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get drehung => $composableBuilder(
-    column: $table.drehung,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get reihenfolge => $composableBuilder(
-    column: $table.reihenfolge,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get inhalt => $composableBuilder(
-    column: $table.inhalt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get datei => $composableBuilder(
-    column: $table.datei,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get stil => $composableBuilder(
-    column: $table.stil,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get geloeschtAm => $composableBuilder(
-    column: $table.geloeschtAm,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$ElementeTableAnnotationComposer
-    extends Composer<_$ErryDatenbank, $ElementeTable> {
-  $$ElementeTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get seiteId =>
-      $composableBuilder(column: $table.seiteId, builder: (column) => column);
-
-  GeneratedColumn<String> get art =>
-      $composableBuilder(column: $table.art, builder: (column) => column);
-
-  GeneratedColumn<double> get x =>
-      $composableBuilder(column: $table.x, builder: (column) => column);
-
-  GeneratedColumn<double> get y =>
-      $composableBuilder(column: $table.y, builder: (column) => column);
-
-  GeneratedColumn<double> get breite =>
-      $composableBuilder(column: $table.breite, builder: (column) => column);
-
-  GeneratedColumn<double> get hoehe =>
-      $composableBuilder(column: $table.hoehe, builder: (column) => column);
-
-  GeneratedColumn<double> get drehung =>
-      $composableBuilder(column: $table.drehung, builder: (column) => column);
-
-  GeneratedColumn<String> get reihenfolge => $composableBuilder(
-    column: $table.reihenfolge,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get inhalt =>
-      $composableBuilder(column: $table.inhalt, builder: (column) => column);
-
-  GeneratedColumn<String> get datei =>
-      $composableBuilder(column: $table.datei, builder: (column) => column);
-
-  GeneratedColumnWithTypeConverter<Map<String, Object?>, String> get stil =>
-      $composableBuilder(column: $table.stil, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get geloeschtAm => $composableBuilder(
-    column: $table.geloeschtAm,
-    builder: (column) => column,
-  );
-}
-
-class $$ElementeTableTableManager
-    extends
-        RootTableManager<
-          _$ErryDatenbank,
-          $ElementeTable,
-          ElementZeile,
-          $$ElementeTableFilterComposer,
-          $$ElementeTableOrderingComposer,
-          $$ElementeTableAnnotationComposer,
-          $$ElementeTableCreateCompanionBuilder,
-          $$ElementeTableUpdateCompanionBuilder,
-          (
-            ElementZeile,
-            BaseReferences<_$ErryDatenbank, $ElementeTable, ElementZeile>,
-          ),
-          ElementZeile,
-          PrefetchHooks Function()
-        > {
-  $$ElementeTableTableManager(_$ErryDatenbank db, $ElementeTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$ElementeTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$ElementeTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$ElementeTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> seiteId = const Value.absent(),
-                Value<String> art = const Value.absent(),
-                Value<double> x = const Value.absent(),
-                Value<double> y = const Value.absent(),
-                Value<double> breite = const Value.absent(),
-                Value<double> hoehe = const Value.absent(),
-                Value<double> drehung = const Value.absent(),
-                Value<String> reihenfolge = const Value.absent(),
-                Value<String> inhalt = const Value.absent(),
-                Value<String?> datei = const Value.absent(),
-                Value<Map<String, Object?>> stil = const Value.absent(),
-                Value<DateTime?> geloeschtAm = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => ElementeCompanion(
-                id: id,
-                seiteId: seiteId,
-                art: art,
-                x: x,
-                y: y,
-                breite: breite,
-                hoehe: hoehe,
-                drehung: drehung,
-                reihenfolge: reihenfolge,
-                inhalt: inhalt,
-                datei: datei,
-                stil: stil,
-                geloeschtAm: geloeschtAm,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                required String seiteId,
-                required String art,
-                required double x,
-                required double y,
-                required double breite,
-                required double hoehe,
-                Value<double> drehung = const Value.absent(),
-                required String reihenfolge,
-                Value<String> inhalt = const Value.absent(),
-                Value<String?> datei = const Value.absent(),
-                Value<Map<String, Object?>> stil = const Value.absent(),
-                Value<DateTime?> geloeschtAm = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => ElementeCompanion.insert(
-                id: id,
-                seiteId: seiteId,
-                art: art,
-                x: x,
-                y: y,
-                breite: breite,
-                hoehe: hoehe,
-                drehung: drehung,
-                reihenfolge: reihenfolge,
-                inhalt: inhalt,
-                datei: datei,
-                stil: stil,
-                geloeschtAm: geloeschtAm,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$ElementeTable, ElementZeile>(table),
-                  BaseReferences<_$ErryDatenbank, $ElementeTable, ElementZeile>(
-                    db,
-                    table,
-                    e,
-                  ),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$ElementeTableProcessedTableManager =
-    ProcessedTableManager<
-      _$ErryDatenbank,
-      $ElementeTable,
-      ElementZeile,
-      $$ElementeTableFilterComposer,
-      $$ElementeTableOrderingComposer,
-      $$ElementeTableAnnotationComposer,
-      $$ElementeTableCreateCompanionBuilder,
-      $$ElementeTableUpdateCompanionBuilder,
-      (
-        ElementZeile,
-        BaseReferences<_$ErryDatenbank, $ElementeTable, ElementZeile>,
-      ),
-      ElementZeile,
-      PrefetchHooks Function()
-    >;
 typedef $$StandardsTableCreateCompanionBuilder = StandardsCompanion Function({
   required String id,
   required String art,
@@ -8984,6 +9008,8 @@ class $ErryDatenbankManager {
       $$SeitenTableTableManager(_db, _db.seiten);
   $$SeitenTexteTableTableManager get seitenTexte =>
       $$SeitenTexteTableTableManager(_db, _db.seitenTexte);
+  $$ElementeTableTableManager get elemente =>
+      $$ElementeTableTableManager(_db, _db.elemente);
   $$AufgabenTableTableManager get aufgaben =>
       $$AufgabenTableTableManager(_db, _db.aufgaben);
   $$BereicheTableTableManager get bereiche =>
@@ -8992,8 +9018,6 @@ class $ErryDatenbankManager {
       $$KalenderRegelnTableTableManager(_db, _db.kalenderRegeln);
   $$TermineTableTableManager get termine =>
       $$TermineTableTableManager(_db, _db.termine);
-  $$ElementeTableTableManager get elemente =>
-      $$ElementeTableTableManager(_db, _db.elemente);
   $$StandardsTableTableManager get standards =>
       $$StandardsTableTableManager(_db, _db.standards);
   $$FelderTableTableManager get felder =>

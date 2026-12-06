@@ -154,6 +154,9 @@ abstract final class ErryBoard {
   /// Rand bei „Alles zeigen“.
   static const double einpassenRand = 48;
 
+  /// Rand des Board-Vorschaubilds auf der Seiten-Karte.
+  static const double vorschauRand = 12;
+
   /// Notiz-Farben; die erste ist der Standard.
   static const List<Color> notizFarben = [
     Color(0xFFF3E3B5), // Gelb

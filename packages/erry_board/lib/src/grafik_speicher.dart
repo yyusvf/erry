@@ -42,6 +42,10 @@ abstract class GrafikSpeicher extends ChangeNotifier {
   /// Belegter Speicher in Bytes (für Messungen).
   int get belegt => _belegt;
 
+  /// Nichts wartet und nichts ist in Arbeit: alles Gewünschte ist da (für
+  /// Messungen, etwa „PDF scharf nach dem Hineinzoomen“).
+  bool get ruhig => _warten.isEmpty && _inArbeit.isEmpty;
+
   /// Wird vom Maler zu Beginn jedes Bildes gerufen: Was in diesem Bild
   /// gebraucht wird, verdrängt das Budget nicht.
   void neuesBild() => _bild++;

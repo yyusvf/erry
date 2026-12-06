@@ -157,6 +157,11 @@ class Dienste {
     await daten.db.close();
   }
 
+  /// Für Messfassungen (Stresstest): ohne Google, Sync und Kalender, mit
+  /// eigener Datenbank.
+  static Dienste messung(ErryDaten daten) =>
+      Dienste._(daten, null, kalender: false);
+
   /// Für Tests: ohne Google, mit fertiger Datenbank.
   @visibleForTesting
   static Dienste ohneGoogle(ErryDaten daten) =>

@@ -1,7 +1,8 @@
 import 'tabellen.dart';
 
 -- Volltextsuche (PHASE-1.md, Schritt 8): ein FTS5-Index über Projekte,
--- Seiten (Titel und Inhalt der Text-Seiten) und Aufgaben. Trigger halten ihn
+-- Seiten (Titel und Inhalt der Text-Seiten, bei Boards die Texte und
+-- Dateinamen der Elemente, PHASE-2.md, Schritt 10) und Aufgaben. Trigger halten ihn
 -- aktuell – auch für alles, was per Sync von anderen Geräten kommt.
 -- Gelöschtes (Papierkorb) fliegt aus dem Index.
 
@@ -23,7 +24,7 @@ END;
 CREATE TRIGGER suche_seite_neu AFTER INSERT ON seiten BEGIN
   DELETE FROM suchindex WHERE art = 'seite' AND eintrag = new.id;
   INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt)
-    SELECT 'seite', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte t WHERE t.id = new.id), '')
+    SELECT 'seite', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte t WHERE t.id = new.id), '') || coalesce((SELECT ' ' || group_concat(e.inhalt, ' ') FROM elemente e WHERE e.seite_id = new.id AND e.geloescht_am IS NULL AND e.art <> 'form' AND e.inhalt <> ''), '')
     WHERE new.geloescht_am IS NULL;
 END;
 CREATE TRIGGER suche_aufgabe_neu AFTER INSERT ON aufgaben BEGIN
@@ -41,7 +42,7 @@ END;
 CREATE TRIGGER suche_seite_geaendert AFTER UPDATE ON seiten BEGIN
   DELETE FROM suchindex WHERE art = 'seite' AND eintrag = new.id;
   INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt)
-    SELECT 'seite', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte t WHERE t.id = new.id), '')
+    SELECT 'seite', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte t WHERE t.id = new.id), '') || coalesce((SELECT ' ' || group_concat(e.inhalt, ' ') FROM elemente e WHERE e.seite_id = new.id AND e.geloescht_am IS NULL AND e.art <> 'form' AND e.inhalt <> ''), '')
     WHERE new.geloescht_am IS NULL;
 END;
 CREATE TRIGGER suche_aufgabe_geaendert AFTER UPDATE ON aufgaben BEGIN
@@ -57,6 +58,18 @@ END;
 CREATE TRIGGER suche_text_geaendert AFTER UPDATE ON seiten_texte BEGIN
   UPDATE suchindex SET inhalt = new.klartext
   WHERE art = 'seite' AND eintrag = new.id;
+END;
+
+-- Board-Elemente: Texte, Notizen und Dateinamen zählen zum Inhalt ihrer
+-- Seite (Formen nicht, ihr Inhalt ist nur „rechteck“ usw.). Verschieben
+-- ändert nichts am Index.
+CREATE TRIGGER suche_element_neu AFTER INSERT ON elemente BEGIN
+  UPDATE suchindex SET inhalt = (SELECT coalesce((SELECT t.klartext FROM seiten_texte t WHERE t.id = new.seite_id), '') || coalesce((SELECT ' ' || group_concat(e.inhalt, ' ') FROM elemente e WHERE e.seite_id = new.seite_id AND e.geloescht_am IS NULL AND e.art <> 'form' AND e.inhalt <> ''), ''))
+  WHERE art = 'seite' AND eintrag = new.seite_id;
+END;
+CREATE TRIGGER suche_element_geaendert AFTER UPDATE OF inhalt, geloescht_am, seite_id ON elemente BEGIN
+  UPDATE suchindex SET inhalt = (SELECT coalesce((SELECT t.klartext FROM seiten_texte t WHERE t.id = new.seite_id), '') || coalesce((SELECT ' ' || group_concat(e.inhalt, ' ') FROM elemente e WHERE e.seite_id = new.seite_id AND e.geloescht_am IS NULL AND e.art <> 'form' AND e.inhalt <> ''), ''))
+  WHERE art = 'seite' AND eintrag = new.seite_id;
 END;
 
 -- Treffer nach Relevanz; Titel zählen mehr als Inhalt. Im Ausschnitt

@@ -53,6 +53,63 @@ void main() {
     ); // Sonderzeichen stören nicht
   });
 
+  test('Board: Texte, Notizen und Dateinamen finden ihre Seite', () async {
+    final b = await daten.neuerBereich('Uni');
+    final p = await daten.neuesProjekt(b.id, 'Lobby');
+    final s = await daten.neueSeite(p.id, SeitenArt.board, 'Moodboard');
+    BoardElement el(String id, ElementArt art, String inhalt) => BoardElement(
+      id: id,
+      seiteId: s.id,
+      art: art,
+      x: 0,
+      y: 0,
+      breite: 100,
+      hoehe: 100,
+      reihenfolge: id,
+      inhalt: inhalt,
+    );
+    await daten.boardAnwenden(
+      BoardOperation.anlegen([
+        el('n', ElementArt.notiz, 'Lichtvoute mit 2700 K'),
+        el('b', ElementArt.bild, 'Terrazzo-Muster.jpg'),
+        el('p', ElementArt.pdf, 'Grundriss EG · Seite 2'),
+        el('f', ElementArt.form, 'rechteck'),
+      ], jetzt: DateTime.now()),
+    );
+    for (final w in ['lichtvoute', 'terrazzo', 'grundriss']) {
+      final t = await daten.suchen(w);
+      expect(t.single.art, TrefferArt.seite, reason: w);
+      expect(t.single.id, s.id);
+    }
+    expect(await daten.suchen('rechteck'), isEmpty);
+    expect(
+      (await daten.suchen('lichtvoute')).single.ausschnitt,
+      contains('${Treffer.markeAn}Lichtvoute'),
+    );
+
+    // Text ändern und Element löschen halten den Index aktuell.
+    final notiz = (await daten.elemente(s.id).first).firstWhere(
+      (e) => e.id == 'n',
+    );
+    await daten.boardAnwenden(
+      BoardOperation.aendern('Text', [notiz], (_) => {'inhalt': 'Akustik'}),
+    );
+    expect(await daten.suchen('lichtvoute'), isEmpty);
+    expect(await daten.suchen('akustik'), hasLength(1));
+    final bild = (await daten.elemente(s.id).first).firstWhere(
+      (e) => e.id == 'b',
+    );
+    await daten.boardAnwenden(
+      BoardOperation.loeschen([bild], jetzt: DateTime.now()),
+    );
+    expect(await daten.suchen('terrazzo'), isEmpty);
+
+    // Neu aufbauen (z. B. nach der Migration) liefert dasselbe.
+    await db.suchindexNeuAufbauen();
+    expect(await daten.suchen('akustik'), hasLength(1));
+    expect(await daten.suchen('grundriss'), hasLength(1));
+  });
+
   test('Änderungen und Papierkorb halten den Index aktuell', () async {
     final b = await daten.neuerBereich('Uni');
     final p = await daten.neuesProjekt(b.id, 'Entwerfen');

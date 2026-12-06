@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 
 import '../aufgaben/aufgaben_liste.dart';
+import '../board/board_vorschau.dart';
 import '../datum.dart';
 import '../kalender/projekt_termine.dart';
 import '../dialoge/dialoge.dart';
@@ -161,6 +162,13 @@ class _SeitenKarteState extends State<_SeitenKarte> {
     final c = ErryTheme.of(context);
     final s = widget.seite;
     final board = s.art == SeitenArt.board;
+    final symbol = Center(
+      child: Icon(
+        board ? LucideIcons300.layoutDashboard : LucideIcons300.fileText,
+        size: 28,
+        color: c.text3,
+      ),
+    );
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
@@ -187,14 +195,16 @@ class _SeitenKarteState extends State<_SeitenKarte> {
                       width: _hover ? 1 : hairline(context),
                     ),
                   ),
-                  child: Center(
-                    child: Icon(
-                      board
-                          ? LucideIcons300.layoutDashboard
-                          : LucideIcons300.fileText,
-                      size: 28,
-                      color: c.text3,
-                    ),
+                  // Board: kleines Abbild; sonst (und leer) das Symbol.
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(ErryRadius.m),
+                    child: board
+                        ? BoardVorschau(
+                            daten: Umgebung.daten(context),
+                            seiteId: s.id,
+                            leer: symbol,
+                          )
+                        : symbol,
                   ),
                 ),
                 const SizedBox(height: ErrySpace.x2),

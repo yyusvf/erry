@@ -39,7 +39,7 @@ class ErryDatenbank extends _$ErryDatenbank {
   ErryDatenbank(super.e);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -105,7 +105,8 @@ class ErryDatenbank extends _$ErryDatenbank {
         ]) {
           await m.create(t);
         }
-        await suchindexNeuAufbauen();
+        // Board-Elemente gibt es erst ab Schema 5.
+        await suchindexNeuAufbauen(mitElementen: false);
       },
       from4To5: (m, schema) async {
         // Board-Elemente (Phase 2).
@@ -116,11 +117,28 @@ class ErryDatenbank extends _$ErryDatenbank {
         // Standards für neue Board-Elemente (Phase 2, Schritt 7).
         await m.createTable(schema.standards);
       },
+      from6To7: (m, schema) async {
+        // Board-Texte und Dateinamen in der Suche (Phase 2, Schritt 10):
+        // Seiten-Trigger neu, Element-Trigger dazu, Index neu aufbauen.
+        for (final alt in ['suche_seite_neu', 'suche_seite_geaendert']) {
+          await customStatement('DROP TRIGGER IF EXISTS $alt');
+        }
+        for (final t in [
+          schema.sucheSeiteNeu,
+          schema.sucheSeiteGeaendert,
+          schema.sucheElementNeu,
+          schema.sucheElementGeaendert,
+        ]) {
+          await m.create(t);
+        }
+        await suchindexNeuAufbauen();
+      },
     ),
   );
 
-  /// Baut den Suchindex aus den Tabellen neu auf.
-  Future<void> suchindexNeuAufbauen() async {
+  /// Baut den Suchindex aus den Tabellen neu auf ([mitElementen]: Texte
+  /// und Dateinamen der Board-Elemente zählen zu ihrer Seite).
+  Future<void> suchindexNeuAufbauen({bool mitElementen = true}) async {
     final seitenMitText = await customSelect(
       "SELECT DISTINCT eintrag FROM fassungen WHERE tabelle = 'seite'",
     ).map((r) => r.read<String>('eintrag')).get();
@@ -142,7 +160,13 @@ class ErryDatenbank extends _$ErryDatenbank {
       'INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) '
       "SELECT 'seite', s.id, s.projekt_id, s.titel, "
       "coalesce((SELECT t.klartext FROM seiten_texte t WHERE t.id = s.id), '') "
+      '${mitElementen ? _elementText : ''}'
       'FROM seiten s WHERE s.geloescht_am IS NULL',
     );
   }
+
+  static const _elementText =
+      "|| coalesce((SELECT ' ' || group_concat(e.inhalt, ' ') FROM elemente e "
+      'WHERE e.seite_id = s.id AND e.geloescht_am IS NULL '
+      "AND e.art <> 'form' AND e.inhalt <> ''), '') ";
 }

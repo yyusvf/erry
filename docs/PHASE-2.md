@@ -1,7 +1,7 @@
 # Erry – Plan für Phase 2: Board v1
 
-**Stand:** 04.12.2026
-**Status:** Freigegeben am 02.12.2026, Schritte 1 bis 8 fertig (Gefühl bei Auswählen und Ziehen prüft der Nutzer)
+**Stand:** 06.12.2026
+**Status:** Freigegeben am 02.12.2026, Schritte 1 bis 8 und 10 (am Mac) fertig; Schritt 9 (iPhone) bewusst nach hinten gezogen (Gefühl bei Auswählen und Ziehen prüft der Nutzer)
 **Grundlage:** [KONZEPT.md](KONZEPT.md) (Abschnitte 6 und 11), [STIL.md](STIL.md) (Abschnitte 2, 3 und 9), Stresstest in [PHASE-0.md](PHASE-0.md)
 
 ## Ziel
@@ -100,6 +100,8 @@ Das **Board** als Kern von Erry: frei anordnen wie in Freeform, mit dem, was dor
 
 ### Schritt 9: iPhone
 
+*Am 06.12.2026 hinter Schritt 10 gezogen: erst Desktop fertig, dann iPhone.*
+
 - Boards ansehen, verschieben, zoomen
 - Foto hinzufügen (Kamera, Fotos), Elemente verschieben; kein Einstellungs-Panel
 
@@ -110,6 +112,20 @@ Das **Board** als Kern von Erry: frei anordnen wie in Freeform, mit dem, was dor
 - Stresstest mit der echten Engine auf Mac und Windows, Alltagstest
 
 **Fertig, wenn:** Du ein echtes Uni-Projekt eine Woche lang auf dem Board bearbeitet hast, ohne Datenverlust und ohne Ruckeln.
+
+### Stresstest mit der echten Engine (Mac, 06.12.2026)
+
+Profil-Build, 60 Hz (Budget 16,7 ms), Fenster 1800 breit, Board-Fläche 1279 × 766 (Seitenleiste und Panel offen, Glas-Palette sichtbar). Stress-Board wie in Phase 0: 1000 Elemente, davon 300 Fotos 4000 × 3000 (JPEG) und 80 Planseiten A1, dazu Notizen, Texte, Formen. Starten im Ordner `app`: `flutter run --profile -d macos -t stresstest/stresstest.dart`. Die Testdaten (1,3 GB) liegen im App-Ordner unter `stress` und werden beim nächsten Lauf wiederverwendet.
+
+| Messung | Ziel | Phase 0 (Spike) | Echte Engine |
+|---|---|---|---|
+| Verschieben: Bilder im Budget | 95 % | 100 % (p95 1,9 ms) | 100 % (p95 3,7 ms, p99 4,5 ms) |
+| Zoomen 5 % bis 400 %: Bilder im Budget | 95 % | 100 % (p95 5,8 ms) | 100 % (p95 2,3 ms, p99 3,5 ms, einzelner Ausreißer 13,7 ms) |
+| Speicher | unter 1,5 GB | 236 MB | 252 MB (höchstens 309 MB) |
+| Board steht | unter 1 s | 0,06 s | 0,07 s |
+| PDF scharf nach Hineinzoomen (300 %) | unter 0,5 s | 0,08 s | 0,15 s |
+
+Auch p99 liegt unter 8,3 ms, reicht also für 120 Hz. Die echte Engine kostet beim Verschieben etwas mehr als der Spike (Schatten, Rahmen, Textstile, Auswahl-Schicht), bleibt aber weit im Budget. Offen: Windows und iPhone.
 
 ## Was du in Phase 2 tun musst
 
@@ -130,4 +146,4 @@ Das **Board** als Kern von Erry: frei anordnen wie in Freeform, mit dem, was dor
 | 7 Einstellungs-Panel | Panel rechts (280, Rahmen-Material, Haarlinie), Knopf in der Topbar blendet es ein und aus (auf diesem Gerät gemerkt), nicht auf dem iPhone. Abschnitte einklappbar: Text (Schrift aus sechs mitgelieferten: Inter, Newsreader, Jost, Syne, JetBrains Mono, Caveat; Größe, Gewicht 100–900 im Bereich der Schrift, Farbe, Zeilen- und Zeichenabstand, Ausrichtung, vertikal, Innenabstand), Füllung, Rahmen (Stärke, Linie/Strich/Punkt, Ecken, Farbe), Schatten und Deckkraft, Position/Größe/Drehung als Zahlen, Sperren. Farben aus der neuen Board-Palette (STIL.md, 9) oder als Hex. Mehrfachauswahl zeigt „gemischt“. Jede Änderung ist ein Rückgängig-Schritt; Text-Elemente wachsen mit. Gesperrtes lässt sich auswählen, aber nicht bewegen, löschen oder bearbeiten. „Als Standard festlegen“ für dieses Projekt oder alle Projekte: neue Tabelle `standards` (Schema 6, geprüfte Migration), jeder Wert einzeln im Sync; neue Elemente, Bilder und PDFs bekommen den Standard (Projekt vor App). Noch offen: Schriftwahl (welche Schriften Erry mitliefert, STIL.md, 14). Tests: Panel in der App (Farbe, Größe, Standard, Sperren, gemischt, ausblenden), Standards mit zwei Geräten. | 03.12.2026 |
 | 8 Feinschliff | Fertig. Werkzeugpalette in Gruppen mit Haarlinien, Hinweise beim Darüberfahren (Name und Taste), rechts die Zoom-Anzeige in Prozent mit Zoom-Menü. Kontextmenü per Rechtsklick auf Elementen (Text bearbeiten, Kopieren, Ausschneiden, Duplizieren, Nach vorne/hinten, Sperren/Entsperren, Papierkorb) und auf freier Fläche (Einfügen, Alles auswählen, Alles zeigen), jeweils mit den Kürzeln daneben. Menüs geben den Tastatur-Fokus danach ans Board zurück. Jede Board-Seite merkt sich auf diesem Gerät ihren Ausschnitt (Mitte und Zoom) und öffnet wieder dort; beim ersten Öffnen wie bisher „Alles zeigen“. Gefunden und behoben: Zahlenfelder ohne Einheit (Gewicht) saßen etwas zu hoch. Test: Rechtsklick, Sperren/Entsperren, Menü auf freier Fläche, Zoom-Menü, Ausschnitt nach Seitenwechsel wieder da. Langes Drücken fürs Menü auf dem iPhone folgt in Schritt 9. | 04.12.2026 |
 | 9 iPhone | | |
-| 10 Abschluss | | |
+| 10 Abschluss | Am Mac fertig, Alltagstest und Windows offen. **Vorschau:** Board-Seiten zeigen auf ihrer Karte in der Übersicht ein kleines Abbild, mit derselben Engine gezeichnet (eingepasst, 12 Rand, ohne Punktraster, Texte bei sehr kleinem Zoom als Balken). Nichts wird gespeichert oder synchronisiert, die Vorschau ist immer aktuell; leere Boards zeigen weiter das Symbol. Bilder und PDF-Seiten teilen sich für alle Vorschauen einen kleinen Speicher (32 bzw. 16 MB). **Suche:** Texte, Notizen sowie Namen von Bildern und PDFs zählen zum Inhalt ihrer Board-Seite (Formen nicht). Ein Treffer öffnet das Board, der Ausschnitt zeigt die Fundstelle. Schema 7: Such-Trigger auf den Elementen, nur bei Änderungen an Inhalt oder Papierkorb (Verschieben kostet nichts), Index beim Umstellen neu aufgebaut; alle Migrationspfade geprüft. Deine Datenbank ist umgestellt. **Stresstest mit der echten Engine** (`app/stresstest`, eigene Datenbank und eigener Ordner, siehe unten). | 06.12.2026 |
