@@ -166,7 +166,7 @@ Von dort ziehst du Karten auf ein Board in der Seitenleiste oder in eine offene 
 | Schritt | Ergebnis | Datum |
 |---|---|---|
 | 1 Datei-Karten | Neue Elementart „datei“: jede Datei, die kein Bild und kein PDF ist (Drag & Drop, ⌘V, Auswahl-Dialog ohne Typfilter), wird zur Karte mit Format, Name und Größe. Mac: Quick-Look-Vorschau über den Kanal „erry/bilder“ (Methode „vorschau“), aufgehoben in `<App-Ordner>/vorschauen`; Formate ohne Vorschau (z. B. DWG ohne Programm) zeigen das Kürzel. Doppelklick oder Kontextmenü „Öffnen“ öffnet eine schreibgeschützte Kopie im Standardprogramm (`<App-Ordner>/geoeffnet`). Tests: Format/Größe, Dateiname, Karte mit Panel und Menü. Offen: Drag & Drop und Öffnen nur im Test und mit Swift-Probe geprüft, nicht in der laufenden App durchgeklickt; Windows ohne Vorschau, ungeprüft | 07.12.2026 |
-| 2 Link-Karten | | |
+| 2 Link-Karten | Neue Elementart „link“: ⌘V mit einem kopierten Link (außer Errys eigener Kopie) und Hineinziehen aus dem Browser legen eine Link-Karte an. Titel, Beschreibung und Vorschaubild holt Erry selbst (Open Graph, ganze Seite durchsucht; YouTube über die eigene oEmbed-Schnittstelle von YouTube wegen der EU-Einwilligungsseite). Das Bild wird als Datei abgelegt und synchronisiert. Offline: Karte mit Adresse, beim nächsten Öffnen des Boards erneut versucht. Öffnen per ⌘-Klick, Doppelklick oder „Link öffnen“. Geprüft gegen ArchDaily, YouTube, Pinterest und example.com (ohne Bild). Offen: Hineinziehen aus Safari/Chrome nicht in der laufenden App durchgeklickt; Suche findet bisher nur die Adresse (Titel folgt in Schritt 6) | 07.12.2026 |
 | 3 Eingang | | |
 | 4 Text-Seiten | | |
 | 5 Drive-Browser | | |

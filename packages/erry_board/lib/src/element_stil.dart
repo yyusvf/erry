@@ -38,8 +38,22 @@ abstract final class ElementStil {
   /// Größe einer Datei in Bytes (Datei-Karten).
   static const bytes = 'bytes';
 
+  /// Link-Karten: Angaben der Seite (Open Graph) und ob sie geholt sind
+  /// (`fertig`; fehlt, wird es beim Öffnen des Boards erneut versucht).
+  static const titel = 'titel';
+  static const beschreibung = 'beschreibung';
+  static const linkStand = 'linkStand';
+
   /// Gehören zum Inhalt, nicht zum Aussehen: nie in Standards.
-  static const nurInhalt = {'seite', 'original', bytes, gesperrt};
+  static const nurInhalt = {
+    'seite',
+    'original',
+    bytes,
+    gesperrt,
+    titel,
+    beschreibung,
+    linkStand,
+  };
 
   static const keine = 'keine';
 
@@ -133,13 +147,28 @@ abstract final class ElementStil {
       _zahl(e, ecken) ??
       switch (e.art) {
         ElementArt.notiz => ErryBoard.notizRadius,
-        ElementArt.datei => ErryBoard.dateiEcken,
+        ElementArt.datei || ElementArt.link => ErryBoard.dateiEcken,
         _ => 0,
       };
 
   static bool schattenVon(BoardElement e) =>
       e.stil[schatten] as bool? ??
-      (e.art == ElementArt.notiz || e.art == ElementArt.datei);
+      (e.art == ElementArt.notiz ||
+          e.art == ElementArt.datei ||
+          e.art == ElementArt.link);
+
+  // ---- Link-Karten ----
+
+  /// Adresse kurz: Host ohne „www.“ („archdaily.com“); sonst der Inhalt.
+  static String adresseVon(BoardElement e) {
+    final u = Uri.tryParse(e.inhalt.trim());
+    final host = u?.host ?? '';
+    if (host.isEmpty) return e.inhalt.trim();
+    return host.startsWith('www.') ? host.substring(4) : host;
+  }
+
+  static String titelVon(BoardElement e) =>
+      (e.stil[titel] as String? ?? '').trim();
 
   // ---- Datei-Karten ----
 

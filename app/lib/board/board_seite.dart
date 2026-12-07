@@ -15,6 +15,7 @@ import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 import '../umgebung.dart';
 import 'bilder_holen.dart';
 import 'datei_dienst.dart';
+import 'link_angaben.dart';
 import 'einstellungen_panel.dart';
 import 'pdf_quelle.dart';
 
@@ -64,6 +65,12 @@ class _BoardSeiteState extends State<BoardSeite> {
     laden: _dateiDienst.vorschau,
     budget: 32 * 1024 * 1024,
   );
+
+  /// Link-Karten (PHASE-3.md, Schritt 2): Angaben der Seiten holen. In
+  /// Tests ohne Netz.
+  late final _linkHoler = LinkHoler();
+  final _linksLaufend = <String>{};
+  static final _ohneNetz = Platform.environment.containsKey('FLUTTER_TEST');
 
   StreamSubscription<List<BoardElement>>? _abo;
   bool _geladen = false;
@@ -129,6 +136,7 @@ class _BoardSeiteState extends State<BoardSeite> {
           _bearbeitenSobaldDa = null;
         }
       });
+      _linksVervollstaendigen(liste);
       if (!_geladen) {
         _geladen = true;
         WidgetsBinding.instance.addPostFrameCallback(
@@ -136,6 +144,56 @@ class _BoardSeiteState extends State<BoardSeite> {
         );
       }
     });
+  }
+
+  /// Holt Titel und Vorschaubild für Link-Karten, die noch keine haben
+  /// (neu oder bisher offline). Nicht rückgängig zu machen: Es ist kein
+  /// Schritt des Nutzers.
+  void _linksVervollstaendigen(List<BoardElement> liste) {
+    if (_ohneNetz) return;
+    for (final e in liste) {
+      if (e.art != ElementArt.link ||
+          e.stil[ElementStil.linkStand] == 'fertig' ||
+          !_linksLaufend.add(e.id)) {
+        continue;
+      }
+      unawaited(_linkHolen(e));
+    }
+  }
+
+  Future<void> _linkHolen(BoardElement e) async {
+    final link = LinkAngaben.linkAus(e.inhalt);
+    final a = link == null
+        ? const LinkAngaben()
+        : await _linkHoler.angaben(link);
+    // Nicht erreichbar: beim nächsten Öffnen des Boards erneut versuchen.
+    if (a == null || !mounted) return;
+    String? datei;
+    final bild = a.bild;
+    if (bild != null) {
+      final bytes = await _linkHoler.bild(bild);
+      final b = bytes == null
+          ? null
+          : await bildVorbereiten(
+              RohDatei(bytes, 'vorschau.${bildEndung(bytes)}'),
+            );
+      if (b != null) datei = await _daten.dateiAblegen(b.inhalt, b.endung);
+    }
+    final jetzt = _szene.element(e.id);
+    if (jetzt == null || !mounted) return;
+    String kurz(String s, int n) => s.length <= n ? s : '${s.substring(0, n)}…';
+    await _daten.boardAnwenden(
+      BoardOperation.aendern(
+        'Link-Vorschau',
+        [jetzt],
+        (_) => {
+          's.${ElementStil.titel}': kurz(a.titel, 300),
+          's.${ElementStil.beschreibung}': kurz(a.beschreibung, 600),
+          's.${ElementStil.linkStand}': 'fertig',
+          'datei': ?datei,
+        },
+      ),
+    );
   }
 
   /// Beim Öffnen: der zuletzt gesehene Ausschnitt; beim ersten Mal alles
@@ -171,6 +229,7 @@ class _BoardSeiteState extends State<BoardSeite> {
     _bilder.dispose();
     _pdfs.dispose();
     _vorschauen.dispose();
+    _linkHoler.schliessen();
     _pdfQuelle.schliessen();
     super.dispose();
   }
@@ -227,7 +286,11 @@ class _BoardSeiteState extends State<BoardSeite> {
   /// Legt Bilder und PDF-Seiten aufs Board, nebeneinander mittig um
   /// [mitte] (Board-Koordinaten; ohne: Mitte der Ansicht). Ein Schritt zum
   /// Rückgängigmachen. Gibt zurück, ob etwas hinzukam.
-  Future<bool> _dateienHinzufuegen(List<RohDatei> roh, {Offset? mitte}) async {
+  Future<bool> _dateienHinzufuegen(
+    List<RohDatei> roh, {
+    List<Uri> links = const [],
+    Offset? mitte,
+  }) async {
     final standardBild = await _daten.standardStil(
       ElementArt.bild,
       widget.projektId,
@@ -337,6 +400,31 @@ class _BoardSeiteState extends State<BoardSeite> {
         },
       ));
     }
+    // Links werden Link-Karten; Titel und Bild kommen danach aus dem Netz.
+    if (links.isNotEmpty) {
+      final standardLink = await _daten.standardStil(
+        ElementArt.link,
+        widget.projektId,
+      );
+      for (final l in links) {
+        const g = ErryBoard.linkGroesse;
+        stuecke.add((
+          g,
+          (x, y, reihenfolge) async => BoardElement(
+            id: neueId(),
+            seiteId: widget.seiteId,
+            art: ElementArt.link,
+            x: x,
+            y: y,
+            breite: g.width,
+            hoehe: g.height,
+            reihenfolge: reihenfolge,
+            inhalt: l.toString(),
+            stil: standardLink,
+          ),
+        ));
+      }
+    }
     if (stuecke.isEmpty || !mounted) return false;
     final box = context.findRenderObject() as RenderBox?;
     final ort =
@@ -361,6 +449,7 @@ class _BoardSeiteState extends State<BoardSeite> {
     setState(() => _werkzeug = Werkzeug.auswahl);
     final nurBilder = neu.every((e) => e.art == ElementArt.bild);
     final nurPdf = neu.every((e) => e.art == ElementArt.pdf);
+    final nurLinks = neu.every((e) => e.art == ElementArt.link);
     await _ausfuehren(
       BoardOperation.anlegen(
         neu,
@@ -369,6 +458,8 @@ class _BoardSeiteState extends State<BoardSeite> {
             ? (neu.length == 1 ? 'Bild hinzufügen' : 'Bilder hinzufügen')
             : nurPdf
             ? 'PDF hinzufügen'
+            : nurLinks
+            ? (neu.length == 1 ? 'Link hinzufügen' : 'Links hinzufügen')
             : 'Dateien hinzufügen',
       ),
     );
@@ -422,19 +513,35 @@ class _BoardSeiteState extends State<BoardSeite> {
   /// Board-Elementen (Erry schreibt beim Kopieren immer Text hinein).
   Future<bool> _systemEinfuegen() async {
     final roh = await dateienAusZwischenablage();
-    if (roh.isEmpty) return false;
-    return _dateienHinzufuegen(roh);
+    if (roh.isNotEmpty) return _dateienHinzufuegen(roh);
+    // Ein kopierter Link wird zur Link-Karte, außer es ist Errys eigene
+    // Kopie (dann fügt das Board die Elemente selbst ein).
+    final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+    if (text == null || text == _ansicht.currentState?.zuletztKopiert) {
+      return false;
+    }
+    final link = LinkAngaben.linkAus(text);
+    if (link == null) return false;
+    return _dateienHinzufuegen(const [], links: [link]);
   }
 
   Future<void> _abgelegt(PerformDropEvent e) async {
     final mitte = _kamera.bildZuWelt(e.position.local);
     final roh = <RohDatei>[];
+    final links = <Uri>[];
     for (final item in e.session.items) {
       final leser = item.dataReader;
       if (leser == null) continue;
-      if (await dateiAus(leser) case final b?) roh.add(b);
+      switch (await ablageAus(leser)) {
+        case final RohDatei d:
+          roh.add(d);
+        case final Uri u:
+          links.add(u);
+      }
     }
-    if (roh.isNotEmpty) await _dateienHinzufuegen(roh, mitte: mitte);
+    if (roh.isNotEmpty || links.isNotEmpty) {
+      await _dateienHinzufuegen(roh, links: links, mitte: mitte);
+    }
   }
 
   /// Bilder aus Finder, Explorer oder Browser hineinziehen. In Widget-Tests
@@ -457,6 +564,12 @@ class _BoardSeiteState extends State<BoardSeite> {
     // Läuft gerade ein Textfeld, hat der Klick es schon beendet (das Board
     // holt sich beim Drücken den Fokus).
     if (_bearbeitet != null) return;
+    final k = HardwareKeyboard.instance;
+    if (treffer?.art == ElementArt.link &&
+        (Platform.isMacOS ? k.isMetaPressed : k.isControlPressed)) {
+      unawaited(_linkOeffnen(treffer!));
+      return;
+    }
     if (_werkzeug != Werkzeug.auswahl) {
       unawaited(_anlegen(_werkzeug.standard(welt)));
     }
@@ -465,6 +578,8 @@ class _BoardSeiteState extends State<BoardSeite> {
   void _doppelTippen(Offset welt, BoardElement? treffer) {
     if (treffer?.art == ElementArt.datei) {
       unawaited(_dateiOeffnen(treffer!));
+    } else if (treffer?.art == ElementArt.link) {
+      unawaited(_linkOeffnen(treffer!));
     } else if (treffer != null &&
         ElementStil.hatText(treffer) &&
         !ElementStil.gesperrtVon(treffer)) {
@@ -474,6 +589,11 @@ class _BoardSeiteState extends State<BoardSeite> {
       setState(() => _werkzeug = Werkzeug.text);
       unawaited(_anlegen(Werkzeug.text.standard(welt)));
     }
+  }
+
+  Future<void> _linkOeffnen(BoardElement e) async {
+    final link = LinkAngaben.linkAus(e.inhalt);
+    if (link != null) await _dateiDienst.linkOeffnen(link);
   }
 
   Future<void> _dateiOeffnen(BoardElement e) async {
@@ -594,6 +714,12 @@ class _BoardSeiteState extends State<BoardSeite> {
         MenueEintrag(
           'Öffnen',
           () => unawaited(_dateiOeffnen(einzeln!)),
+          icon: LucideIcons300.externalLink,
+        ),
+      if (einzeln?.art == ElementArt.link)
+        MenueEintrag(
+          'Link öffnen',
+          () => unawaited(_linkOeffnen(einzeln!)),
           icon: LucideIcons300.externalLink,
         ),
       if (einzeln != null && ElementStil.hatText(einzeln) && !gesperrt)

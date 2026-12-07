@@ -84,6 +84,24 @@ class DateiDienst {
     }
   }
 
+  /// Öffnet einen Web-Link im Standardbrowser (Link-Karten, PHASE-3.md,
+  /// Schritt 2). Nur http und https.
+  Future<bool> linkOeffnen(Uri link) async {
+    if (!(link.isScheme('http') || link.isScheme('https'))) return false;
+    try {
+      if (Platform.isWindows) {
+        final r = await Process.run('rundll32', [
+          'url.dll,FileProtocolHandler',
+          link.toString(),
+        ]);
+        return r.exitCode == 0;
+      }
+      return await _kanal.invokeMethod<bool>('link', link.toString()) ?? false;
+    } on Object {
+      return false;
+    }
+  }
+
   /// Dateiname zum Öffnen: der gespeicherte Name ohne Pfadzeichen, mit der
   /// Endung der abgelegten Datei.
   @visibleForTesting

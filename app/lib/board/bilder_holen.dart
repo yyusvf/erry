@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:super_clipboard/super_clipboard.dart';
 
+import 'link_angaben.dart';
+
 /// Eine Datei, wie sie von außen kommt: Bytes und Dateiname.
 @immutable
 class RohDatei {
@@ -61,12 +63,28 @@ const _formate = <(SimpleFileFormat, String)>[
   (Formats.bmp, 'bmp'),
 ];
 
-/// Was Drag & Drop annehmen soll: Bilder, PDFs und beliebige Dateien
-/// (PHASE-3.md, Schritt 1).
+/// Was Drag & Drop annehmen soll: Bilder, PDFs, beliebige Dateien
+/// (PHASE-3.md, Schritt 1) und Links aus dem Browser (Schritt 2).
 final List<DataFormat> dateiFormate = [
   for (final (f, _) in _formate) f,
   Formats.fileUri,
+  Formats.uri,
 ];
+
+/// Was ein abgelegtes Element bringt: ein Bild oder PDF ([RohDatei]),
+/// sonst einen Web-Link ([Uri]), sonst eine andere Datei ([RohDatei]).
+Future<Object?> ablageAus(DataReader leser) async {
+  final bekannt = await _bekannteDateiAus(leser);
+  if (bekannt != null) return bekannt;
+  if (leser.canProvide(Formats.uri)) {
+    final benannt = await _wert(leser, Formats.uri);
+    final link = benannt == null
+        ? null
+        : LinkAngaben.linkAus(benannt.uri.toString());
+    if (link != null) return link;
+  }
+  return dateiAus(leser);
+}
 
 /// Liest die Datei eines Eintrags der Zwischenablage oder eines abgelegten
 /// Elements (Finder, Explorer, Browser): erst Bilder und PDFs, dann jede
@@ -211,4 +229,19 @@ Future<(int, int)?> _masse(Uint8List inhalt) async {
   } on Object {
     return null;
   }
+}
+
+/// Endung eines Bildes nach seinen ersten Bytes (Vorschaubilder aus dem
+/// Netz haben oft keine oder eine falsche); im Zweifel „jpg“.
+String bildEndung(Uint8List b) {
+  bool beginnt(List<int> k, [int ab = 0]) =>
+      b.length >= ab + k.length &&
+      [for (var i = 0; i < k.length; i++) b[ab + i] == k[i]].every((x) => x);
+  if (beginnt(const [0x89, 0x50, 0x4E, 0x47])) return 'png';
+  if (beginnt(const [0x47, 0x49, 0x46])) return 'gif';
+  if (beginnt(const [0x52, 0x49, 0x46, 0x46]) &&
+      beginnt(const [0x57, 0x45, 0x42, 0x50], 8)) {
+    return 'webp';
+  }
+  return 'jpg';
 }

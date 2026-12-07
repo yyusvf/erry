@@ -168,7 +168,8 @@ class BoardMaler extends CustomPainter {
         fuellung != null ||
         e.art == ElementArt.bild ||
         e.art == ElementArt.pdf ||
-        e.art == ElementArt.datei;
+        e.art == ElementArt.datei ||
+        e.art == ElementArt.link;
 
     // Schatten ohne Weichzeichner (günstig bei vielen Elementen).
     if (ElementStil.schattenVon(e)) {
@@ -193,6 +194,8 @@ class BoardMaler extends CustomPainter {
         _textInhalt(c, e, z);
       case ElementArt.datei:
         _datei(c, e, z, umriss);
+      case ElementArt.link:
+        _link(c, e, z, umriss);
       case ElementArt.form:
         break;
     }
@@ -422,6 +425,88 @@ class BoardMaler extends CustomPainter {
       name.paint(c, Offset(textLinks, y));
       y += name.height;
       zweite?.paint(c, Offset(textLinks, y));
+    }
+    c.restore();
+    _karteRand(c, umriss, z);
+  }
+
+  /// Link-Karte (STIL.md, 9): oben das Vorschaubild der Seite (füllend
+  /// beschnitten) oder die Adresse, unten Titel und Adresse.
+  void _link(Canvas c, BoardElement e, double z, Path umriss) {
+    final r = e.rechteck;
+    c
+      ..drawPath(umriss, Paint()..color = farben.karte)
+      ..save()
+      ..clipPath(umriss);
+    final leiste = math.min(ErryBoard.linkLeiste, r.height * 0.6);
+    final oben = Rect.fromLTRB(r.left, r.top, r.right, r.bottom - leiste);
+    c.drawRect(oben, Paint()..color = farben.hover);
+    if (z * r.width < 40) {
+      c.restore();
+      _karteRand(c, umriss, z);
+      return;
+    }
+    final adresse = ElementStil.adresseVon(e);
+    final titel = ElementStil.titelVon(e);
+    final datei = e.datei;
+    final pixel = math.max(oben.width, oben.height) * z * pixelDichte;
+    final b = datei == null || oben.isEmpty ? null : bilder?.bild(datei, pixel);
+    if (b != null) {
+      // Füllend: die kürzere Seite passt, der Rest wird mittig beschnitten.
+      final f = math.max(oben.width / b.width, oben.height / b.height);
+      final w = oben.width / f;
+      final h = oben.height / f;
+      c.drawImageRect(
+        b,
+        Rect.fromLTWH((b.width - w) / 2, (b.height - h) / 2, w, h),
+        oben,
+        Paint()
+          ..filterQuality = FilterQuality.medium
+          ..isAntiAlias = true,
+      );
+    } else if (!oben.isEmpty) {
+      final innen = oben.deflate(ErryBoard.dateiRand);
+      final tp = texte.holen(
+        adresse,
+        ErryText.oberflaecheAktiv.copyWith(
+          fontSize: ErryBoard.linkAdresse,
+          color: farben.text3,
+        ),
+        math.max(innen.width, 1),
+        ausrichtung: TextAlign.center,
+        zeilen: 1,
+      );
+      tp.paint(c, Offset(innen.left, innen.center.dy - tp.height / 2));
+    }
+    final unten = Rect.fromLTRB(r.left, r.bottom - leiste, r.right, r.bottom);
+    c.drawLine(
+      unten.topLeft,
+      unten.topRight,
+      Paint()
+        ..color = farben.linie
+        ..strokeWidth = 1 / z,
+    );
+    final innen = unten.deflate(ErryBoard.dateiRand);
+    if (innen.width > 10) {
+      final kopf = texte.holen(
+        titel.isEmpty ? e.inhalt.trim() : titel,
+        ErryText.oberflaecheAktiv.copyWith(color: farben.text1),
+        innen.width,
+        zeilen: 2,
+      );
+      final fuss = titel.isEmpty
+          ? null
+          : texte.holen(
+              adresse,
+              ErryText.klein.copyWith(color: farben.text3),
+              innen.width,
+              zeilen: 1,
+            );
+      final hoehe = kopf.height + (fuss?.height ?? 0);
+      var y = innen.center.dy - hoehe / 2;
+      kopf.paint(c, Offset(innen.left, y));
+      y += kopf.height;
+      fuss?.paint(c, Offset(innen.left, y));
     }
     c.restore();
     _karteRand(c, umriss, z);

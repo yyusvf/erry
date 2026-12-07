@@ -143,6 +143,7 @@ final class ErryKalender {
 /// - „vorschau“: Quick-Look-Vorschau einer Datei als PNG (PHASE-3.md,
 ///   Schritt 1); {pfad, groesse} rein, sonst nil.
 /// - „oeffnen“: Datei im Standardprogramm öffnen; Pfad rein, Erfolg raus.
+/// - „link“: Web-Link im Browser öffnen (nur http und https).
 final class ErryBilder {
   private let kanal: FlutterMethodChannel
 
@@ -179,6 +180,14 @@ final class ErryBilder {
           return
         }
         antwort(NSWorkspace.shared.open(URL(fileURLWithPath: pfad)))
+      case "link":
+        guard let text = aufruf.arguments as? String,
+              let url = URL(string: text),
+              url.scheme == "http" || url.scheme == "https" else {
+          antwort(false)
+          return
+        }
+        antwort(NSWorkspace.shared.open(url))
       default:
         antwort(FlutterMethodNotImplemented)
       }

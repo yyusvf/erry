@@ -202,6 +202,12 @@ abstract final class ErryBoard {
   static const double dateiRand = 12;
   static const double dateiFormat = 28;
 
+  /// Link-Karten (STIL.md, 9): Größe, Leiste unten (Titel zweizeilig und
+  /// Adresse), Adresse groß ohne Vorschaubild. Ecken, Rand wie Datei-Karten.
+  static const Size linkGroesse = Size(280, 240);
+  static const double linkLeiste = 72;
+  static const double linkAdresse = 20;
+
   /// Auswahl (STIL.md, 9): Rahmen, Saum, Griffe, Drehgriff.
   static const double auswahlRahmen = 1.25;
   static const double auswahlSaum = 2;

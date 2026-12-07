@@ -77,6 +77,7 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
     'bild': 'Bild',
     'pdf': 'PDF-Seite',
     'datei': 'Datei',
+    'link': 'Link',
   };
 
   String get _titel {

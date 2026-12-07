@@ -197,6 +197,12 @@ class BoardAnsichtState extends State<BoardAnsicht>
     widget.auswahl!.setzen(neu);
   }
 
+  /// Der Text, den das Board zuletzt beim Kopieren in die Zwischenablage
+  /// des Systems geschrieben hat. So erkennt ⌘V, ob dort noch Errys eigene
+  /// Kopie liegt (z. B. eine Link-Karte) oder etwas von außen.
+  String? get zuletztKopiert => _zuletztKopiert;
+  String? _zuletztKopiert;
+
   void kopieren({bool ausschneiden = false}) {
     if (_ids.isEmpty) return;
     _ablage = [
@@ -215,6 +221,7 @@ class BoardAnsichtState extends State<BoardAnsicht>
         .join('\n\n');
     // Immer schreiben, auch leer: Sonst läge beim nächsten ⌘V noch ein
     // früher kopiertes Bild aus einem anderen Programm darin.
+    _zuletztKopiert = text;
     unawaited(Clipboard.setData(ClipboardData(text: text)));
     if (ausschneiden) loeschen();
   }
