@@ -45,6 +45,14 @@ class DriveVoll implements DriveFehler {
       'wieder Platz ist.';
 }
 
+/// Die Datei gibt es nicht (mehr) oder sie ist nicht mehr zugänglich.
+class DriveNichtGefunden implements DriveFehler {
+  const DriveNichtGefunden();
+
+  @override
+  String get meldung => 'Die Datei ist in Google Drive nicht mehr zu finden.';
+}
+
 class DriveSonstiges implements DriveFehler {
   const DriveSonstiges(this.ursache);
 
@@ -68,6 +76,7 @@ Future<T> driveAufruf<T>(Future<T> Function() f) async {
     throw const AnmeldungAbgelaufen();
   } on drive.DetailedApiRequestError catch (e) {
     if (e.status == 401) throw const AnmeldungAbgelaufen();
+    if (e.status == 404) throw const DriveNichtGefunden();
     final grund = e.errors.map((x) => x.reason).join(',');
     if (e.status == 403 && grund.contains('storageQuotaExceeded')) {
       throw const DriveVoll();

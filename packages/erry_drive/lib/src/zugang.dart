@@ -73,6 +73,9 @@ class GoogleZugang {
   ClientId get _desktopId =>
       ClientId(projekt.desktopClientId, projekt.desktopClientSecret);
 
+  /// Angemeldeter Zugang (z. B. für Vorschaubilder von Google).
+  http.Client? get client => _client;
+
   /// Drive-Zugriff, nur wenn angemeldet.
   drive.DriveApi? get driveApi =>
       _client == null ? null : drive.DriveApi(_client!);

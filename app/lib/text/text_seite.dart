@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 
 import 'package:erry_core/erry_core.dart';
 import 'package:erry_data/erry_data.dart';
+import 'package:erry_drive/erry_drive.dart';
 import 'package:erry_ui/erry_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -15,6 +16,8 @@ import '../board/datei_dienst.dart';
 import '../board/link_angaben.dart';
 import '../board/link_laden.dart';
 import '../board/pdf_quelle.dart';
+import '../drive/drive_dialog.dart';
+import '../umgebung.dart';
 import 'editor.dart';
 import 'medien.dart';
 import 'text_stil.dart';
@@ -345,6 +348,12 @@ class _TextSeiteState extends State<TextSeite> {
         icon: LucideIcons300.paperclip,
         trennerDavor: true,
       ),
+      if (_driveBrowser != null)
+        MenueEintrag(
+          'Aus Google Drive …',
+          () => unawaited(_ausDrive()),
+          icon: LucideIcons300.cloud,
+        ),
     ]);
   }
 
@@ -549,6 +558,24 @@ class _TextSeiteState extends State<TextSeite> {
     e.execute(anfragen);
     _fokus.requestFocus();
     _linksLaden();
+  }
+
+  /// Drive-Browser, wenn mit Google angemeldet (in Tests ohne Umgebung
+  /// nie).
+  DriveBrowser? get _driveBrowser =>
+      context.getInheritedWidgetOfExactType<Umgebung>()?.dienste.driveBrowser;
+
+  /// Aus dem Drive importieren (Verknüpfen gibt es nur auf Boards).
+  Future<void> _ausDrive() async {
+    final browser = _driveBrowser;
+    if (browser == null) return;
+    final r = await driveBrowserZeigen(context, browser, verknuepfen: false);
+    if (r == null || !mounted) return;
+    _einsetzen(
+      await _bloecke([
+        for (final d in r.dateien) RohDatei(d.inhalt, d.eintrag.dateiname),
+      ]),
+    );
   }
 
   Future<void> _dateienWaehlen() async {

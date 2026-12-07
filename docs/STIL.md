@@ -116,6 +116,7 @@ Schatten sind als x/y/Unschärfe angegeben.
 
 | Radius | Wert | Für |
 |---|---|---|
+| `r-xs` | 4 | Kleine Vorschaubilder in Listen (Drive-Browser) |
 | `r-s` | 8 | Chips, kleine Knöpfe, Tabs, Listeneinträge |
 | `r-m` | 10 | Eingabefelder, Werkzeugknöpfe, Menüeinträge |
 | `r-l` | 14 | Panels, Werkzeugpalette, Menüs |
@@ -139,6 +140,7 @@ Board-Elemente folgen nicht diesen Radien, sondern den Board-Standards (KONZEPT.
 | Eingangs-Spalte | 240 breit, links neben der offenen Seite |
 | Karten (Übersicht, Eingang) | 220 breit, Vorschau 220 × 140 |
 | Dialog | 360 breit (Standard) |
+| Drive-Browser | Dialog 560 breit, Liste 360 hoch, Zeilen 36 hoch mit Vorschau 24 × 24 (Radius `r-xs`, Bilder füllend, sonst Symbol in `text-3`); Name Oberfläche `text-1`, Größe und Datum Klein `text-3` rechts; gewählte Zeilen in `markierung`, Radius `r-s` |
 | Schnellsuche (⌘K) | 560 breit, oben bei 18 % der Fensterhöhe, Glas stark mit Schleier wie ein Dialog, höchstens 8 Treffer sichtbar |
 
 ---

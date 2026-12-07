@@ -4,6 +4,9 @@ import 'theme.dart';
 
 /// Radien aus docs/STIL.md, Abschnitt 6.
 abstract final class ErryRadius {
+  /// Kleine Vorschaubilder in Listen (Drive-Browser).
+  static const double xs = 4;
+
   /// Chips, kleine Knöpfe, Tabs, Listeneinträge.
   static const double s = 8;
 
@@ -64,6 +67,13 @@ abstract final class ErrySize {
   /// Deckkraft einer Karte, während sie gezogen wird.
   static const double ziehenDeckkraft = 0.8;
   static const double dialog = 360;
+
+  /// Drive-Browser (PHASE-3.md, Schritt 5): Breite, Höhe der Liste,
+  /// Zeilenhöhe und Vorschau in der Zeile.
+  static const double driveBrowser = 560;
+  static const double driveListe = 360;
+  static const double driveZeile = 36;
+  static const double driveVorschau = 24;
 
   /// Schnellsuche (⌘K): Breite und Lage (Anteil der Fensterhöhe).
   static const double schnellsuche = 560;

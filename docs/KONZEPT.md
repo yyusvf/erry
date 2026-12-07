@@ -424,3 +424,6 @@ Ausführlicher Plan: [PHASE-2.md](PHASE-2.md).
 | 07.12.2026 | Bilder, Links und Dateien in Text-Seiten als eigene Blöcke (ganze Zeile), nicht im Fließtext | lesbar wie in Notizen, einfach zu synchronisieren; ältere Apps zeigen den Namen als Absatz |
 | 07.12.2026 | Einfügen in Text-Seiten über das Kontextmenü statt eines „/“-Menüs | ein Weg weniger zu lernen; Rechtsklick kennt man vom Board |
 | 07.12.2026 | ⌘V in Text-Seiten: Text hat Vorrang, außer bei kopierten Dateien | Word und Pages legen kopiertem Text ein Bild bei, das sonst statt des Textes eingefügt würde |
+| 07.12.2026 | Verknüpfen nur auf Boards; Eingang und Text-Seiten importieren aus dem Drive | Arbeitsdateien gehören aufs Board; im Text und Eingang reicht eine Kopie, das hält beides einfach |
+| 07.12.2026 | Verknüpfte Drive-Dateien sind immer Datei-Karten, auch Bilder und PDFs | das Drive-Zeichen und „im Programm öffnen“ gibt es nur dort; wer ein Bild zeigen will, importiert es |
+| 07.12.2026 | Verknüpfte Dateien werden alle 3 Minuten geprüft (solange das Board offen ist) | erfüllt „nach spätestens fünf Minuten aktuell“ mit Luft für eine langsame Verbindung |

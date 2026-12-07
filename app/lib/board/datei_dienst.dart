@@ -56,7 +56,9 @@ class DateiDienst {
   /// schreibgeschützte Kopie mit dem ursprünglichen Namen: Änderungen dort
   /// gingen sonst still verloren, weil Erry die Datei nach Inhalt ablegt.
   /// Gibt zurück, ob es geklappt hat.
+  /// Verknüpfte Drive-Dateien öffnen dagegen das Original ([driveOeffnen]).
   Future<bool> oeffnen(BoardElement e) {
+    if (ElementStil.verknuepft(e)) return driveOeffnen(e);
     final datei = e.datei;
     if (datei == null) return Future.value(false);
     return dateiOeffnen(datei, anzeigeName(e));
@@ -105,6 +107,37 @@ class DateiDienst {
     } on Object {
       return false;
     }
+  }
+
+  /// Öffnet eine verknüpfte Drive-Datei (PHASE-3.md, Schritt 5): mit
+  /// Google Drive für Desktop die echte Datei, sonst im Browser. Nie eine
+  /// heruntergeladene Kopie, sonst kämen Änderungen nicht im Drive an.
+  Future<bool> driveOeffnen(BoardElement e) async {
+    final pfad = e.stil[ElementStil.drivePfad] as String?;
+    if (pfad != null && !pfad.contains('..')) {
+      try {
+        if (Platform.isWindows) {
+          // Drive für Desktop hängt sich als eigenes Laufwerk ein.
+          for (final l in 'GHIJKLMNOPQRSTUVWXYZDEF'.split('')) {
+            for (final ablage in ['Meine Ablage', 'My Drive']) {
+              final f = File('$l:\\$ablage\\${pfad.replaceAll('/', '\\')}');
+              if (f.existsSync()) {
+                final r = await Process.run('explorer.exe', [f.path]);
+                return r.exitCode <= 1;
+              }
+            }
+          }
+        } else if (await _kanal.invokeMethod<bool>('driveOeffnen', pfad) ??
+            false) {
+          return true;
+        }
+      } on Object {
+        // Weiter mit dem Browser.
+      }
+    }
+    final link = Uri.tryParse(e.stil[ElementStil.driveLink] as String? ?? '');
+    if (link == null) return false;
+    return linkOeffnen(link);
   }
 
   /// Dateiname zum Öffnen: der gespeicherte Name ohne Pfadzeichen, mit der

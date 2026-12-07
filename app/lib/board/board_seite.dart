@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:erry_board/erry_board.dart';
 import 'package:erry_core/erry_core.dart';
 import 'package:erry_data/erry_data.dart';
+import 'package:erry_drive/erry_drive.dart';
 import 'package:erry_ui/erry_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -13,6 +14,8 @@ import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 
 import '../umgebung.dart';
+import '../drive/drive_dialog.dart';
+import '../eingang/eingang_karte.dart' show endungVon;
 import 'bilder_holen.dart';
 import 'datei_dienst.dart';
 import 'link_angaben.dart';
@@ -88,6 +91,13 @@ class _BoardSeiteState extends State<BoardSeite> {
   /// Board-Punkt in der Mitte und Zoom.
   String get _ansichtSchluessel => 'ansicht.${widget.seiteId}';
   Timer? _ansichtMerken;
+
+  /// Verknüpfte Drive-Dateien regelmäßig auf neue Stände prüfen
+  /// (PHASE-3.md, Schritt 5).
+  Timer? _driveTakt;
+  bool _drivePrueft = false;
+  List<BoardElement> _alle = const [];
+  static const _driveAbstand = Duration(minutes: 3);
   bool _ansichtBereit = false;
 
   /// Zuletzt gemessene Größe (beim Schließen ist das Board schon weg).
@@ -136,8 +146,14 @@ class _BoardSeiteState extends State<BoardSeite> {
         }
       });
       _linksVervollstaendigen(liste);
+      _alle = liste;
       if (!_geladen) {
         _geladen = true;
+        unawaited(_driveAktualisieren());
+        _driveTakt = Timer.periodic(
+          _driveAbstand,
+          (_) => unawaited(_driveAktualisieren()),
+        );
         WidgetsBinding.instance.addPostFrameCallback(
           (_) => unawaited(_startAnsicht()),
         );
@@ -156,6 +172,62 @@ class _BoardSeiteState extends State<BoardSeite> {
         continue;
       }
       unawaited(_linkHolen(e));
+    }
+  }
+
+  /// Holt neue Stände verknüpfter Drive-Dateien (beim Öffnen und alle paar
+  /// Minuten). Kein Schritt des Nutzers, darum nicht rückgängig zu machen.
+  /// Ohne Anmeldung oder offline passiert nichts.
+  Future<void> _driveAktualisieren() async {
+    final browser = Umgebung.dienste_(context).driveBrowser;
+    if (browser == null || _drivePrueft) return;
+    _drivePrueft = true;
+    try {
+      for (final e in _alle.where(ElementStil.verknuepft)) {
+        final id = e.stil[ElementStil.driveId]! as String;
+        final stand = await browser.stand(id);
+        if (stand == null || !mounted) continue;
+        if (stand.version == e.stil[ElementStil.driveStand]) continue;
+        final inhalt = await browser.inhalt(stand);
+        final datei = await _daten.dateiAblegen(
+          inhalt,
+          endungVon(stand.dateiname),
+        );
+        final jetzt = _szene.element(e.id);
+        if (jetzt == null || !mounted) continue;
+        await _daten.boardAnwenden(
+          BoardOperation.aendern(
+            'Drive-Stand',
+            [jetzt],
+            (_) => {
+              'datei': datei,
+              'inhalt': stand.dateiname,
+              's.${ElementStil.driveStand}': stand.version,
+              's.${ElementStil.bytes}': inhalt.length,
+              if (stand.link != null) 's.${ElementStil.driveLink}': stand.link,
+            },
+          ),
+        );
+      }
+    } on DriveFehler {
+      // Offline oder abgemeldet: beim nächsten Mal wieder.
+    } finally {
+      _drivePrueft = false;
+    }
+  }
+
+  /// „Aus Google Drive“ (Palette): importieren oder verknüpfen.
+  Future<void> _ausDrive() async {
+    final browser = Umgebung.dienste_(context).driveBrowser;
+    if (browser == null) return;
+    final r = await driveBrowserZeigen(context, browser);
+    if (r == null || !mounted) return;
+    if (r.verknuepft) {
+      await _dateienHinzufuegen(const [], verknuepft: r.dateien);
+    } else {
+      await _dateienHinzufuegen([
+        for (final d in r.dateien) RohDatei(d.inhalt, d.eintrag.dateiname),
+      ]);
     }
   }
 
@@ -203,6 +275,7 @@ class _BoardSeiteState extends State<BoardSeite> {
     _pdfs.dispose();
     _vorschauen.dispose();
     _linkLader.schliessen();
+    _driveTakt?.cancel();
     _pdfQuelle.schliessen();
     super.dispose();
   }
@@ -264,6 +337,7 @@ class _BoardSeiteState extends State<BoardSeite> {
   Future<bool> _dateienHinzufuegen(
     List<RohDatei> roh, {
     List<Uri> links = const [],
+    List<DriveDatei> verknuepft = const [],
     Offset? mitte,
     EingangEintrag? eingang,
   }) async {
@@ -376,6 +450,34 @@ class _BoardSeiteState extends State<BoardSeite> {
         },
       ));
     }
+    // Verknüpfte Drive-Dateien: immer Datei-Karten mit Drive-Zeichen.
+    for (final d in verknuepft) {
+      const g = ErryBoard.dateiGroesse;
+      final e = d.eintrag;
+      stuecke.add((
+        g,
+        (x, y, reihenfolge) async => BoardElement(
+          id: neueId(),
+          seiteId: widget.seiteId,
+          art: ElementArt.datei,
+          x: x,
+          y: y,
+          breite: g.width,
+          hoehe: g.height,
+          reihenfolge: reihenfolge,
+          inhalt: e.dateiname,
+          datei: await _daten.dateiAblegen(d.inhalt, endungVon(e.dateiname)),
+          stil: {
+            ...standardDatei,
+            ElementStil.bytes: d.inhalt.length,
+            ElementStil.driveId: e.id,
+            ElementStil.driveStand: ?e.version,
+            ElementStil.drivePfad: ?d.pfad,
+            ElementStil.driveLink: ?e.link,
+          },
+        ),
+      ));
+    }
     // Links werden Link-Karten; Titel und Bild kommen danach aus dem Netz.
     if (links.isNotEmpty) {
       final standardLink = await _daten.standardStil(
@@ -446,6 +548,8 @@ class _BoardSeiteState extends State<BoardSeite> {
           ? 'PDF hinzufügen'
           : nurLinks
           ? (neu.length == 1 ? 'Link hinzufügen' : 'Links hinzufügen')
+          : verknuepft.isNotEmpty
+          ? 'Verknüpfen'
           : 'Dateien hinzufügen',
     );
     await _ausfuehren(
@@ -1033,6 +1137,9 @@ class _BoardSeiteState extends State<BoardSeite> {
                 aktiv: _werkzeug,
                 onWahl: werkzeug,
                 onBild: () => unawaited(_bildAuswaehlen()),
+                onDrive: Umgebung.dienste_(context).angemeldet
+                    ? () => unawaited(_ausDrive())
+                    : null,
                 kamera: _kamera,
                 onZoom: _zoomMenue,
               ),
@@ -1051,6 +1158,7 @@ class _Palette extends StatelessWidget {
     required this.aktiv,
     required this.onWahl,
     required this.onBild,
+    required this.onDrive,
     required this.kamera,
     required this.onZoom,
   });
@@ -1058,6 +1166,9 @@ class _Palette extends StatelessWidget {
   final Werkzeug aktiv;
   final ValueChanged<Werkzeug> onWahl;
   final VoidCallback onBild;
+
+  /// Null ohne Google-Anmeldung: Knopf ausgegraut.
+  final VoidCallback? onDrive;
   final Kamera kamera;
   final ValueChanged<Offset> onZoom;
 
@@ -1106,6 +1217,18 @@ class _Palette extends StatelessWidget {
             const _Trenner(),
           ],
           _knopf(LucideIcons300.image, 'Bild', 'B', onBild),
+          ErryHinweis(
+            text: onDrive == null
+                ? 'Aus Google Drive (erst in den Einstellungen anmelden)'
+                : 'Aus Google Drive',
+            child: ErryKnopf(
+              icon: LucideIcons300.cloud,
+              breite: ErrySize.werkzeugknopf.width,
+              hoehe: ErrySize.werkzeugknopf.height,
+              hinweis: 'Aus Google Drive',
+              onTap: onDrive,
+            ),
+          ),
           const _Trenner(),
           ListenableBuilder(
             listenable: kamera,

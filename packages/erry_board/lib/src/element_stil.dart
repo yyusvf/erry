@@ -44,6 +44,14 @@ abstract final class ElementStil {
   static const beschreibung = 'beschreibung';
   static const linkStand = 'linkStand';
 
+  /// Verknüpfte Drive-Dateien (PHASE-3.md, Schritt 5): Datei im Drive,
+  /// deren Stand (Version), Pfad in „Meine Ablage“ (zum Öffnen über Google
+  /// Drive für Desktop) und Adresse im Browser.
+  static const driveId = 'driveId';
+  static const driveStand = 'driveStand';
+  static const drivePfad = 'drivePfad';
+  static const driveLink = 'driveLink';
+
   /// Gehören zum Inhalt, nicht zum Aussehen: nie in Standards.
   static const nurInhalt = {
     'seite',
@@ -53,6 +61,10 @@ abstract final class ElementStil {
     titel,
     beschreibung,
     linkStand,
+    driveId,
+    driveStand,
+    drivePfad,
+    driveLink,
   };
 
   static const keine = 'keine';
@@ -181,9 +193,22 @@ abstract final class ElementStil {
   }
 
   /// Dateigröße lesbar: „840 KB“, „2,4 MB“; leer, wenn unbekannt.
+  static bool verknuepft(BoardElement e) => e.stil[driveId] is String;
+
+  /// Zweite Zeile einer Datei-Karte: Größe, bei verknüpften „Drive ↗“.
+  static String dateiZeileVon(BoardElement e) => [
+    groesseVon(e),
+    if (verknuepft(e)) 'Drive ↗',
+  ].where((t) => t.isNotEmpty).join(' · ');
+
   static String groesseVon(BoardElement e) {
     final b = (e.stil[bytes] as num?)?.toDouble();
-    if (b == null) return '';
+    return b == null ? '' : groesseText(b);
+  }
+
+  /// „2,4 MB“.
+  static String groesseText(num bytes) {
+    final b = bytes.toDouble();
     String zahl(double v) =>
         (v < 10 ? v.toStringAsFixed(1) : v.round().toString()).replaceAll(
           '.',

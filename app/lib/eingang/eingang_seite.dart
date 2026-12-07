@@ -13,6 +13,7 @@ import '../board/bilder_holen.dart';
 import '../board/link_angaben.dart';
 import '../board/link_laden.dart';
 import '../seiten/gemeinsam.dart';
+import '../drive/drive_dialog.dart';
 import '../umgebung.dart';
 import 'eingang_karte.dart';
 
@@ -147,6 +148,21 @@ class _EingangSeiteState extends State<EingangSeite> {
     await insEingang(daten, dateien: roh);
   }
 
+  /// Aus dem Drive importieren (Verknüpfen gibt es nur auf Boards).
+  Future<void> _ausDrive() async {
+    final daten = Umgebung.daten(context);
+    final browser = Umgebung.dienste_(context).driveBrowser;
+    if (browser == null) return;
+    final r = await driveBrowserZeigen(context, browser, verknuepfen: false);
+    if (r == null) return;
+    await insEingang(
+      daten,
+      dateien: [
+        for (final d in r.dateien) RohDatei(d.inhalt, d.eintrag.dateiname),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final daten = Umgebung.daten(context);
@@ -187,6 +203,13 @@ class _EingangSeiteState extends State<EingangSeite> {
                         style: ErryText.oberflaeche.copyWith(color: c.text3),
                       ),
                     const SizedBox(width: ErrySpace.x3),
+                    ErryKnopf(
+                      icon: LucideIcons300.cloud,
+                      hinweis: 'Aus Google Drive',
+                      onTap: Umgebung.dienste_(context).angemeldet
+                          ? () => unawaited(_ausDrive())
+                          : null,
+                    ),
                     ErryKnopf(
                       icon: LucideIcons300.plus,
                       hinweis: 'Dateien hinzufügen',

@@ -188,6 +188,15 @@ final class ErryBilder {
           return
         }
         antwort(NSWorkspace.shared.open(url))
+      case "driveOeffnen":
+        // Verknüpfte Drive-Datei (PHASE-3.md, Schritt 5) über Google Drive
+        // für Desktop öffnen: die echte Datei, damit Änderungen im Drive
+        // ankommen. Pfad relativ zu „Meine Ablage“.
+        guard let pfad = aufruf.arguments as? String, !pfad.contains("..") else {
+          antwort(false)
+          return
+        }
+        antwort(ErryBilder.driveOeffnen(pfad))
       default:
         antwort(FlutterMethodNotImplemented)
       }
@@ -212,6 +221,34 @@ final class ErryBilder {
       }
       fertig(NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:]))
     }
+  }
+
+  /// Sucht die Datei in den Ordnern von Google Drive für Desktop
+  /// (`~/Library/CloudStorage/GoogleDrive-<Konto>/Meine Ablage`) und
+  /// öffnet sie im Standardprogramm. Lesezugriff auf den Ordner gibt die
+  /// Ausnahme in den Entitlements.
+  static func driveOeffnen(_ pfad: String) -> Bool {
+    // Im Sandbox zeigt das normale Home auf den App-Container.
+    guard let pw = getpwuid(getuid()), let home = pw.pointee.pw_dir else {
+      return false
+    }
+    let speicher = URL(fileURLWithPath: String(cString: home))
+      .appendingPathComponent("Library/CloudStorage")
+    let fm = FileManager.default
+    guard let konten = try? fm.contentsOfDirectory(atPath: speicher.path) else {
+      return false
+    }
+    for konto in konten where konto.hasPrefix("GoogleDrive-") {
+      for ablage in ["Meine Ablage", "My Drive"] {
+        let datei = speicher.appendingPathComponent(konto)
+          .appendingPathComponent(ablage)
+          .appendingPathComponent(pfad)
+        if fm.fileExists(atPath: datei.path) {
+          return NSWorkspace.shared.open(datei)
+        }
+      }
+    }
+    return false
   }
 
   static func jpeg(_ daten: Data) -> Data? {

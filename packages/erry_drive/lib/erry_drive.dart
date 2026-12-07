@@ -2,5 +2,6 @@
 library;
 
 export 'src/drive_ablage.dart';
+export 'src/drive_browser.dart';
 export 'src/fehler.dart';
 export 'src/zugang.dart';

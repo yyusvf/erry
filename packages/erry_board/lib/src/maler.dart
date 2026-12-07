@@ -411,7 +411,7 @@ class BoardMaler extends CustomPainter {
         breite,
         zeilen: 1,
       );
-      final groesse = ElementStil.groesseVon(e);
+      final groesse = ElementStil.dateiZeileVon(e);
       final zweite = groesse.isEmpty
           ? null
           : texte.holen(

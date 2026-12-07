@@ -63,14 +63,17 @@ class _ErryKnopfState extends State<ErryKnopf> {
   Widget build(BuildContext context) {
     final c = ErryTheme.of(context);
     final karte = widget.aktiv || widget.erhaben;
-    final vorder = widget.farbe ?? (widget.aktiv ? c.text1 : c.text2);
-    final eigeneHover = _hover && widget.hoverFarbe != null;
+    // Ohne onTap ausgegraut (STIL.md, 8): Zeichen in text-3, kein Hover.
+    final aus = widget.onTap == null;
+    final vorder =
+        widget.farbe ?? (aus ? c.text3 : (widget.aktiv ? c.text1 : c.text2));
+    final eigeneHover = !aus && _hover && widget.hoverFarbe != null;
     Color grund;
     if (eigeneHover) {
       grund = widget.hoverFarbe!;
     } else if (karte) {
       grund = c.karte;
-    } else if (_hover || _unten) {
+    } else if (!aus && (_hover || _unten)) {
       grund = c.hover;
     } else {
       grund = const Color(0x00000000);

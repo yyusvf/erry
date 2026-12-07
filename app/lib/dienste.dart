@@ -169,6 +169,14 @@ class Dienste {
 
   bool get angemeldet => zugang?.angemeldet ?? false;
 
+  /// Lesen im eigenen Drive (Drive-Browser, PHASE-3.md, Schritt 5); null
+  /// ohne Google-Anmeldung.
+  DriveBrowser? get driveBrowser {
+    final api = zugang?.driveApi;
+    final client = zugang?.client;
+    return api == null || client == null ? null : DriveBrowser(api, client);
+  }
+
   Future<void> anmelden() async {
     final z = zugang;
     if (z == null) return;
