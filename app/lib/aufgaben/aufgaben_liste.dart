@@ -102,6 +102,8 @@ class _AufgabenListeState extends State<AufgabenListe> {
     );
   }
 
+  /// Aufgaben einer Ebene; jede lässt sich samt Unteraufgaben innerhalb
+  /// ihrer Ebene verschieben (Feedback-Runde 1).
   List<Widget> _zeilen(
     AufgabenBaum baum,
     String? elternId,
@@ -109,41 +111,69 @@ class _AufgabenListeState extends State<AufgabenListe> {
     DateTime jetzt,
   ) {
     final daten = Umgebung.daten(context);
-    final aus = <Widget>[];
-    for (final a in baum.kinder(elternId)) {
-      final kinder = baum.kinder(a.id);
-      final zu = _zu.contains(a.id);
-      aus.add(
-        _Zeile(
-          key: ValueKey('aufgabe:${a.id}'),
-          aufgabe: a,
-          tiefe: tiefe,
-          jetzt: jetzt,
-          fortschritt: kinder.isEmpty ? null : baum.aufgabe(a.id),
-          zu: kinder.isEmpty ? null : zu,
-          bearbeiten: _bearbeitet == a.id,
-          onKlappen: () =>
-              setState(() => zu ? _zu.remove(a.id) : _zu.add(a.id)),
-          onBearbeiten: (an) => setState(() => _bearbeitet = an ? a.id : null),
-          onUnteraufgabe: () => setState(() {
-            _zu.remove(a.id);
-            _neuUnter = a.id;
-          }),
+    final kinder = baum.kinder(elternId).toList();
+    if (kinder.isEmpty) return const [];
+    return [
+      ErrySortierbar<Aufgabe>(
+        eintraege: kinder,
+        schluessel: (a) => a.id,
+        ziehbar: (_) => _bearbeitet == null && _neuUnter == null,
+        anordnen: (context, k) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: k,
         ),
-      );
-      if (!zu) aus.addAll(_zeilen(baum, a.id, tiefe + 1, jetzt));
-      if (_neuUnter == a.id) {
-        aus.add(
-          _NeueAufgabe(
-            tiefe: tiefe + 1,
-            onAnlegen: (t) =>
-                daten.neueAufgabe(widget.projektId, t, elternId: a.id),
-            onFertig: () => setState(() => _neuUnter = null),
+        onVerschoben: (a, davor, danach) => daten.speichernAufgabe(
+          a.kopie(
+            reihenfolge: zwischenSicher(
+              davor?.reihenfolge,
+              danach?.reihenfolge,
+            ),
           ),
-        );
-      }
-    }
-    return aus;
+        ),
+        bauen: (context, a) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: _aufgabe(baum, a, tiefe, jetzt),
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _aufgabe(
+    AufgabenBaum baum,
+    Aufgabe a,
+    int tiefe,
+    DateTime jetzt,
+  ) {
+    final daten = Umgebung.daten(context);
+    final kinder = baum.kinder(a.id);
+    final zu = _zu.contains(a.id);
+    return [
+      _Zeile(
+        key: ValueKey('aufgabe:${a.id}'),
+        aufgabe: a,
+        tiefe: tiefe,
+        jetzt: jetzt,
+        fortschritt: kinder.isEmpty ? null : baum.aufgabe(a.id),
+        zu: kinder.isEmpty ? null : zu,
+        bearbeiten: _bearbeitet == a.id,
+        onKlappen: () => setState(() => zu ? _zu.remove(a.id) : _zu.add(a.id)),
+        onBearbeiten: (an) => setState(() => _bearbeitet = an ? a.id : null),
+        onUnteraufgabe: () => setState(() {
+          _zu.remove(a.id);
+          _neuUnter = a.id;
+        }),
+      ),
+      if (!zu) ..._zeilen(baum, a.id, tiefe + 1, jetzt),
+      if (_neuUnter == a.id)
+        _NeueAufgabe(
+          tiefe: tiefe + 1,
+          onAnlegen: (t) =>
+              daten.neueAufgabe(widget.projektId, t, elternId: a.id),
+          onFertig: () => setState(() => _neuUnter = null),
+        ),
+    ];
   }
 }
 

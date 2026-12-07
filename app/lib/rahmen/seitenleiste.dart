@@ -58,10 +58,16 @@ class Seitenleiste extends StatelessWidget {
                       ),
                       for (final b in bereiche) ...[
                         _BereichKopf(bereich: b),
-                        for (final p in projekte.where(
-                          (p) => p.bereichId == b.id,
-                        ))
-                          _ProjektEintrag(
+                        ErrySortierbar<Projekt>(
+                          eintraege: projekte
+                              .where((x) => x.bereichId == b.id)
+                              .toList(),
+                          schluessel: (p) => p.id,
+                          anordnen: (context, kinder) => Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: kinder,
+                          ),
+                          bauen: (context, p) => _ProjektEintrag(
                             projekt: p,
                             geschwister: projekte
                                 .where((x) => x.bereichId == b.id)
@@ -69,6 +75,16 @@ class Seitenleiste extends StatelessWidget {
                             aktiv:
                                 ziel is ZielProjekt && ziel.projektId == p.id,
                           ),
+                          onVerschoben: (p, davor, danach) =>
+                              daten.speichernProjekt(
+                                p.kopie(
+                                  reihenfolge: zwischenSicher(
+                                    davor?.reihenfolge,
+                                    danach?.reihenfolge,
+                                  ),
+                                ),
+                              ),
+                        ),
                       ],
                       const SizedBox(height: ErrySpace.x3),
                       _Eintrag(

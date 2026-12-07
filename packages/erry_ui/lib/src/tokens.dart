@@ -138,6 +138,12 @@ abstract final class ErryMotion {
   static const Duration zoomTastatur = Duration(milliseconds: 200);
   static const Duration reduziert = Duration(milliseconds: 120);
 
+  /// Umsortieren per Ziehen: andere Einträge gleiten zur Seite, die Kopie
+  /// gleitet beim Loslassen an ihren Platz, angehoben um 2 %.
+  static const Duration umsortieren = Duration(milliseconds: 200);
+  static const Duration ablegen = Duration(milliseconds: 150);
+  static const double anheben = 1.02;
+
   /// So lange muss der Zeiger ruhen, bis ein Hinweis erscheint.
   static const Duration hinweisVerzoegerung = Duration(milliseconds: 500);
 

@@ -53,3 +53,13 @@ String _mitte(String a, String? b) {
   if (b != null && b.length > 1) return b.substring(0, 1);
   return _ziffern[ziffA] + _mitte(a.isEmpty ? '' : a.substring(1), null);
 }
+
+/// Wie [zwischen], aber nie ein Fehler: Haben die Nachbarn nach einem
+/// Sync denselben Schlüssel, landet der Eintrag direkt hinter [vor].
+String zwischenSicher(String? vor, String? nach) {
+  try {
+    return zwischen(vor, nach);
+  } on ArgumentError {
+    return zwischen(vor, null);
+  }
+}

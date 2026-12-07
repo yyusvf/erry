@@ -61,18 +61,31 @@ class UebersichtSeite extends StatelessWidget {
                 final breite = ErryAccess.touch(context)
                     ? (g.maxWidth - ErrySpace.x4) / 2
                     : _kartenBreite;
-                return Wrap(
-                  spacing: ErrySpace.x4,
-                  runSpacing: ErrySpace.x4,
-                  children: [
-                    for (final s in seiten)
-                      _SeitenKarte(
-                        seite: s,
-                        breite: breite,
-                        onTap: () => nav.seiteOeffnen(p.id, s.id),
+                return ErrySortierbar<Seite>(
+                  eintraege: seiten,
+                  schluessel: (s) => s.id,
+                  radius: ErryRadius.m,
+                  anordnen: (context, kinder) => Wrap(
+                    spacing: ErrySpace.x4,
+                    runSpacing: ErrySpace.x4,
+                    children: [
+                      ...kinder,
+                      _NeueSeite(projektId: p.id, breite: breite),
+                    ],
+                  ),
+                  bauen: (context, s) => _SeitenKarte(
+                    seite: s,
+                    breite: breite,
+                    onTap: () => nav.seiteOeffnen(p.id, s.id),
+                  ),
+                  onVerschoben: (s, davor, danach) => daten.speichernSeite(
+                    s.kopie(
+                      reihenfolge: zwischenSicher(
+                        davor?.reihenfolge,
+                        danach?.reihenfolge,
                       ),
-                    _NeueSeite(projektId: p.id, breite: breite),
-                  ],
+                    ),
+                  ),
                 );
               },
             );
