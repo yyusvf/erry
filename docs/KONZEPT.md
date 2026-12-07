@@ -427,3 +427,4 @@ Ausführlicher Plan: [PHASE-2.md](PHASE-2.md).
 | 07.12.2026 | Verknüpfen nur auf Boards; Eingang und Text-Seiten importieren aus dem Drive | Arbeitsdateien gehören aufs Board; im Text und Eingang reicht eine Kopie, das hält beides einfach |
 | 07.12.2026 | Verknüpfte Drive-Dateien sind immer Datei-Karten, auch Bilder und PDFs | das Drive-Zeichen und „im Programm öffnen“ gibt es nur dort; wer ein Bild zeigen will, importiert es |
 | 07.12.2026 | Verknüpfte Dateien werden alle 3 Minuten geprüft (solange das Board offen ist) | erfüllt „nach spätestens fünf Minuten aktuell“ mit Luft für eine langsame Verbindung |
+| 07.12.2026 | iPhone-Schritt (Phase 3, Schritt 7) erneut verschoben | auf Wunsch; erst Mac und Windows im Alltag festigen |
