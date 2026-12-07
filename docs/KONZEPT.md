@@ -415,3 +415,6 @@ Ausführlicher Plan: [PHASE-2.md](PHASE-2.md).
 | 01.12.2026 | Flutter endgültig, ohne auf die Prototyp-Checkliste zu warten | alle messbaren Ziele aus Phase 0 deutlich erreicht; der Nutzer vertraut dem Ergebnis, Rückmeldungen zum Gefühl fließen in Phase 1 ein |
 | 04.12.2026 | Board-Schriften: Inter, Newsreader, Jost, Syne, JetBrains Mono, Caveat (je eine Art), mitgeliefert | vom Nutzer an Claude übergeben; frei (OFL), variabel, auf Mac und Windows gleich, damit Boards nach dem Abgleich überall gleich aussehen |
 | 06.12.2026 | Phase 2: Schritt 10 (Vorschau, Suche, Stresstest) vor Schritt 9 (iPhone) | Nutzer will erst den Desktop fertig haben und danach in eine Phase mit vielen kleinen Anpassungen gehen; das iPhone kommt danach |
+| 07.12.2026 | Phase 3 freigegeben (PHASE-3.md): erst Desktop, iPhone mit Teilen-Menü am Schluss | wie bei Phase 2 gewünscht: Desktop fertig, dann iPhone |
+| 07.12.2026 | Eingang: Einsortiertes verschwindet aus dem Eingang | Eingang bleibt eine leere Ablage statt einer zweiten Sammlung; nichts wird gelöscht, ⌘Z holt es zurück |
+| 07.12.2026 | Verknüpfte Drive-Dateien öffnen über „Google Drive für Desktop“, sonst im Browser, nie als heruntergeladene Kopie | Änderungen in DWG, SketchUp usw. müssen im Drive ankommen |

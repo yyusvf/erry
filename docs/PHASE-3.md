@@ -1,0 +1,175 @@
+# Erry – Plan für Phase 3: Sammeln und Drive
+
+**Stand:** 07.12.2026
+**Status:** Freigegeben am 07.12.2026
+**Grundlage:** [KONZEPT.md](KONZEPT.md) (Abschnitte 4 „Eingang“, 5, 6, 10 und 11), [STIL.md](STIL.md)
+
+## Ziel
+
+Alles, was du unterwegs oder beim Recherchieren findest, kommt schnell in Erry und von dort aufs Board oder in einen Text: Fotos, Screenshots, Links, Dateien jedes Formats und Dateien aus deinem Google Drive. Am Ende sammelst du eine Woche lang für ein Uni-Projekt über den Eingang und ziehst es in deine Seiten.
+
+**Drin:**
+- **Eingang:** eine Ablage für Gesammeltes, das noch keinem Projekt gehört
+- **Link-Karten** mit Titel, Beschreibung und Vorschaubild
+- **Datei-Karten** für jedes Format (DWG, SketchUp, Excel …) mit Vorschau, Doppelklick öffnet im Standardprogramm
+- **Bilder, Links und Dateien in Text-Seiten**
+- **Drive-Browser:** Dateien aus deinem Drive importieren oder verknüpfen
+- **iPhone:** Eingang, Kamera, Teilen-Menü (zusammen mit Phase 2, Schritt 9)
+
+**Bewusst noch nicht drin:** Ebenen, benannte Stile, Rahmen und PDF-Export, Hilfslinien, Verbinder, Freihand (Phase 4); Widgets und Versionsverlauf (Phase 5). Keine eigene Sammlung pro Projekt (KONZEPT.md, 14): der Eingang ist der einzige Sammelort.
+
+**Reihenfolge wie besprochen:** erst alles am Desktop, das iPhone am Schluss zusammen mit dem offenen Schritt 9 aus Phase 2.
+
+## So sieht es aus
+
+**Eingang** (in der Seitenleiste unter Heute, mit Zahl):
+
+```
+┌──────────────┬──────────────────────────────────────────────────┐
+│ ☀ Heute      │  Eingang                                    12   │
+│ ⤓ Eingang 12 │                                                  │
+│ ⌕ Suchen     │  ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐     │
+│              │  │  Foto  │ │ Link   │ │  DWG   │ │  Foto  │     │
+│ Uni          │  │        │ │ Titel  │ │ ▭▭▭▭   │ │        │     │
+│  Entwerfen 3 │  └────────┘ └────────┘ └────────┘ └────────┘     │
+│  Licht       │  Lobby      archdaily   Grundriss  Screenshot    │
+│              │  „Farbe?“                                         │
+│              │                                                  │
+│              │  Hineinziehen, ⌘V oder + fügt hinzu.             │
+└──────────────┴──────────────────────────────────────────────────┘
+```
+
+Von dort ziehst du Karten auf ein Board in der Seitenleiste oder in eine offene Seite (Board oder Text). Dazu öffnet sich der Eingang als schmale Spalte neben der Seite, wie das Aufgaben-Panel.
+
+**Link-Karte und Datei-Karte auf dem Board:**
+
+```
+┌──────────────────────┐   ┌──────────────────────┐
+│ ▓▓▓▓ Vorschaubild ▓▓ │   │      ▭▭▭▭▭▭▭▭        │
+│ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ │   │   (Quick-Look-Bild)  │
+├──────────────────────┤   ├──────────────────────┤
+│ Hotel Lobby, Wien    │   │ DWG  Grundriss_EG    │
+│ archdaily.com        │   │      2,4 MB · Drive ↗ │
+└──────────────────────┘   └──────────────────────┘
+ Klick: Link öffnen          Doppelklick: im Programm öffnen
+```
+
+**Drive-Browser** (Dialog aus Glas):
+
+```
+┌─ Aus Google Drive ───────────────────────── ⌕ Suchen ─┐
+│ Meine Ablage › Uni › Entwerfen 3                       │
+│  ▸ Abgabe                                              │
+│  ▭ Grundriss_EG.dwg        2,4 MB   gestern            │
+│  ▭ Modell.skp             38 MB    3. Dez.             │
+│  ▣ Referenz.jpg            1,1 MB   1. Dez.             │
+│                                                        │
+│                    [ Importieren ]  [ Verknüpfen ]      │
+└────────────────────────────────────────────────────────┘
+```
+
+## Ablauf
+
+```
+1 Datei-Karten: jedes Format aufs Board
+2 Link-Karten: Links mit Vorschau
+3 Eingang am Desktop
+4 Bilder, Links und Dateien in Text-Seiten
+5 Drive-Browser: importieren und verknüpfen
+6 Suche und Feinschliff
+7 iPhone: Boards (Phase 2, Schritt 9), Eingang, Kamera, Teilen-Menü
+8 Windows prüfen, Alltagstest
+```
+
+### Schritt 1: Datei-Karten
+
+- Neue Elementart **Datei**: jede Datei, die kein Bild und kein PDF ist, wird zur Karte (Hineinziehen, ⌘V, Dialog wie bei Bildern). Datei nach Inhalt wie bisher, im Sync über dein Drive.
+- Karte zeigt Vorschau, Formatkürzel, Namen und Größe. **Mac:** Vorschau über Quick Look (kleines Swift-Modul, KONZEPT.md, 3). **Windows:** zunächst ein Symbol nach Format; eine echte Vorschau über Windows selbst folgt, wenn es im Alltag fehlt. Vorschaubilder erzeugt jedes Gerät selbst (nicht im Sync).
+- **Doppelklick öffnet im Standardprogramm:** Erry legt dafür eine Kopie mit dem echten Dateinamen in einen eigenen Ordner und öffnet sie. Änderungen daran sieht Erry nicht automatisch; dafür ist das Verknüpfen (Schritt 5) da.
+- Einstellungen im Panel wie bei Bildern (Rahmen, Ecken, Schatten, Deckkraft).
+
+**Fertig, wenn:** eine DWG, eine Excel-Datei und eine ZIP auf dem Board liegen, eine Vorschau zeigen und sich per Doppelklick öffnen lassen.
+
+### Schritt 2: Link-Karten
+
+- Neue Elementart **Link**: Ein kopierter Link wird bei ⌘V auf dem Board zur Link-Karte (auch Hineinziehen aus dem Browser).
+- Titel, Beschreibung und Vorschaubild holt Erry selbst von der Seite (Open-Graph-Angaben), ohne fremden Dienst. Das Vorschaubild wird als Datei abgelegt und synchronisiert, damit die anderen Geräte die Seite nicht erneut laden müssen.
+- Offline oder ohne Angaben: Karte mit Adresse und Seitensymbol, später nachgeladen.
+- Klick auf die Karte (bei gedrückter ⌘-Taste oder über das Kontextmenü) öffnet den Link im Browser; normaler Klick wählt aus wie bei jedem Element.
+
+**Fertig, wenn:** Links von ArchDaily, Pinterest, YouTube und einer Seite ohne Vorschaubild sinnvoll aussehen.
+
+### Schritt 3: Eingang am Desktop
+
+- **Eingang** in der Seitenleiste unter Heute, mit der Zahl der Einträge. Neue Tabelle (Schema 8, geprüfte Migration), im Sync.
+- Ein Eintrag ist eine Datei (Foto, PDF, jedes Format) oder ein Link, mit kurzer Notiz.
+- Hinzufügen: Hineinziehen auf den Eingang (auch auf den Eintrag in der Seitenleiste), ⌘V in der Eingangs-Ansicht, Knopf +.
+- Einsortieren: Karten aus dem Eingang aufs Board oder in eine Text-Seite ziehen. In einer offenen Seite blendet ein Knopf in der Topbar den Eingang als schmale Spalte ein.
+- Nach dem Einsortieren verschwindet der Eintrag aus dem Eingang (die Datei lebt in der Seite weiter, nichts wird gelöscht), rückgängig mit ⌘Z.
+
+**Fertig, wenn:** du zehn Dinge gesammelt und in zwei Seiten einsortiert hast, ohne dass etwas verloren geht.
+
+### Schritt 4: Bilder, Links und Dateien in Text-Seiten
+
+- Neue Blockarten im Text-Format: **Bild**, **Link-Karte**, **Datei** (KONZEPT.md, 5). Das Text-Format bleibt editorunabhängig; alte Seiten bleiben gültig.
+- Einfügen per ⌘V, Hineinziehen (auch aus dem Eingang) und über „/“-Menü bzw. Kontextmenü.
+- Bilder in voller Lesebreite oder kleiner, Link- und Datei-Karten wie auf dem Board, nur flach.
+- Die Sicherung als Markdown bekommt Bilder und Links als normale Markdown-Verweise.
+
+**Fertig, wenn:** eine Vorlesungsnotiz mit drei Fotos, einem Link und einer PDF als Datei-Karte geschrieben, synchronisiert und auf dem zweiten Gerät gleich angezeigt wird.
+
+### Schritt 5: Drive-Browser
+
+- Dialog „Aus Google Drive“: Ordner durchblättern, suchen, zuletzt geänderte Dateien zuerst; Vorschaubilder von Google.
+- **Importieren:** Erry legt eine Kopie an (wie Hineinziehen). Für Bilder, PDFs und alles, was sich nicht mehr ändert.
+- **Verknüpfen:** Die Datei bleibt im Drive. Erry merkt sich die Drive-Datei und zeigt immer die aktuelle Version: Beim Öffnen des Boards und alle paar Minuten prüft Erry, ob sie sich geändert hat, und holt sie neu. Für Arbeitsdateien (DWG, SketchUp, Excel).
+- Verknüpfte Karten tragen ein kleines Drive-Zeichen. Doppelklick: Ist „Google Drive für Desktop“ installiert, öffnet Erry die echte Datei dort (Änderungen landen direkt im Drive), sonst in Google Drive im Browser. Nie eine heruntergeladene Kopie, sonst kämen Änderungen nicht im Drive an.
+- Ohne Google-Anmeldung ist der Knopf ausgegraut mit Hinweis.
+
+**Fertig, wenn:** eine verknüpfte Datei, die du im Drive änderst, nach spätestens fünf Minuten in Erry aktuell ist.
+
+### Schritt 6: Suche und Feinschliff
+
+- Suche findet Einträge im Eingang (Notiz, Dateiname, Link-Titel) sowie Link-Titel und Dateinamen auf Boards und in Texten.
+- Kontextmenüs, Tastenkürzel und Hinweise für die neuen Karten.
+- Gemessen: Stress-Board mit 200 Link- und Datei-Karten zusätzlich bleibt flüssig.
+
+### Schritt 7: iPhone
+
+- Zuerst der offene Schritt 9 aus Phase 2: Boards ansehen, verschieben, zoomen, Foto hinzufügen, langes Drücken fürs Menü.
+- **Eingang** als eigener Tab in der Tab-Leiste (Heute, Projekte, Eingang, Suche; STIL.md, 12 sieht ihn schon vor).
+- **Kamera:** Foto direkt in den Eingang.
+- **Teilen-Menü:** Aus Safari, Fotos, Dateien und anderen Apps „Erry“ wählen, mit optionaler Notiz; landet im Eingang. Dafür braucht es eine Share Extension (kleines Swift-Modul) und eine gemeinsame Ablage zwischen Extension und App (App Group).
+
+**Fertig, wenn:** du unterwegs ein Foto und einen Link geteilt hast und beides am Mac im Eingang liegt.
+
+### Schritt 8: Windows und Abschluss
+
+- Windows-Build, alle Schritte dort durchgehen, Stresstest auf dem PC.
+- Alltagstest: eine Woche mit dem Eingang sammeln.
+
+**Fertig, wenn:** du eine Woche lang über den Eingang gesammelt und alles einsortiert hast, ohne dass etwas verloren ging, auf Mac und Windows.
+
+## Was du in Phase 3 tun musst
+
+- Für das Teilen-Menü am echten iPhone: vermutlich das Apple Developer Program (99 $ pro Jahr). Ohne läuft Erry nur 7 Tage am Stück, und ob die gemeinsame Ablage für das Teilen-Menü ohne bezahltes Konto geht, prüfe ich vor Schritt 7
+- Für Windows: den PC, oder die Entscheidung, Windows automatisch über GitHub bauen zu lassen (KONZEPT.md, 13)
+- Echte Links, Dateien und Drive-Ordner zum Ausprobieren
+
+## Entschieden (07.12.2026)
+
+1. **Einsortieren:** Ein Eintrag verschwindet aus dem Eingang, sobald er auf einem Board oder in einem Text liegt. Nichts wird gelöscht, ⌘Z holt ihn zurück.
+2. **Verknüpfte Drive-Dateien öffnen:** über „Google Drive für Desktop“, wenn installiert, sonst im Browser.
+
+## Ergebnisse
+
+| Schritt | Ergebnis | Datum |
+|---|---|---|
+| 1 Datei-Karten | | |
+| 2 Link-Karten | | |
+| 3 Eingang | | |
+| 4 Text-Seiten | | |
+| 5 Drive-Browser | | |
+| 6 Suche, Feinschliff | | |
+| 7 iPhone | | |
+| 8 Windows, Abschluss | | |
