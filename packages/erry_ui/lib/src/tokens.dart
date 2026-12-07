@@ -53,6 +53,16 @@ abstract final class ErrySize {
   /// Hinweis (Tooltip) über dem Knopf.
   static const double hinweisAbstand = 8;
   static const double aufgabenPanel = 240;
+
+  /// Eingangs-Spalte neben einer offenen Seite (PHASE-3.md, Schritt 3).
+  static const double eingangSpalte = 240;
+
+  /// Karten in Übersicht und Eingang: Breite und Höhe der Vorschau.
+  static const double karte = 220;
+  static const double karteVorschau = 140;
+
+  /// Deckkraft einer Karte, während sie gezogen wird.
+  static const double ziehenDeckkraft = 0.8;
   static const double dialog = 360;
 
   /// Schnellsuche (⌘K): Breite und Lage (Anteil der Fensterhöhe).

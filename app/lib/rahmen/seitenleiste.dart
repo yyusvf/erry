@@ -6,6 +6,7 @@ import 'package:window_manager/window_manager.dart';
 
 import '../dialoge/dialoge.dart';
 import '../dienste.dart';
+import '../eingang/eingang_seite.dart';
 import '../navigation.dart';
 import '../umgebung.dart';
 import 'fenster.dart';
@@ -48,6 +49,7 @@ class Seitenleiste extends StatelessWidget {
                         aktiv: ziel is ZielHeute,
                         onTap: nav.heute,
                       ),
+                      const _EingangEintrag(),
                       _Eintrag(
                         icon: LucideIcons300.search,
                         text: 'Suchen',
@@ -93,6 +95,40 @@ class Seitenleiste extends StatelessWidget {
           ),
           const SyncZeile(),
         ],
+      ),
+    );
+  }
+}
+
+/// „Eingang“ mit der Zahl der Einträge; nimmt Hineingezogenes direkt auf.
+class _EingangEintrag extends StatefulWidget {
+  const _EingangEintrag();
+
+  @override
+  State<_EingangEintrag> createState() => _EingangEintragState();
+}
+
+class _EingangEintragState extends State<_EingangEintrag> {
+  bool _darueber = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final nav = Umgebung.nav(context);
+    final daten = Umgebung.daten(context);
+    return EingangAblage(
+      aktiv: (a) => setState(() => _darueber = a),
+      child: StreamBuilder<List<EingangEintrag>>(
+        stream: daten.eingang(),
+        builder: (context, s) {
+          final n = s.data?.length ?? 0;
+          return _Eintrag(
+            icon: LucideIcons300.inbox,
+            text: 'Eingang',
+            zusatz: n == 0 ? null : '$n',
+            aktiv: _darueber || nav.ziel is ZielEingang,
+            onTap: nav.eingang,
+          );
+        },
       ),
     );
   }

@@ -74,6 +74,8 @@ class _PapierkorbSeiteState extends State<PapierkorbSeite> {
                           await daten.seiteWiederherstellen(id);
                         case Aufgabe(:final id):
                           await daten.aufgabeWiederherstellen(id);
+                        case EingangEintrag(:final id):
+                          await daten.eingangWiederherstellen(id);
                       }
                       final neu = daten.papierkorb();
                       setState(() {
@@ -116,6 +118,13 @@ class _Eintrag extends StatelessWidget {
         art == SeitenArt.board ? 'Board' : 'Text',
       ),
       Aufgabe(:final titel) => (LucideIcons300.squareCheck, titel, 'Aufgabe'),
+      EingangEintrag(:final inhalt, :final angaben) => (
+        LucideIcons300.inbox,
+        (angaben['titel'] as String?)?.isNotEmpty ?? false
+            ? angaben['titel']! as String
+            : inhalt,
+        'Eingang',
+      ),
       _ => (LucideIcons300.file, '?', ''),
     };
     final tage = DateTime.now().difference(e.geloeschtAm!).inDays;

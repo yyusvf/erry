@@ -136,6 +136,8 @@ Board-Elemente folgen nicht diesen Radien, sondern den Board-Standards (KONZEPT.
 | Knopf | 28 hoch |
 | Werkzeugknopf | 32 × 30 |
 | Aufgaben-Panel | 240 breit |
+| Eingangs-Spalte | 240 breit, links neben der offenen Seite |
+| Karten (Übersicht, Eingang) | 220 breit, Vorschau 220 × 140 |
 | Dialog | 360 breit (Standard) |
 | Schnellsuche (⌘K) | 560 breit, oben bei 18 % der Fensterhöhe, Glas stark mit Schleier wie ein Dialog, höchstens 8 Treffer sichtbar |
 
@@ -201,6 +203,7 @@ Board-Elemente folgen nicht diesen Radien, sondern den Board-Standards (KONZEPT.
 - **PDF-Seiten:** weißes Papier (#FFFFFF, auch im Dunkelmodus, weil es Inhalt ist) mit Haarlinie in `linie`. Längere Seite beim Hinzufügen höchstens 842 (A4 hoch), kleinere Seiten in ihrer Größe; mehrere Seiten nebeneinander mit 16 Abstand. Größe ändern bleibt proportional, mit ⇧ frei. Beim Hineinzoomen werden sichtbare Teile scharf nachgerendert.
 - **Datei-Karten** (jedes Format außer Bild und PDF): Karte in `karte` mit Haarlinie in `linie`, Ecken 10, leichter Schatten wie Notizen, Standardgröße 240 × 200. Oben die Vorschau (Mac: Quick Look), eingepasst mit 12 Rand auf `hover`; ohne Vorschau steht dort das Formatkürzel groß (28, Oberfläche aktiv, `text-3`). Unten eine Leiste von 56: Formatkürzel als kleines Schild (`hover`, Radius `r-s`, Klein, `text-2`), daneben Dateiname (Oberfläche aktiv, `text-1`, einzeilig mit „…“) und Größe (Klein, `text-3`). Größe ändern frei. Doppelklick öffnet im Standardprogramm.
 - **Link-Karten:** gleiche Karte wie Datei-Karten (Haarlinie, Ecken 10, Schatten), Standardgröße 280 × 240. Oben das Vorschaubild der Seite, randlos und füllend beschnitten; ohne Bild steht dort die Adresse ohne „www.“ (20, Oberfläche aktiv, `text-3`) auf `hover`. Unten eine Leiste von 72 mit 12 Rand: Titel (Oberfläche aktiv, `text-1`, höchstens zwei Zeilen mit „…“), darunter die Adresse (Klein, `text-3`, einzeilig). Ohne Titel steht die volle Adresse oben. Klick wählt aus; ⌘-Klick, Doppelklick oder „Link öffnen“ im Kontextmenü öffnet im Browser.
+- **Eingang:** Karten wie die Seiten-Karten der Übersicht (Vorschau auf `rahmen` mit Haarlinie, Radius `r-m`, beim Hover Linie in `text-3`), darunter Name (Oberfläche aktiv, `text-1`, einzeilig), Adresse oder Größe (Klein, `text-3`) und die Notiz (Klein, `text-2`, höchstens zwei Zeilen). Vorschau: Bilder und Link-Bilder füllend, sonst Quick Look eingepasst, sonst Formatkürzel bzw. Adresse in `text-3`. In der Eingangs-Spalte dieselben Karten in voller Spaltenbreite mit 12 Rand; sie lassen sich auf das Board ziehen (beim Ziehen die Karte mit Deckkraft 0,8).
 - **Vorschau beim Aufziehen:** Rahmen 1 gestrichelt in `auswahl` (wie das Lasso).
 - **Textfeld beim Bearbeiten:** liegt exakt auf dem Element, gleiche Schrift; Cursor 2 in `text-1`, Markierung `markierung`.
 - Board-Inhalte sind Inhalte, nicht Oberfläche: Sie dürfen farbig sein (Abschnitt 5 gilt für die Oberfläche).

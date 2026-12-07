@@ -112,19 +112,28 @@ class BoardElement with Papierkorbfaehig {
 
 /// Eine Änderung an einem Element: die betroffenen Felder vorher und
 /// nachher (nur diese, nicht das ganze Element).
+///
+/// [tabelle] ist meist `element`; so kann eine Board-Operation auch einen
+/// Eingangs-Eintrag als einsortiert markieren und ⌘Z holt beides zurück
+/// (PHASE-3.md, Schritt 3).
 class ElementAenderung {
   const ElementAenderung(
     this.id, {
     required this.vorher,
     required this.nachher,
+    this.tabelle = elementTabelle,
   });
 
+  /// Tabellenname der Board-Elemente im Sync.
+  static const elementTabelle = 'element';
+
   final String id;
+  final String tabelle;
   final Map<String, Object?> vorher;
   final Map<String, Object?> nachher;
 
   ElementAenderung get umgekehrt =>
-      ElementAenderung(id, vorher: nachher, nachher: vorher);
+      ElementAenderung(id, vorher: nachher, nachher: vorher, tabelle: tabelle);
 }
 
 /// Eine Operation auf dem Board (KONZEPT.md, 6): steuert Rückgängig,

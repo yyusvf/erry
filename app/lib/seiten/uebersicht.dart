@@ -15,8 +15,8 @@ import '../umgebung.dart';
 const _spalteAb = 720.0;
 
 /// Seiten-Karten in der Übersicht: Breite am Mac, Seitenverhältnis überall.
-const _kartenBreite = 220.0;
-const _kartenSeiten = 140 / 220;
+const _kartenBreite = ErrySize.karte;
+const _kartenSeiten = ErrySize.karteVorschau / ErrySize.karte;
 
 /// Leichte Projekt-Übersicht (KONZEPT.md, 4): Seiten groß, daneben eine
 /// schmale Spalte mit Aufgaben (Termine folgen in Schritt 7).

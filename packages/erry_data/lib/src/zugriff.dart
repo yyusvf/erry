@@ -100,14 +100,24 @@ class ErryDaten {
   /// Inhalt einer Datei; fehlt sie hier, wird sie aus dem Drive geholt.
   Future<Uint8List?> dateiLesen(String name) => dateien.lesen(name);
 
-  /// Dateien, auf die Elemente außerhalb des Papierkorbs zeigen.
+  /// Dateien, auf die Elemente außerhalb des Papierkorbs und offene
+  /// Einträge im Eingang zeigen.
   Future<Set<String>> benutzteDateien() async {
     final q = db.selectOnly(db.elemente, distinct: true)
       ..addColumns([db.elemente.datei])
       ..where(db.elemente.datei.isNotNull() & db.elemente.geloeschtAm.isNull());
+    final e = db.selectOnly(db.eingaenge, distinct: true)
+      ..addColumns([db.eingaenge.datei])
+      ..where(
+        db.eingaenge.datei.isNotNull() &
+            db.eingaenge.geloeschtAm.isNull() &
+            db.eingaenge.einsortiertAm.isNull(),
+      );
     return {
       for (final z in await q.get())
         if (z.read(db.elemente.datei) case final String d) d,
+      for (final z in await e.get())
+        if (z.read(db.eingaenge.datei) case final String d) d,
     };
   }
 
@@ -217,7 +227,7 @@ class ErryDaten {
   /// verschobene Auswahl nie halb gespeichert ist.
   Future<void> boardAnwenden(BoardOperation op) => db.transaction(() async {
     for (final a in op.aenderungen) {
-      await sync.setzen(Kodierung.element, a.id, a.nachher);
+      await sync.setzen(a.tabelle, a.id, a.nachher);
     }
   });
 
@@ -409,6 +419,50 @@ class ErryDaten {
   Future<void> speichernRegel(KalenderRegel r) => db.transaction(
     () => sync.setzen(Kodierung.regel, r.id, Kodierung.vonRegel(r)),
   );
+
+  // ---------------------------------------------------------------------
+  // Eingang (KONZEPT.md, 4; PHASE-3.md, Schritt 3)
+  // ---------------------------------------------------------------------
+
+  /// Offene Einträge im Eingang, das Neueste zuerst.
+  Stream<List<EingangEintrag>> eingang() =>
+      (db.select(db.eingaenge)
+            ..where((t) => t.geloeschtAm.isNull() & t.einsortiertAm.isNull())
+            ..orderBy([
+              (t) => OrderingTerm.desc(t.erstelltAm),
+              (t) => OrderingTerm(expression: t.id),
+            ]))
+          .watch()
+          .map((z) => z.map(_eingang).toList());
+
+  /// Legt etwas in den Eingang.
+  Future<EingangEintrag> eingangHinzufuegen({
+    required EingangArt art,
+    required String inhalt,
+    String? datei,
+    Map<String, Object?> angaben = const {},
+  }) async {
+    final e = EingangEintrag(
+      id: neueId(),
+      art: art,
+      inhalt: inhalt,
+      datei: datei,
+      angaben: angaben,
+      erstelltAm: _uhr(),
+    );
+    await sync.setzen(Kodierung.eingang, e.id, e.felder);
+    return e;
+  }
+
+  /// Ändert einzelne Felder eines Eintrags (`notiz`, `a.titel`, `datei` …).
+  Future<void> eingangAendern(String id, Map<String, Object?> felder) =>
+      sync.setzen(Kodierung.eingang, id, felder);
+
+  Future<void> eingangInPapierkorb(String id) =>
+      eingangAendern(id, {'geloeschtAm': _uhr().toIso8601String()});
+
+  Future<void> eingangWiederherstellen(String id) =>
+      eingangAendern(id, {'geloeschtAm': null});
 
   // ---------------------------------------------------------------------
   // Papierkorb (KONZEPT.md, 9): nie endgültig löschen
@@ -740,8 +794,14 @@ class ErryDaten {
     final seiten = await (db.select(
       db.seiten,
     )..where((t) => t.geloeschtAm.isBiggerThanValue(grenze))).map(_seite).get();
+    final eingang =
+        await (db.select(db.eingaenge)
+              ..where((t) => t.geloeschtAm.isBiggerThanValue(grenze)))
+            .map(_eingang)
+            .get();
     final liste = <Papierkorbfaehig>[
       ...projekte,
+      ...eingang,
       ...seiten.where((s) => !geloeschteProjekte.contains(s.projektId)),
       ...aufgaben.where((a) => !geloeschteProjekte.contains(a.projektId)),
     ]..sort((a, b) => b.geloeschtAm!.compareTo(a.geloeschtAm!));
@@ -813,6 +873,18 @@ class ErryDaten {
     inhalt: z.inhalt,
     datei: z.datei,
     stil: z.stil,
+    geloeschtAm: z.geloeschtAm,
+  );
+
+  EingangEintrag _eingang(EingangZeile z) => EingangEintrag(
+    id: z.id,
+    art: EingangArt.values.asNameMap()[z.art] ?? EingangArt.datei,
+    inhalt: z.inhalt,
+    datei: z.datei,
+    notiz: z.notiz,
+    angaben: z.angaben,
+    erstelltAm: z.erstelltAm,
+    einsortiertAm: z.einsortiertAm,
     geloeschtAm: z.geloeschtAm,
   );
 

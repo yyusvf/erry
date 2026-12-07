@@ -420,3 +420,4 @@ Ausführlicher Plan: [PHASE-2.md](PHASE-2.md).
 | 07.12.2026 | Verknüpfte Drive-Dateien öffnen über „Google Drive für Desktop“, sonst im Browser, nie als heruntergeladene Kopie | Änderungen in DWG, SketchUp usw. müssen im Drive ankommen |
 | 07.12.2026 | Datei-Karten öffnen eine schreibgeschützte Kopie | Erry legt Dateien nach Inhalt ab; Änderungen an einer Kopie gingen still verloren. Wer bearbeiten will, nimmt die Drive-Verknüpfung (Schritt 5) |
 | 07.12.2026 | Link-Karten öffnen auch per Doppelklick (zusätzlich zu ⌘-Klick und Kontextmenü) | gleich wie Datei-Karten; Text gibt es auf Link-Karten nicht zu bearbeiten |
+| 07.12.2026 | Eingangs-Spalte links neben der Seite, angedockt (Rahmen-Material) statt schwebend wie das Aufgaben-Panel | ein schwebendes Panel schließt beim Klick daneben und verdeckt das Board; zum Ziehen muss beides gleichzeitig sichtbar bleiben |

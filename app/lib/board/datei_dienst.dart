@@ -56,16 +56,21 @@ class DateiDienst {
   /// schreibgeschützte Kopie mit dem ursprünglichen Namen: Änderungen dort
   /// gingen sonst still verloren, weil Erry die Datei nach Inhalt ablegt.
   /// Gibt zurück, ob es geklappt hat.
-  Future<bool> oeffnen(BoardElement e) async {
+  Future<bool> oeffnen(BoardElement e) {
     final datei = e.datei;
-    if (datei == null) return false;
+    if (datei == null) return Future.value(false);
+    return dateiOeffnen(datei, anzeigeName(e));
+  }
+
+  /// Wie [oeffnen], für eine abgelegte Datei mit dem Namen [name].
+  Future<bool> dateiOeffnen(String datei, String name) async {
     try {
       final quelle = await daten.dateiLokal(datei);
       if (quelle == null) return false;
       final ordner = Directory(
         '${(await _ordner('geoeffnet')).path}/${datei.split('.').first}',
       );
-      final ziel = File('${ordner.path}/${anzeigeName(e)}');
+      final ziel = File('${ordner.path}/${nameMitEndung(name, datei)}');
       if (!ziel.existsSync()) {
         await ordner.create(recursive: true);
         await quelle.copy(ziel.path);
@@ -105,17 +110,18 @@ class DateiDienst {
   /// Dateiname zum Öffnen: der gespeicherte Name ohne Pfadzeichen, mit der
   /// Endung der abgelegten Datei.
   @visibleForTesting
-  static String anzeigeName(BoardElement e) {
-    final datei = e.datei ?? '';
+  static String anzeigeName(BoardElement e) =>
+      nameMitEndung(e.inhalt, e.datei ?? '');
+
+  /// [name] ohne Pfadzeichen, mit der Endung der abgelegten Datei [datei].
+  static String nameMitEndung(String name, String datei) {
     final punkt = datei.lastIndexOf('.');
     final endung = punkt < 0 ? '' : datei.substring(punkt + 1);
-    var name = e.inhalt
-        .replaceAll(RegExp(r'[/\\:*?"<>|\x00-\x1f]'), '_')
-        .trim();
-    if (name.isEmpty) name = 'Datei';
-    if (endung.isNotEmpty && !name.toLowerCase().endsWith('.$endung')) {
-      name = '$name.$endung';
+    var n = name.replaceAll(RegExp(r'[/\\:*?"<>|\x00-\x1f]'), '_').trim();
+    if (n.isEmpty) n = 'Datei';
+    if (endung.isNotEmpty && !n.toLowerCase().endsWith('.$endung')) {
+      n = '$n.$endung';
     }
-    return name;
+    return n;
   }
 }

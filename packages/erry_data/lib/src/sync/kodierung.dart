@@ -13,6 +13,7 @@ abstract final class Kodierung {
   static const termin = 'termin';
   static const element = 'element';
   static const standard = 'standard';
+  static const eingang = EingangEintrag.tabelle;
 
   static const tabellen = [
     bereich,
@@ -23,6 +24,7 @@ abstract final class Kodierung {
     termin,
     element,
     standard,
+    eingang,
   ];
 
   static String? _datum(DateTime? d) => d?.toIso8601String();
@@ -97,10 +99,13 @@ abstract final class Kodierung {
     standard: ['art'],
   };
 
+  /// Unbekannte Tabellen (von einer neueren App) bleiben unsichtbar.
   static bool vollstaendig(String tabelle, Map<String, Object?> f) =>
-      tabelle == element
-      ? BoardElement.vollstaendig(f)
-      : _pflicht[tabelle]!.every((k) => f[k] != null);
+      switch (tabelle) {
+        element => BoardElement.vollstaendig(f),
+        eingang => EingangEintrag.vollstaendig(f),
+        _ => _pflicht[tabelle]?.every((k) => f[k] != null) ?? false,
+      };
 
   static Bereich zuBereich(String id, Map<String, Object?> f) => Bereich(
     id: id,

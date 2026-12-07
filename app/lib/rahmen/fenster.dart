@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../aufgaben/aufgaben_knopf.dart';
+import '../eingang/eingang_seite.dart';
 import '../kalender/projekt_termine.dart';
 import '../navigation.dart';
 import '../seiten/heute.dart';
@@ -32,6 +33,7 @@ class Fenster extends StatelessWidget {
     final Widget inhalt = switch (ziel) {
       ZielHeute() || ZielProjekte() => const HeuteSeite(),
       ZielPapierkorb() => const PapierkorbSeite(),
+      ZielEingang() => const EingangSeite(),
       ZielProjekt(:final projektId, :final seiteId) when seiteId == null =>
         UebersichtSeite(key: ValueKey(projektId), projektId: projektId),
       ZielProjekt(:final projektId, :final seiteId) => SeiteAnsicht(
@@ -66,21 +68,37 @@ class Fenster extends StatelessWidget {
                 const Topbar(),
                 const ErryHairline(),
                 Expanded(
-                  child: ColoredBox(
-                    color: c.flaeche,
-                    child: AnimatedSwitcher(
-                      duration: reduziert
-                          ? ErryMotion.reduziert
-                          : ErryMotion.tabWechsel,
-                      layoutBuilder: (aktuell, vorige) => Stack(
-                        fit: StackFit.expand,
-                        children: [...vorige, ?aktuell],
+                  child: Row(
+                    children: [
+                      // Eingang als Spalte neben einer offenen Seite.
+                      if (nav.eingangSpalte &&
+                          ziel is ZielProjekt &&
+                          ziel.seiteId != null) ...[
+                        const SizedBox(
+                          width: ErrySize.eingangSpalte,
+                          child: EingangSpalte(),
+                        ),
+                        const ErryHairline(vertical: true),
+                      ],
+                      Expanded(
+                        child: ColoredBox(
+                          color: c.flaeche,
+                          child: AnimatedSwitcher(
+                            duration: reduziert
+                                ? ErryMotion.reduziert
+                                : ErryMotion.tabWechsel,
+                            layoutBuilder: (aktuell, vorige) => Stack(
+                              fit: StackFit.expand,
+                              children: [...vorige, ?aktuell],
+                            ),
+                            child: KeyedSubtree(
+                              key: ValueKey(_zielSchluessel(ziel)),
+                              child: inhalt,
+                            ),
+                          ),
+                        ),
                       ),
-                      child: KeyedSubtree(
-                        key: ValueKey(_zielSchluessel(ziel)),
-                        child: inhalt,
-                      ),
-                    ),
+                    ],
                   ),
                 ),
               ],
@@ -144,6 +162,7 @@ class Topbar extends StatelessWidget {
                     child: Text(
                       switch (ziel) {
                         ZielPapierkorb() => 'Papierkorb',
+                        ZielEingang() => 'Eingang',
                         _ => 'Heute',
                       },
                       style: ErryText.oberflaecheAktiv.copyWith(color: c.text1),
@@ -215,6 +234,21 @@ class _ProjektLeiste extends StatelessWidget {
           const Spacer(),
         if (seiteId != null) ...[
           const SizedBox(width: ErrySpace.x2),
+          StreamBuilder<List<EingangEintrag>>(
+            stream: daten.eingang(),
+            builder: (context, s) {
+              final n = s.data?.length ?? 0;
+              return ErryKnopf(
+                icon: LucideIcons300.inbox,
+                label: n == 0 ? null : '$n',
+                erhaben: true,
+                aktiv: nav.eingangSpalte,
+                hinweis: 'Eingang',
+                onTap: nav.eingangSpalteUmschalten,
+              );
+            },
+          ),
+          const SizedBox(width: ErrySpace.x1),
           AufgabenKnopf(projektId: projekt.id),
           const SizedBox(width: ErrySpace.x1),
           TerminKnopf(projektId: projekt.id),

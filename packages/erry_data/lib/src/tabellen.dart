@@ -143,6 +143,25 @@ class Standards extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Eingang (ab Schema 8, PHASE-3.md, Schritt 3): gesammelte Dateien und
+/// Links. Angaben als JSON; im Sync steht jede einzeln (`a.<name>`).
+@DataClassName('EingangZeile')
+class Eingaenge extends Table {
+  TextColumn get id => text()();
+  TextColumn get art => text()();
+  TextColumn get inhalt => text()();
+  TextColumn get datei => text().nullable()();
+  TextColumn get notiz => text().withDefault(const Constant(''))();
+  TextColumn get angaben =>
+      text().map(const KarteAlsJson()).withDefault(const Constant('{}'))();
+  DateTimeColumn get erstelltAm => dateTime()();
+  DateTimeColumn get einsortiertAm => dateTime().nullable()();
+  DateTimeColumn get geloeschtAm => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Speichert eine Karte (Stil eines Elements) als JSON.
 class KarteAlsJson extends TypeConverter<Map<String, Object?>, String> {
   const KarteAlsJson();

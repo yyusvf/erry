@@ -16,6 +16,7 @@ import '../umgebung.dart';
 import 'bilder_holen.dart';
 import 'datei_dienst.dart';
 import 'link_angaben.dart';
+import 'link_laden.dart';
 import 'einstellungen_panel.dart';
 import 'pdf_quelle.dart';
 
@@ -68,9 +69,7 @@ class _BoardSeiteState extends State<BoardSeite> {
 
   /// Link-Karten (PHASE-3.md, Schritt 2): Angaben der Seiten holen. In
   /// Tests ohne Netz.
-  late final _linkHoler = LinkHoler();
-  final _linksLaufend = <String>{};
-  static final _ohneNetz = Platform.environment.containsKey('FLUTTER_TEST');
+  late final _linkLader = LinkLader(_daten);
 
   StreamSubscription<List<BoardElement>>? _abo;
   bool _geladen = false;
@@ -150,11 +149,10 @@ class _BoardSeiteState extends State<BoardSeite> {
   /// (neu oder bisher offline). Nicht rückgängig zu machen: Es ist kein
   /// Schritt des Nutzers.
   void _linksVervollstaendigen(List<BoardElement> liste) {
-    if (_ohneNetz) return;
     for (final e in liste) {
       if (e.art != ElementArt.link ||
           e.stil[ElementStil.linkStand] == 'fertig' ||
-          !_linksLaufend.add(e.id)) {
+          !LinkLader.anfangen(e.id)) {
         continue;
       }
       unawaited(_linkHolen(e));
@@ -162,37 +160,12 @@ class _BoardSeiteState extends State<BoardSeite> {
   }
 
   Future<void> _linkHolen(BoardElement e) async {
-    final link = LinkAngaben.linkAus(e.inhalt);
-    final a = link == null
-        ? const LinkAngaben()
-        : await _linkHoler.angaben(link);
-    // Nicht erreichbar: beim nächsten Öffnen des Boards erneut versuchen.
-    if (a == null || !mounted) return;
-    String? datei;
-    final bild = a.bild;
-    if (bild != null) {
-      final bytes = await _linkHoler.bild(bild);
-      final b = bytes == null
-          ? null
-          : await bildVorbereiten(
-              RohDatei(bytes, 'vorschau.${bildEndung(bytes)}'),
-            );
-      if (b != null) datei = await _daten.dateiAblegen(b.inhalt, b.endung);
-    }
+    final felder = await _linkLader.laden(e.inhalt, praefix: 's.');
+    if (felder == null || !mounted) return;
     final jetzt = _szene.element(e.id);
-    if (jetzt == null || !mounted) return;
-    String kurz(String s, int n) => s.length <= n ? s : '${s.substring(0, n)}…';
+    if (jetzt == null) return;
     await _daten.boardAnwenden(
-      BoardOperation.aendern(
-        'Link-Vorschau',
-        [jetzt],
-        (_) => {
-          's.${ElementStil.titel}': kurz(a.titel, 300),
-          's.${ElementStil.beschreibung}': kurz(a.beschreibung, 600),
-          's.${ElementStil.linkStand}': 'fertig',
-          'datei': ?datei,
-        },
-      ),
+      BoardOperation.aendern('Link-Vorschau', [jetzt], (_) => felder),
     );
   }
 
@@ -229,7 +202,7 @@ class _BoardSeiteState extends State<BoardSeite> {
     _bilder.dispose();
     _pdfs.dispose();
     _vorschauen.dispose();
-    _linkHoler.schliessen();
+    _linkLader.schliessen();
     _pdfQuelle.schliessen();
     super.dispose();
   }
@@ -283,13 +256,16 @@ class _BoardSeiteState extends State<BoardSeite> {
     _auswahl.setzen({e.id});
   }
 
-  /// Legt Bilder und PDF-Seiten aufs Board, nebeneinander mittig um
-  /// [mitte] (Board-Koordinaten; ohne: Mitte der Ansicht). Ein Schritt zum
-  /// Rückgängigmachen. Gibt zurück, ob etwas hinzukam.
+  /// Legt Bilder, PDF-Seiten, Dateien und Links aufs Board, nebeneinander
+  /// mittig um [mitte] (Board-Koordinaten; ohne: Mitte der Ansicht). Ein
+  /// Schritt zum Rückgängigmachen; kommt es aus dem Eingang, wird
+  /// [eingang] im selben Schritt als einsortiert markiert. Gibt zurück, ob
+  /// etwas hinzukam.
   Future<bool> _dateienHinzufuegen(
     List<RohDatei> roh, {
     List<Uri> links = const [],
     Offset? mitte,
+    EingangEintrag? eingang,
   }) async {
     final standardBild = await _daten.standardStil(
       ElementArt.bild,
@@ -420,7 +396,17 @@ class _BoardSeiteState extends State<BoardSeite> {
             hoehe: g.height,
             reihenfolge: reihenfolge,
             inhalt: l.toString(),
-            stil: standardLink,
+            // Aus dem Eingang: schon geholte Angaben und Bild mitnehmen.
+            datei: eingang?.datei,
+            stil: {
+              ...standardLink,
+              for (final k in [
+                ElementStil.titel,
+                ElementStil.beschreibung,
+                ElementStil.linkStand,
+              ])
+                k: ?eingang?.angaben[k],
+            },
           ),
         ));
       }
@@ -450,18 +436,30 @@ class _BoardSeiteState extends State<BoardSeite> {
     final nurBilder = neu.every((e) => e.art == ElementArt.bild);
     final nurPdf = neu.every((e) => e.art == ElementArt.pdf);
     final nurLinks = neu.every((e) => e.art == ElementArt.link);
+    final jetzt = DateTime.now();
+    final anlegen = BoardOperation.anlegen(
+      neu,
+      jetzt: jetzt,
+      name: nurBilder
+          ? (neu.length == 1 ? 'Bild hinzufügen' : 'Bilder hinzufügen')
+          : nurPdf
+          ? 'PDF hinzufügen'
+          : nurLinks
+          ? (neu.length == 1 ? 'Link hinzufügen' : 'Links hinzufügen')
+          : 'Dateien hinzufügen',
+    );
     await _ausfuehren(
-      BoardOperation.anlegen(
-        neu,
-        jetzt: DateTime.now(),
-        name: nurBilder
-            ? (neu.length == 1 ? 'Bild hinzufügen' : 'Bilder hinzufügen')
-            : nurPdf
-            ? 'PDF hinzufügen'
-            : nurLinks
-            ? (neu.length == 1 ? 'Link hinzufügen' : 'Links hinzufügen')
-            : 'Dateien hinzufügen',
-      ),
+      eingang == null
+          ? anlegen
+          : BoardOperation('Einsortieren', [
+              ...anlegen.aenderungen,
+              ElementAenderung(
+                eingang.id,
+                tabelle: EingangEintrag.tabelle,
+                vorher: const {'einsortiertAm': null},
+                nachher: {'einsortiertAm': jetzt.toIso8601String()},
+              ),
+            ]),
     );
     _auswahl.setzen([for (final e in neu) e.id]);
     return true;
@@ -542,6 +540,42 @@ class _BoardSeiteState extends State<BoardSeite> {
     if (roh.isNotEmpty || links.isNotEmpty) {
       await _dateienHinzufuegen(roh, links: links, mitte: mitte);
     }
+  }
+
+  /// Karten aus der Eingangs-Spalte aufs Board ziehen (PHASE-3.md,
+  /// Schritt 3): Sie landen dort, wo losgelassen wird.
+  Widget _ausDemEingang(Widget kind) => DragTarget<EingangEintrag>(
+    onAcceptWithDetails: (d) {
+      final box = context.findRenderObject() as RenderBox?;
+      if (box == null) return;
+      final welt = _kamera.bildZuWelt(box.globalToLocal(d.offset));
+      unawaited(_einsortieren(d.data, welt));
+    },
+    builder: (context, _, _) => kind,
+  );
+
+  Future<void> _einsortieren(EingangEintrag e, Offset welt) async {
+    // Danach gelten die Tasten des Boards (⌘Z holt es zurück).
+    _ansicht.currentState?.fokussieren();
+    if (e.art == EingangArt.link) {
+      final link = LinkAngaben.linkAus(e.inhalt);
+      if (link == null) return;
+      await _dateienHinzufuegen(
+        const [],
+        links: [link],
+        mitte: welt,
+        eingang: e,
+      );
+      return;
+    }
+    final d = e.datei;
+    final bytes = d == null ? null : await _daten.dateiLesen(d);
+    if (bytes == null || !mounted) return;
+    await _dateienHinzufuegen(
+      [RohDatei(bytes, e.inhalt)],
+      mitte: welt,
+      eingang: e,
+    );
   }
 
   /// Bilder aus Finder, Explorer oder Browser hineinziehen. In Widget-Tests
@@ -953,37 +987,39 @@ class _BoardSeiteState extends State<BoardSeite> {
       child: Stack(
         children: [
           Positioned.fill(
-            child: _ablegbar(
-              MouseRegion(
-                cursor: _werkzeug == Werkzeug.auswahl
-                    ? MouseCursor.defer
-                    : SystemMouseCursors.precise,
-                child: BoardAnsicht(
-                  key: _ansicht,
-                  szene: _szene,
-                  kamera: _kamera,
-                  werkzeug: _werkzeug,
-                  onTippen: _tippen,
-                  onDoppelTippen: _doppelTippen,
-                  onAufgezogen: _aufgezogen,
-                  ohneText: _bearbeitet,
-                  auswahl: _auswahl,
-                  seiteId: widget.seiteId,
-                  onOperation: (op) => unawaited(_ausfuehren(op)),
-                  onEscape: () => werkzeug(Werkzeug.auswahl),
-                  bilder: _bilder,
-                  pdfs: _pdfs,
-                  vorschauen: _vorschauen,
-                  onSystemEinfuegen: _systemEinfuegen,
-                  onKontextmenue: _kontextmenue,
-                  ueberlagerung: bearbeitet == null
-                      ? null
-                      : TextBearbeiter(
-                          key: ValueKey('text:${bearbeitet.id}'),
-                          element: bearbeitet,
-                          kamera: _kamera,
-                          onFertig: _textFertig,
-                        ),
+            child: _ausDemEingang(
+              _ablegbar(
+                MouseRegion(
+                  cursor: _werkzeug == Werkzeug.auswahl
+                      ? MouseCursor.defer
+                      : SystemMouseCursors.precise,
+                  child: BoardAnsicht(
+                    key: _ansicht,
+                    szene: _szene,
+                    kamera: _kamera,
+                    werkzeug: _werkzeug,
+                    onTippen: _tippen,
+                    onDoppelTippen: _doppelTippen,
+                    onAufgezogen: _aufgezogen,
+                    ohneText: _bearbeitet,
+                    auswahl: _auswahl,
+                    seiteId: widget.seiteId,
+                    onOperation: (op) => unawaited(_ausfuehren(op)),
+                    onEscape: () => werkzeug(Werkzeug.auswahl),
+                    bilder: _bilder,
+                    pdfs: _pdfs,
+                    vorschauen: _vorschauen,
+                    onSystemEinfuegen: _systemEinfuegen,
+                    onKontextmenue: _kontextmenue,
+                    ueberlagerung: bearbeitet == null
+                        ? null
+                        : TextBearbeiter(
+                            key: ValueKey('text:${bearbeitet.id}'),
+                            element: bearbeitet,
+                            kamera: _kamera,
+                            onFertig: _textFertig,
+                          ),
+                  ),
                 ),
               ),
             ),

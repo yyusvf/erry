@@ -11,6 +11,11 @@ class ZielHeute extends Ziel {
   const ZielHeute();
 }
 
+/// Der Eingang (PHASE-3.md, Schritt 3).
+class ZielEingang extends Ziel {
+  const ZielEingang();
+}
+
 class ZielPapierkorb extends Ziel {
   const ZielPapierkorb();
 }
@@ -37,12 +42,25 @@ class Navigation extends ChangeNotifier {
   Ziel _ziel = const ZielHeute();
   bool _seitenleiste = true;
   bool _einstellungen = true;
+  bool _eingangSpalte = false;
 
   Ziel get ziel => _ziel;
   bool get seitenleiste => _seitenleiste;
 
   /// Einstellungs-Panel rechts neben Boards (nur auf diesem Gerät gemerkt).
   bool get einstellungen => _einstellungen;
+
+  /// Eingang als Spalte neben offenen Seiten (nur auf diesem Gerät).
+  bool get eingangSpalte => _eingangSpalte;
+
+  void eingangSpalteUmschalten() {
+    _eingangSpalte = !_eingangSpalte;
+    notifyListeners();
+    _dienste.daten.lokalSchreiben(
+      'eingangSpalte',
+      _eingangSpalte ? 'auf' : null,
+    );
+  }
 
   void einstellungenUmschalten() {
     _einstellungen = !_einstellungen;
@@ -57,6 +75,7 @@ class Navigation extends ChangeNotifier {
     final d = _dienste.daten;
     _seitenleiste = await d.lokalLesen('seitenleiste') != 'zu';
     _einstellungen = await d.lokalLesen('einstellungen') != 'zu';
+    _eingangSpalte = await d.lokalLesen('eingangSpalte') == 'auf';
     final p = await d.lokalLesen('projekt');
     if (p != null) {
       _ziel = ZielProjekt(p, seiteId: await d.lokalLesen('ort.$p'));
@@ -78,6 +97,7 @@ class Navigation extends ChangeNotifier {
   }
 
   void heute() => _setzen(const ZielHeute());
+  void eingang() => _setzen(const ZielEingang());
 
   /// Öffnet die Schnellsuche (⌘K) über dem aktuellen Ort; man bleibt, wo
   /// man ist, bis man einen Treffer wählt.
