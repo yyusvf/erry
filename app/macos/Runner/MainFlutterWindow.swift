@@ -23,6 +23,7 @@ class MainFlutterWindow: NSWindow {
     bilder = ErryBilder(messenger: flutterViewController.engine.binaryMessenger)
 
     super.awakeFromNib()
+    tastenBeobachten()
 
     for name in [
       NSWindow.didResizeNotification,
@@ -39,76 +40,65 @@ class MainFlutterWindow: NSWindow {
     }
   }
 
-  /// Ob beim letzten künstlichen ⌘V die ⌘-Taste ergänzt wurde.
-  private var befehlErgaenzt = false
+  private var tastenMonitor: Any?
 
-  /// Programme wie „Paste“ drücken ⌘V künstlich. Kommt dabei die ⌘-Taste
-  /// nur im Zustand der Sitzung an und nicht am Tastendruck selbst, hält
-  /// Erry das für ein „v“ (docs/PHASE-3.md, Feedback-Runde 1). Dann wird
-  /// ⌘ am Tastendruck ergänzt und danach wieder losgelassen.
-  override func sendEvent(_ event: NSEvent) {
-    guard event.type == .keyDown || event.type == .keyUp,
-          event.keyCode == 9 || event.charactersIgnoringModifiers?.lowercased() == "v"
-    else { return super.sendEvent(event) }
-    let sitzung = CGEventSource.flagsState(.combinedSessionState)
-    let geraet = CGEventSource.flagsState(.hidSystemState)
-    tastenProtokoll(event, sitzung: sitzung, geraet: geraet)
-    let fehlt = !event.modifierFlags.contains(.command) &&
-      (sitzung.contains(.maskCommand) || (event.type == .keyUp && befehlErgaenzt))
-    guard fehlt, let neu = NSEvent.keyEvent(
-      with: event.type,
-      location: event.locationInWindow,
-      modifierFlags: event.modifierFlags.union(.command),
-      timestamp: event.timestamp,
-      windowNumber: event.windowNumber,
-      context: nil,
-      characters: event.characters ?? "v",
-      charactersIgnoringModifiers: event.charactersIgnoringModifiers ?? "v",
-      isARepeat: event.isARepeat,
-      keyCode: event.keyCode
-    ) else { return super.sendEvent(event) }
-    befehlErgaenzt = event.type == .keyDown
-    super.sendEvent(neu)
-    if event.type == .keyUp && !geraet.contains(.maskCommand),
-       let los = NSEvent.keyEvent(
-         with: .flagsChanged,
-         location: event.locationInWindow,
-         modifierFlags: event.modifierFlags.subtracting(.command),
-         timestamp: event.timestamp,
-         windowNumber: event.windowNumber,
-         context: nil,
-         characters: "",
-         charactersIgnoringModifiers: "",
-         isARepeat: false,
-         keyCode: 55
-       ) {
-      super.sendEvent(los)
+  /// Programme wie „Paste“ drücken ⌘V künstlich und melden dabei nur
+  /// „⌘ gedrückt“, nicht welche ⌘-Taste (links/rechts). Flutter wertet aber
+  /// nur Letzteres aus und hält es für ein „v“ (docs/PHASE-3.md,
+  /// Feedback-Runde 1). Erry ergänzt dann die linke Taste und lässt sie
+  /// nach dem Loslassen wieder los.
+  private func tastenBeobachten() {
+    tastenMonitor = NSEvent.addLocalMonitorForEvents(
+      matching: [.keyDown, .keyUp]
+    ) { [weak self] e in
+      let roh = e.modifierFlags.rawValue
+      var dazu: UInt = 0
+      // Allgemeines Bit gesetzt, aber keine Seite: die linke Taste ergänzen.
+      for (allgemein, links, rechts) in [
+        (NSEvent.ModifierFlags.command.rawValue, UInt(0x8), UInt(0x10)),
+        (NSEvent.ModifierFlags.shift.rawValue, UInt(0x2), UInt(0x4)),
+        (NSEvent.ModifierFlags.option.rawValue, UInt(0x20), UInt(0x40)),
+        (NSEvent.ModifierFlags.control.rawValue, UInt(0x1), UInt(0x2000)),
+      ] where roh & allgemein != 0 && roh & (links | rechts) == 0 {
+        dazu |= links
+      }
+      guard dazu != 0, let neu = NSEvent.keyEvent(
+        with: e.type,
+        location: e.locationInWindow,
+        modifierFlags: NSEvent.ModifierFlags(rawValue: roh | dazu),
+        timestamp: e.timestamp,
+        windowNumber: e.windowNumber,
+        context: nil,
+        characters: e.characters ?? "",
+        charactersIgnoringModifiers: e.charactersIgnoringModifiers ?? "",
+        isARepeat: e.isARepeat,
+        keyCode: e.keyCode
+      ) else { return e }
+      if e.type == .keyUp {
+        // Danach wieder loslassen, sonst gälte der nächste Klick als ⌘-Klick.
+        DispatchQueue.main.async { self?.sondertastenLoslassen(e) }
+      }
+      return neu
     }
   }
 
-  /// Vorübergehend: schreibt für jedes „v“ die gemeldeten Sondertasten in
-  /// `tasten.log` im App-Ordner (keine Inhalte), um „Paste“ nachzuvollziehen.
-  private func tastenProtokoll(_ e: NSEvent, sitzung: CGEventFlags, geraet: CGEventFlags) {
-    guard let ordner = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
-    else { return }
-    let datei = ordner.appendingPathComponent("tasten.log")
-    let zeile = String(
-      format: "%@ %@ code=%d flags=%lx sitzung=%llx geraet=%llx\n",
-      ISO8601DateFormatter().string(from: Date()),
-      e.type == .keyDown ? "down" : "up",
-      Int(e.keyCode),
-      UInt(e.modifierFlags.rawValue),
-      sitzung.rawValue,
-      geraet.rawValue
+  private func sondertastenLoslassen(_ e: NSEvent) {
+    let jetzt = NSEvent.ModifierFlags(
+      rawValue: UInt(CGEventSource.flagsState(.combinedSessionState).rawValue)
     )
-    guard let daten = zeile.data(using: .utf8) else { return }
-    if let h = try? FileHandle(forWritingTo: datei) {
-      h.seekToEndOfFile()
-      h.write(daten)
-      try? h.close()
-    } else {
-      try? daten.write(to: datei)
-    }
+    guard let los = NSEvent.keyEvent(
+      with: .flagsChanged,
+      location: e.locationInWindow,
+      modifierFlags: jetzt,
+      timestamp: ProcessInfo.processInfo.systemUptime,
+      windowNumber: e.windowNumber,
+      context: nil,
+      characters: "",
+      charactersIgnoringModifiers: "",
+      isARepeat: false,
+      keyCode: 55
+    ) else { return }
+    sendEvent(los)
   }
 
   override func layoutIfNeeded() {
