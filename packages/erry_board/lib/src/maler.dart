@@ -66,7 +66,9 @@ class BoardMaler extends CustomPainter {
     this.vorschauen,
     this.pixelDichte = 1,
   }) : _stand = szene.stand,
-       super(repaint: Listenable.merge([kamera, bilder, pdfs, vorschauen]));
+       super(
+         repaint: Listenable.merge([szene, kamera, bilder, pdfs, vorschauen]),
+       );
 
   final Szene szene;
   final Kamera kamera;

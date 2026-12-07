@@ -34,9 +34,6 @@ class ZielProjekt extends Ziel {
   final String? seiteId;
 }
 
-/// Reiter der rechten Leiste neben offenen Seiten (Feedback-Runde 1).
-enum RechterReiter { aufgaben, termine, einstellungen }
-
 /// Navigation mit „letztem Ort“ pro Projekt (nur auf diesem Gerät).
 class Navigation extends ChangeNotifier {
   Navigation(this._dienste);
@@ -44,8 +41,7 @@ class Navigation extends ChangeNotifier {
   final Dienste _dienste;
   Ziel _ziel = const ZielHeute();
   bool _seitenleiste = true;
-  RechterReiter _reiter = RechterReiter.einstellungen;
-  bool _rechtsOffen = true;
+  bool _einstellungen = true;
   bool _eingangSpalte = false;
   Set<String> _aufgeklappt = {};
 
@@ -67,19 +63,8 @@ class Navigation extends ChangeNotifier {
   Ziel get ziel => _ziel;
   bool get seitenleiste => _seitenleiste;
 
-  /// Offener Reiter der rechten Leiste, `null` = zu (nur auf diesem Gerät
-  /// gemerkt). Auf Text-Seiten bleibt die Leiste beim Reiter Einstellungen
-  /// zu, weil es dort nichts einzustellen gibt.
-  RechterReiter? get rechts => _rechtsOffen ? _reiter : null;
-
-  /// Knöpfe oben rechts: öffnet die Leiste mit diesem Reiter, wechselt den
-  /// Reiter oder schließt sie, wenn er schon offen ist.
-  void rechtsZeigen(RechterReiter r) {
-    _rechtsOffen = !(_rechtsOffen && _reiter == r);
-    _reiter = r;
-    notifyListeners();
-    _dienste.daten.lokalSchreiben('rechts', _rechtsOffen ? r.name : 'zu');
-  }
+  /// Einstellungs-Panel rechts neben Boards (nur auf diesem Gerät gemerkt).
+  bool get einstellungen => _einstellungen;
 
   /// Eingang als Spalte neben offenen Seiten (nur auf diesem Gerät).
   bool get eingangSpalte => _eingangSpalte;
@@ -93,15 +78,19 @@ class Navigation extends ChangeNotifier {
     );
   }
 
+  void einstellungenUmschalten() {
+    _einstellungen = !_einstellungen;
+    notifyListeners();
+    _dienste.daten.lokalSchreiben(
+      'einstellungen',
+      _einstellungen ? null : 'zu',
+    );
+  }
+
   Future<void> laden() async {
     final d = _dienste.daten;
     _seitenleiste = await d.lokalLesen('seitenleiste') != 'zu';
-    final rechts =
-        await d.lokalLesen('rechts') ??
-        // Vor Feedback-Runde 1 gab es nur das Einstellungs-Panel.
-        (await d.lokalLesen('einstellungen') == 'zu' ? 'zu' : null);
-    _rechtsOffen = rechts != 'zu';
-    _reiter = RechterReiter.values.asNameMap()[rechts] ?? _reiter;
+    _einstellungen = await d.lokalLesen('einstellungen') != 'zu';
     _eingangSpalte = await d.lokalLesen('eingangSpalte') == 'auf';
     _aufgeklappt = {
       ...?(await d.lokalLesen('aufgeklappt'))

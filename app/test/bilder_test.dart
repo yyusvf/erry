@@ -247,16 +247,11 @@ void main() {
     await warten(t);
     await bild(t, k, 'recherche');
 
-    await t.tap(find.byKey(const ValueKey('knopf:Aufgaben')));
-    await warten(t);
-    await warten(t);
-    await bild(t, k, 'aufgaben_leiste');
-
     await t.tap(find.byKey(const ValueKey('knopf:Termine')));
     await warten(t);
     await warten(t);
-    await bild(t, k, 'termin_leiste');
-    await t.tap(find.byKey(const ValueKey('knopf:Termine')));
+    await bild(t, k, 'termin_panel');
+    await t.tap(find.byKey(const ValueKey('termine-schliessen')));
     await warten(t);
 
     nav.suche();

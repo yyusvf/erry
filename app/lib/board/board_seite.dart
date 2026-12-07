@@ -13,7 +13,6 @@ import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 
-import '../rahmen/rechte_leiste.dart';
 import '../umgebung.dart';
 import '../drive/drive_dialog.dart';
 import '../eingang/eingang_karte.dart' show endungVon;
@@ -1049,17 +1048,43 @@ class _BoardSeiteState extends State<BoardSeite> {
         : 'Festgelegt für neue Elemente in allen Projekten.';
   }
 
-  Widget _panel(BuildContext context) => RechteLeiste(
-    projektId: widget.projektId,
-    einstellungen: (_) => ListenableBuilder(
-      listenable: _auswahl,
-      builder: (context, _) => EinstellungsPanel(
-        auswahl: _ausgewaehlt,
-        onAendern: _panelAendern,
-        onStandard: _alsStandard,
+  Widget _panel(BuildContext context) {
+    final c = ErryTheme.of(context);
+    final offen = Umgebung.nav(context).einstellungen;
+    final reduziert = ErryAccess.reduceMotion(context);
+    const breite = ErrySize.einstellungsPanel + 1; // mit Haarlinie
+    return AnimatedContainer(
+      duration: reduziert ? ErryMotion.reduziert : ErryMotion.seitenleiste,
+      curve: ErryMotion.seitenleisteKurve,
+      width: offen ? breite : 0,
+      child: ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.topLeft,
+          minWidth: breite,
+          maxWidth: breite,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const ErryHairline(vertical: true),
+              Expanded(
+                child: ColoredBox(
+                  color: c.rahmen,
+                  child: ListenableBuilder(
+                    listenable: _auswahl,
+                    builder: (context, _) => EinstellungsPanel(
+                      auswahl: _ausgewaehlt,
+                      onAendern: _panelAendern,
+                      onStandard: _alsStandard,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

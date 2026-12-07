@@ -143,6 +143,34 @@ class Fenster extends StatelessWidget {
   };
 }
 
+/// Zurück und Vor (Feedback-Runde 1): oben rechts in der Seitenleiste neben
+/// der Ampel, bei eingeklappter Seitenleiste in der Topbar.
+class NavPfeile extends StatelessWidget {
+  const NavPfeile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final nav = Umgebung.nav(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ErryKnopf(
+          key: const ValueKey('zurueck'),
+          icon: LucideIcons300.chevronLeft,
+          hinweis: istMac ? 'Zurück (⌘[)' : 'Zurück (Alt+←)',
+          onTap: nav.kannZurueck ? nav.zurueck : null,
+        ),
+        ErryKnopf(
+          key: const ValueKey('vor'),
+          icon: LucideIcons300.chevronRight,
+          hinweis: istMac ? 'Vor (⌘])' : 'Vor (Alt+→)',
+          onTap: nav.kannVor ? nav.vor : null,
+        ),
+      ],
+    );
+  }
+}
+
 /// Topbar: Seitenleiste, Projektname, Seiten-Tabs, Fensterknöpfe.
 class Topbar extends StatelessWidget {
   const Topbar({super.key});
@@ -169,19 +197,12 @@ class Topbar extends StatelessWidget {
                 hinweis: 'Seitenleiste',
                 onTap: nav.seitenleisteUmschalten,
               ),
-              const SizedBox(width: ErrySpace.x1),
-              ErryKnopf(
-                key: const ValueKey('zurueck'),
-                icon: LucideIcons300.chevronLeft,
-                hinweis: istMac ? 'Zurück (⌘[)' : 'Zurück (Alt+←)',
-                onTap: nav.kannZurueck ? nav.zurueck : null,
-              ),
-              ErryKnopf(
-                key: const ValueKey('vor'),
-                icon: LucideIcons300.chevronRight,
-                hinweis: istMac ? 'Vor (⌘])' : 'Vor (Alt+→)',
-                onTap: nav.kannVor ? nav.vor : null,
-              ),
+              // Bei offener Seitenleiste sitzen die Pfeile dort neben der
+              // Ampel.
+              if (!nav.seitenleiste) ...[
+                const SizedBox(width: ErrySpace.x1),
+                const NavPfeile(),
+              ],
               const SizedBox(width: ErrySpace.x1),
               if (ziel is ZielProjekt)
                 Expanded(
@@ -305,9 +326,9 @@ class _ProjektLeiste extends StatelessWidget {
                   padding: const EdgeInsets.only(left: ErrySpace.x1),
                   child: ErryKnopf(
                     icon: LucideIcons300.panelRight,
-                    aktiv: nav.rechts == RechterReiter.einstellungen,
+                    aktiv: nav.einstellungen,
                     hinweis: 'Einstellungen',
-                    onTap: () => nav.rechtsZeigen(RechterReiter.einstellungen),
+                    onTap: nav.einstellungenUmschalten,
                   ),
                 );
               },

@@ -255,7 +255,7 @@ Text-Seiten funktionieren wie Apple Notizen: Überschriften, Absätze, Listen, C
 
 - Jede Aufgabe gehört zu einem Projekt und kann beliebig tief Unteraufgaben haben.
 - Es gibt zwei Daten: **fällig am** (die Deadline) und **geplant für** (wann du es machst).
-- Anlegen kannst du Aufgaben in der Übersicht, im Aufgaben-Reiter der rechten Leiste (iPhone: Aufgaben-Panel) oder aus einer Textzeile.
+- Anlegen kannst du Aufgaben in der Übersicht, im Aufgaben-Panel oder aus einer Textzeile.
 - Sie erscheinen in „Heute“.
 
 ### Termine
@@ -430,5 +430,6 @@ Ausführlicher Plan: [PHASE-2.md](PHASE-2.md).
 | 07.12.2026 | iPhone-Schritt (Phase 3, Schritt 7) erneut verschoben | auf Wunsch; erst Mac und Windows im Alltag festigen |
 | 07.12.2026 | Feedback-Runde 1 vor Phase 4 (PHASE-3.md): rechte Leiste mit Reitern, Zurück/Vor, aufklappbare Projekte in der Seitenleiste, Vorschau in Erry mit Leertaste für Quick Look, Bilder im Text mit Griffen | Ergebnis des ersten Ausprobierens; Bedienung vor neuen Board-Funktionen |
 | 07.12.2026 | Kopieren aus Text-Seiten mit HTML und Klartext mit Aufzählungszeichen | Listen und Format sollen in Word, Pages und Notizen erhalten bleiben |
-| 08.12.2026 | Aufgaben und Termine am Rechner in der angedockten rechten Leiste statt als schwebende Panels; Reiter Einstellungen nur auf Boards | eine Stelle für alles Rechte, bleibt beim Arbeiten offen; auf dem iPhone fehlt der Platz, dort bleiben Panels |
 | 08.12.2026 | Zurück/Vor-Verlauf nur für die laufende Sitzung | nach dem Neustart öffnet Erry ohnehin am letzten Ort |
+| 08.12.2026 | Rechte Leiste mit Reitern (Feedback-Runde 1, Punkt 11) zurückgenommen: rechts bleibt nur das Einstellungs-Panel, Aufgaben und Termine bleiben schwebende Panels | nach dem Ausprobieren auf Wunsch |
+| 08.12.2026 | Zurück/Vor-Pfeile in der Seitenleiste neben der Ampel statt in der Topbar | gehören zur Navigation, die Topbar bleibt fürs Projekt frei |

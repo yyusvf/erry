@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:erry_core/erry_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
 import 'index.dart';
@@ -56,7 +57,9 @@ extension ElementGeometrie on BoardElement {
 
 /// Alle Elemente eines Boards mit Index und Reihenfolge. Wird bei jeder
 /// Änderung aus der Datenbank nur dort aktualisiert, wo sich etwas tat.
-class Szene {
+/// Meldet jede Änderung, damit die Maler auch während des Ziehens neu
+/// zeichnen (sonst springt ein Element erst beim Loslassen).
+class Szene with ChangeNotifier {
   final RasterIndex _index = RasterIndex();
   final Map<String, BoardElement> _elemente = {};
   final Map<String, int> _rang = {};
@@ -125,6 +128,7 @@ class Szene {
       ..clear()
       ..addAll({for (final (i, e) in liste.indexed) e.id: i});
     stand++;
+    notifyListeners();
   }
 
   /// Sichtbare Elemente in Zeichenreihenfolge.

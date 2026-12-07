@@ -27,9 +27,23 @@ class Seitenleiste extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Platz für die Ampel-Knöpfe auf dem Mac, zugleich Zieh-Fläche.
-          // ignore: prefer_const_constructors
-          DragToMoveArea(child: SizedBox(height: istMac ? 46 : ErrySpace.x2)),
+          // Platz für die Ampel-Knöpfe auf dem Mac, zugleich Zieh-Fläche;
+          // rechtsbündig Zurück und Vor (so hoch wie die Topbar).
+          const SizedBox(
+            height: ErrySize.topbar,
+            child: Stack(
+              children: [
+                Positioned.fill(child: DragToMoveArea(child: SizedBox())),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Padding(
+                    padding: EdgeInsets.only(right: ErrySpace.x2),
+                    child: NavPfeile(),
+                  ),
+                ),
+              ],
+            ),
+          ),
           Expanded(
             child: StreamBuilder<List<Bereich>>(
               stream: daten.bereiche(),

@@ -9,9 +9,7 @@ import 'rahmen_test.dart' show beenden, starten, warten;
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
-  testWidgets('Rechte Leiste: Reiter öffnen, wechseln und schließen', (
-    t,
-  ) async {
+  testWidgets('Aufgaben-Panel öffnen und schließen', (t) async {
     final (daten, nav) = await starten(t);
     final b = (await t.runAsync(() => daten.neuerBereich('Uni')))!;
     final p = (await t.runAsync(() => daten.neuesProjekt(b.id, 'Entwerfen')))!;
@@ -21,28 +19,13 @@ void main() {
     await t.runAsync(() => daten.neueAufgabe(p.id, 'Grundriss'));
     nav.seiteOeffnen(p.id, s.id);
     await warten(t);
-    // Auf Text-Seiten bleibt der Reiter Einstellungen zu.
-    expect(nav.rechts, RechterReiter.einstellungen);
-    expect(find.byKey(const ValueKey('rechts:einstellungen')), findsNothing);
-
-    final aufgaben = find.byKey(const ValueKey('knopf:Aufgaben'));
-    await t.tap(aufgaben);
+    final knopf = find.byKey(const ValueKey('knopf:Aufgaben'));
+    await t.tap(knopf);
     await warten(t);
-    expect(find.byKey(const ValueKey('rechts:aufgaben')), findsOneWidget);
-    expect(find.text('Grundriss'), findsOneWidget);
-    // Kein Reiter Einstellungen auf Text-Seiten.
-    expect(find.byKey(const ValueKey('reiter:einstellungen')), findsNothing);
-
-    // In der Leiste selbst wechseln.
-    await t.tap(find.byKey(const ValueKey('reiter:termine')));
+    expect(find.byKey(const ValueKey('aufgaben-panel')), findsOneWidget);
+    await t.tap(knopf, warnIfMissed: false);
     await warten(t);
-    expect(nav.rechts, RechterReiter.termine);
-    expect(find.byKey(const ValueKey('rechts:termine')), findsOneWidget);
-
-    await t.tap(find.byKey(const ValueKey('knopf:Termine')));
-    await warten(t);
-    expect(nav.rechts, isNull);
-    expect(find.byKey(const ValueKey('rechts:termine')), findsNothing);
+    expect(find.byKey(const ValueKey('aufgaben-panel')), findsNothing);
     expect(t.takeException(), isNull);
     await beenden(t, daten);
   });

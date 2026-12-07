@@ -120,4 +120,15 @@ void main() {
     expect(BoardMaler.zuletztGezeichnet, lessThan(1000));
     expect(proBild, lessThan(8));
   });
+
+  test('Szene meldet Vorschau beim Ziehen (Maler zeichnen live)', () {
+    final s = Szene()..aktualisieren([el('a', 0, 0)]);
+    var gemeldet = 0;
+    s.addListener(() => gemeldet++);
+    s.vorschau([el('a', 40, 0)]);
+    expect(gemeldet, 1);
+    expect(s.element('a')!.x, 40);
+    s.vorschauEnde();
+    expect(gemeldet, 2);
+  });
 }

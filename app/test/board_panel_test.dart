@@ -5,8 +5,6 @@ import 'package:erry_ui/erry_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:erry/navigation.dart';
-
 import 'rahmen_test.dart' show beenden, starten, warten;
 
 void main() {
@@ -136,10 +134,10 @@ void main() {
     expect(find.text('gemischt'), findsWidgets);
 
     // Ausblenden über den Knopf in der Topbar.
-    expect(nav.rechts, RechterReiter.einstellungen);
-    await t.tap(find.byKey(const ValueKey('knopf:Einstellungen')));
+    expect(nav.einstellungen, isTrue);
+    await t.tap(find.bySemanticsLabel('Einstellungen'));
     await warten(t);
-    expect(nav.rechts, isNull);
+    expect(nav.einstellungen, isFalse);
     expect(find.byType(ErryAbschnitt).hitTestable(), findsNothing);
 
     semantik.dispose();

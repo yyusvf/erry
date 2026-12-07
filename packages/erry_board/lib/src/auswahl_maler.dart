@@ -58,7 +58,7 @@ class AuswahlMaler extends CustomPainter {
     required this.farben,
     this.griffe = true,
   }) : _stand = szene.stand,
-       super(repaint: Listenable.merge([auswahl, kamera]));
+       super(repaint: Listenable.merge([szene, auswahl, kamera]));
 
   final Szene szene;
   final Auswahl auswahl;

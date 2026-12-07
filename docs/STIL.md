@@ -37,7 +37,8 @@ Herkunft der Mischung: die Aufteilung aus Variante C (angedockt, Haarlinien), de
 
 - **Seitenleiste** links, volle Fensterhöhe, 240 breit (per Ziehen 200 bis 320 verstellbar), einklappbar auf 0. Sie ist durch eine Haarlinie vom Rest getrennt.
 - **Topbar** über dem Inhaltsbereich, 46 hoch, durch eine Haarlinie vom Board getrennt.
-- **Rechte Leiste** neben offenen Seiten, 280 breit, angedockt wie die Seitenleiste, mit Rahmen-Material und Haarlinie; gleitet wie sie auf und zu. Sie ist bewusst nicht aus Glas: Eine große Glasfläche über dem bewegten Board wäre zu teuer. Oben eine Reiterreihe mit 8 Rand (Knöpfe gleich breit, der offene als Aktiv-Karte, darunter eine Haarlinie): **Aufgaben**, **Termine** und – nur auf Boards – **Einstellungen**. Die Knöpfe oben rechts in der Topbar öffnen die Leiste mit ihrem Reiter, wechseln den Reiter oder schließen sie, wenn er schon offen ist. Leiste und Reiter merkt sich jedes Gerät. Auf dem iPhone bleiben Aufgaben und Termine Panels aus Glas.
+- **Einstellungs-Panel** des Boards rechts, 280 breit, angedockt wie die Seitenleiste, mit Rahmen-Material und Haarlinie. Es ist bewusst nicht aus Glas: Eine große Glasfläche über dem bewegten Board wäre zu teuer.
+- **Zurück und Vor** (Feedback-Runde 1): zwei Pfeil-Knöpfe rechtsbündig in der obersten Zeile der Seitenleiste, auf einer Höhe mit der Ampel (die Zeile ist so hoch wie die Topbar, auch unter Windows). Bei eingeklappter Seitenleiste stehen sie in der Topbar rechts neben dem Seitenleisten-Knopf. Ohne Verlauf in die Richtung sind sie gedimmt.
 - **Projekte aufklappen** (Feedback-Runde 1): rechts im Projekt-Eintrag ein Chevron 14 in `text-3` (zu: nach rechts, auf: nach unten, 120 ms gedreht). Aufgeklappt stehen darunter die Seiten des Projekts, 24 eingerückt, mit Board- bzw. Text-Symbol in `text-2`; die offene Seite ist Aktiv-Karte. Welche Projekte aufgeklappt sind, merkt sich jedes Gerät.
 - **Klappt die Seitenleiste ein**, wächst das Board. Auf dem Mac wandern die Fensterknöpfe dann in die Topbar links.
 - **Mac:** Das Fenster hat keine eigene Titelleiste. Die Ampel-Knöpfe sitzen oben links in der Seitenleiste.
@@ -50,9 +51,9 @@ Herkunft der Mischung: die Aufteilung aus Variante C (angedockt, Haarlinien), de
 
 | Ebene | Was | Material | Schatten |
 |---|---|---|---|
-| 0 · Rahmen | Seitenleiste, Topbar, rechte Leiste | deckend `rahmen` | keiner, Trennung durch Haarlinie |
+| 0 · Rahmen | Seitenleiste, Topbar, Einstellungs-Panel | deckend `rahmen` | keiner, Trennung durch Haarlinie |
 | 1 · Fläche | Board, Text-Seite, Übersicht, Heute | deckend `flaeche` | keiner |
-| 2 · Schwebend | Werkzeugpalette, Aufgaben- und Termin-Panel (iPhone), Kontextmenüs, Tooltips, Abstands-Chips auf dem Board | Glas | `schatten-schwebend` |
+| 2 · Schwebend | Werkzeugpalette, Aufgaben- und Termin-Panel, Kontextmenüs, Tooltips, Abstands-Chips auf dem Board | Glas | `schatten-schwebend` |
 | 3 · Overlay | Dialoge, Schnellsuche (⌘K / Strg+K) | Glas stark | `schatten-overlay`, dahinter ein Schleier mit Blur |
 
 Was aktiv ist (Projekt in der Seitenleiste, Tab, gedrückter Knopf, gewählte Option), wird auf jeder Ebene zur **Aktiv-Karte**.
@@ -86,7 +87,7 @@ Schatten sind als x/y/Unschärfe angegeben.
 
 | Token | Hell | Dunkel (Entwurf) | Verwendung |
 |---|---|---|---|
-| `rahmen` | #EFEFF1 | #1E1E21 | Seitenleiste, Topbar, rechte Leiste |
+| `rahmen` | #EFEFF1 | #1E1E21 | Seitenleiste, Topbar, Einstellungs-Panel |
 | `flaeche` | #FAFAF9 | #161618 | Board, Seiten |
 | `karte` | #FFFFFF | #2C2C30 | Aktiv-Karten, Eingabefelder |
 | `text-1` | #1C1C1F | #ECECEE | Haupttext, Titel, aktive Icons |
@@ -133,11 +134,11 @@ Board-Elemente folgen nicht diesen Radien, sondern den Board-Standards (KONZEPT.
 |---|---|
 | Seitenleiste | 240 breit (200 bis 320) |
 | Topbar | 46 hoch |
-| Rechte Leiste (Aufgaben, Termine, Einstellungen) | 280 breit |
+| Einstellungs-Panel | 280 breit |
 | Listenzeile | 30 hoch |
 | Knopf | 28 hoch |
 | Werkzeugknopf | 32 × 30 |
-| Aufgaben- und Termin-Panel (iPhone) | 240 breit |
+| Aufgaben-Panel | 240 breit |
 | Eingangs-Spalte | 240 breit, links neben der offenen Seite |
 | Karten (Übersicht, Eingang) | 220 breit, Vorschau 220 × 140 |
 | Dialog | 360 breit (Standard) |
