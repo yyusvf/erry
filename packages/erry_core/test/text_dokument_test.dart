@@ -106,4 +106,33 @@ void main() {
     expect(alt.art, BlockArt.absatz);
     expect(alt.text, 'Film');
   });
+
+  test('Kopieren als HTML und Klartext behält Listen und Marken', () {
+    const d = TextDokument([
+      TextBlock(id: '1', art: BlockArt.ueberschrift1, text: 'Plan'),
+      TextBlock(
+        id: '2',
+        art: BlockArt.punkt,
+        text: 'Holz & Stein',
+        marken: [Marke(MarkenArt.fett, 0, 4)],
+      ),
+      TextBlock(id: '3', art: BlockArt.punkt, text: 'Eiche', einzug: 1),
+      TextBlock(id: '4', art: BlockArt.punkt, text: 'Licht'),
+      TextBlock(id: '5', art: BlockArt.nummer, text: 'Eins'),
+      TextBlock(id: '6', art: BlockArt.nummer, text: 'Zwei'),
+      TextBlock(id: '7', art: BlockArt.absatz, text: 'Ende'),
+    ]);
+    expect(
+      d.html,
+      '<meta charset="utf-8"><h1>Plan</h1>'
+      '<ul><li><b>Holz</b> &amp; Stein<ul><li>Eiche</li></ul></li>'
+      '<li>Licht</li></ul>'
+      '<ol><li>Eins</li><li>Zwei</li></ol>'
+      '<p>Ende</p>',
+    );
+    expect(
+      d.kopiertext,
+      'Plan\n• Holz & Stein\n\t• Eiche\n• Licht\n1. Eins\n2. Zwei\nEnde',
+    );
+  });
 }

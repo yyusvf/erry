@@ -91,6 +91,121 @@ class TextDokument {
     return teile.join();
   }
 
+  /// Als HTML für die Zwischenablage (Feedback-Runde 1): Word, Pages,
+  /// Notizen und Mail übernehmen so Überschriften, Listen und Marken.
+  String get html {
+    final aus = StringBuffer('<meta charset="utf-8">');
+    // Offene Listen als Stapel (ul/ol); jede hat ein offenes <li>.
+    final offen = <String>[];
+    void schliessenBis(int tiefe) {
+      while (offen.length > tiefe) {
+        aus.write('</li></${offen.removeLast()}>');
+      }
+    }
+
+    for (final b in bloecke) {
+      final liste = switch (b.art) {
+        BlockArt.punkt || BlockArt.checkbox => 'ul',
+        BlockArt.nummer => 'ol',
+        _ => null,
+      };
+      if (liste == null) {
+        schliessenBis(0);
+      } else {
+        final tiefe = b.einzug + 1;
+        schliessenBis(tiefe);
+        if (offen.length == tiefe && offen.last != liste) {
+          schliessenBis(tiefe - 1);
+        }
+        if (offen.length == tiefe) {
+          aus.write('</li>');
+        }
+        while (offen.length < tiefe) {
+          aus.write('<$liste>');
+          offen.add(liste);
+          if (offen.length < tiefe) aus.write('<li>');
+        }
+        aus.write('<li>');
+      }
+      final t = _htmlText(b);
+      aus.write(switch (b.art) {
+        BlockArt.absatz => '<p>$t</p>',
+        BlockArt.ueberschrift1 => '<h1>$t</h1>',
+        BlockArt.ueberschrift2 => '<h2>$t</h2>',
+        BlockArt.ueberschrift3 => '<h3>$t</h3>',
+        BlockArt.punkt || BlockArt.nummer => t,
+        BlockArt.checkbox => '${b.erledigt ? '☑' : '☐'} $t',
+        BlockArt.zitat => '<blockquote>$t</blockquote>',
+        BlockArt.trennlinie => '<hr>',
+        BlockArt.bild || BlockArt.datei => '<p>${_esc(b.text)}</p>',
+        BlockArt.link =>
+          '<p><a href="${_esc(b.text)}">'
+              '${_esc(b.titel.isEmpty ? b.text : b.titel)}</a></p>',
+      });
+    }
+    schliessenBis(0);
+    return aus.toString();
+  }
+
+  static String _esc(String t) => t
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+
+  static String _htmlText(TextBlock b) {
+    if (b.istMedium) return _esc(b.text);
+    final n = b.text.length;
+    final an = List.generate(n + 1, (_) => <String>[]);
+    final aus = List.generate(n + 1, (_) => <String>[]);
+    for (final m in b.marken) {
+      if (m.ende > n || m.start >= m.ende) continue;
+      final (tagAn, tagAus) = switch (m.art) {
+        MarkenArt.fett => ('<b>', '</b>'),
+        MarkenArt.kursiv => ('<i>', '</i>'),
+        MarkenArt.unterstrichen => ('<u>', '</u>'),
+        MarkenArt.durchgestrichen => ('<s>', '</s>'),
+        MarkenArt.code => ('<code>', '</code>'),
+        MarkenArt.link => ('<a href="${_esc(m.url ?? '')}">', '</a>'),
+      };
+      an[m.start].add(tagAn);
+      aus[m.ende].insert(0, tagAus);
+    }
+    final t = StringBuffer();
+    for (var i = 0; i <= n; i++) {
+      aus[i].forEach(t.write);
+      an[i].forEach(t.write);
+      if (i < n) t.write(_esc(b.text[i]));
+    }
+    return t.toString().replaceAll('\n', '<br>');
+  }
+
+  /// Als Klartext zum Kopieren: Aufzählungszeichen, Nummern und Kästchen
+  /// bleiben sichtbar, Einzüge als Tabulator.
+  String get kopiertext {
+    final aus = <String>[];
+    var nummer = <int, int>{};
+    for (final b in bloecke) {
+      final einzug = '\t' * b.einzug;
+      if (b.art != BlockArt.nummer) {
+        nummer = {};
+      } else {
+        nummer.removeWhere((tiefe, _) => tiefe > b.einzug);
+      }
+      aus.add(switch (b.art) {
+        BlockArt.punkt => '$einzug• ${b.text}',
+        BlockArt.nummer =>
+          '$einzug${nummer.update(b.einzug, (x) => x + 1, ifAbsent: () => 1)}. '
+              '${b.text}',
+        BlockArt.checkbox => '$einzug${b.erledigt ? '☑' : '☐'} ${b.text}',
+        BlockArt.trennlinie => '———',
+        BlockArt.link => b.titel.isEmpty ? b.text : '${b.titel}\n${b.text}',
+        _ => b.text,
+      });
+    }
+    return aus.join('\n');
+  }
+
   /// Reiner Text, z. B. für die Suche (bei Links auch der Titel).
   String get klartext => bloecke
       .map((b) => b.titel.isEmpty ? b.text : '${b.titel}\n${b.text}')

@@ -173,3 +173,33 @@ Von dort ziehst du Karten auf ein Board in der Seitenleiste oder in eine offene 
 | 6 Suche, Feinschliff | **Suche** (Schema 9, geprüfte Migration, Index neu aufgebaut): offene Einträge im Eingang mit Link-Titel bzw. Dateiname, Notiz und Adresse (eigene Trefferart „Eingang“ in ⌘K, öffnet den Eingang; Einsortiertes wird dort gefunden, wo es liegt); Link-Titel von Link-Karten zählen zum Board, Link-Titel und Dateinamen in Text-Seiten zum Text. **Feinschliff:** ⌘O öffnet die gewählte Karte (Datei, Link, PDF, Bild), PDFs auch per Doppelklick; Kontextmenü mit „Link kopieren“, bei verknüpften Karten „Im Drive öffnen“ und „Verknüpfung lösen“ (rückgängig zu machen); Hinweis im Eingang nennt auch das Ziehen in Texte. **Stresstest** (Profil-Build, 60 Hz, 1279 × 766) mit 1200 Elementen, davon zusätzlich 100 Link-Karten mit Vorschaubild und 100 Datei-Karten: Verschieben 100 % im Budget (p95 1,8 ms, p99 3,6 ms), Zoomen 100 % (p95 1,5 ms, höchstens 7,8 ms), Board steht nach 0,07 s, PDF scharf nach 0,10 s, Speicher 247 MB (höchstens 323 MB). Tests: Suche in Daten und ⌘K. Offen: Windows | 07.12.2026 |
 | 7 iPhone | Erneut verschoben (auf deinen Wunsch). Kommt zusammen mit Phase 2, Schritt 9, sobald das iPhone dran ist. | 07.12.2026 |
 | 8 Windows, Abschluss | **Windows-Build** über GitHub (Lauf 47929041460) grün: Prüfung, Tests und Build; Installation „Erry-Windows-Installation“ (17 MB) liegt als Download beim Lauf bereit. Windows-Stellen im neuen Code durchgesehen: Dateien und Drive-Dateien öffnen über den Explorer (Drive für Desktop als eigenes Laufwerk mit „Meine Ablage“/„My Drive“), Links über den Standardbrowser, Kürzel mit Strg statt ⌘, Datei-Karten ohne Vorschaubild (nur Kürzel). **Offen, nur auf deiner Seite prüfbar:** alle Schritte am PC durchgehen, Stresstest auf dem PC, eine Woche Alltagstest mit dem Eingang auf Mac und Windows | 07.12.2026 |
+
+## Feedback-Runde 1 (07.12.2026)
+
+Dein erstes Feedback nach dem Ausprobieren am Mac. Wird vor Phase 4 abgearbeitet, der Reihe nach.
+
+**Fehler**
+
+1. **Einfügen aus „Paste“:** Im Text kommt nur ein „v“, auf dem Board nichts. Paste drückt ⌘V künstlich, Erry bemerkt die ⌘-Taste dabei nicht.
+2. **Kopieren aus Text-Seiten** verliert Aufzählungen, Überschriften und Fett. Erry legt künftig formatierten Text (HTML) und Klartext mit Aufzählungszeichen in die Zwischenablage.
+3. **Textfeld auf dem Board** wächst erst nach dem Abwählen mit, nicht schon beim Schreiben.
+
+**Gefühl**
+
+4. **Auswahlrahmen dezenter:** Im dunklen Modus sind Rahmen und Griffe fast weiß und zu auffällig.
+5. **Weiches Öffnen und Schließen** für die Eingangs-Spalte und die rechte Leiste (wie die Seitenleiste).
+6. **Ziehen mit Live-Bewegung:** Beim Umsortieren (Aufgaben, Seiten, Projekte) rücken die anderen Einträge schon während des Ziehens zur Seite.
+
+**Bedienung**
+
+7. **Bilder im Text** mit Griffen frei skalieren (statt „Kleiner“/„Volle Breite“). Das Bild bleibt ein eigener Absatz.
+8. **Vorschau in Erry:** Doppelklick auf Bild, PDF oder Datei zeigt sie groß in Erry, mit Knopf „Öffnen“ fürs eigene Programm. Leertaste öffnet die Übersicht von macOS (Quick Look), wie im Finder; Leertaste gedrückt halten und ziehen verschiebt weiter das Board.
+9. **Seitenleiste:** Projekte lassen sich aufklappen und zeigen ihre Seiten (Boards, Texte) zum direkten Öffnen.
+10. **Zurück und Vor:** Pfeile in der Topbar und ⌘[ / ⌘], wie im Browser.
+11. **Rechte Leiste mit Reitern:** Einstellungen, Aufgaben und Termine teilen sich die Leiste rechts; oben wechselt man zwischen ihnen.
+
+| Punkt | Ergebnis | Datum |
+|---|---|---|
+| 1 Einfügen aus „Paste“ | Vermutete Ursache: Paste meldet die ⌘-Taste nur im Zustand der Sitzung, nicht am Tastendruck. Erry ergänzt dann ⌘ am „v“ und lässt sie danach wieder los (Swift, `MainFlutterWindow.sendEvent`). Vorübergehend schreibt Erry für jedes „v“ die gemeldeten Sondertasten (keine Inhalte) in `tasten.log` im App-Ordner, damit wir es nach deinem Test sicher wissen. Offen: dein Test mit Paste | 07.12.2026 |
+| 2 Formatiert kopieren | ⌘C/⌘X in Text-Seiten legen HTML (Überschriften, Listen mit Einzug, fett/kursiv/unterstrichen/durchgestrichen, Links), Klartext mit •, Nummern, ☐/☑ und Tab-Einzug sowie Errys eigenes Format in die Zwischenablage. Innerhalb von Erry kommen mehrere Zeilen oder Listen damit samt Format an (neue IDs, ohne Aufgaben-Verbindung). Test: HTML und Klartext. Offen: in Word, Pages, Notizen ausprobieren | 07.12.2026 |
+| 3 Textfeld wächst | Beim Tippen meldet das Textfeld seine Höhe, das Board zeigt Rahmen und Fläche sofort in der neuen Größe (nur Vorschau, gespeichert wird beim Abschluss wie bisher, ein ⌘Z-Schritt) | 07.12.2026 |

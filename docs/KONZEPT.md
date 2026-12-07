@@ -428,3 +428,5 @@ Ausführlicher Plan: [PHASE-2.md](PHASE-2.md).
 | 07.12.2026 | Verknüpfte Drive-Dateien sind immer Datei-Karten, auch Bilder und PDFs | das Drive-Zeichen und „im Programm öffnen“ gibt es nur dort; wer ein Bild zeigen will, importiert es |
 | 07.12.2026 | Verknüpfte Dateien werden alle 3 Minuten geprüft (solange das Board offen ist) | erfüllt „nach spätestens fünf Minuten aktuell“ mit Luft für eine langsame Verbindung |
 | 07.12.2026 | iPhone-Schritt (Phase 3, Schritt 7) erneut verschoben | auf Wunsch; erst Mac und Windows im Alltag festigen |
+| 07.12.2026 | Feedback-Runde 1 vor Phase 4 (PHASE-3.md): rechte Leiste mit Reitern, Zurück/Vor, aufklappbare Projekte in der Seitenleiste, Vorschau in Erry mit Leertaste für Quick Look, Bilder im Text mit Griffen | Ergebnis des ersten Ausprobierens; Bedienung vor neuen Board-Funktionen |
+| 07.12.2026 | Kopieren aus Text-Seiten mit HTML und Klartext mit Aufzählungszeichen | Listen und Format sollen in Word, Pages und Notizen erhalten bleiben |

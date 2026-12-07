@@ -39,6 +39,78 @@ class MainFlutterWindow: NSWindow {
     }
   }
 
+  /// Ob beim letzten künstlichen ⌘V die ⌘-Taste ergänzt wurde.
+  private var befehlErgaenzt = false
+
+  /// Programme wie „Paste“ drücken ⌘V künstlich. Kommt dabei die ⌘-Taste
+  /// nur im Zustand der Sitzung an und nicht am Tastendruck selbst, hält
+  /// Erry das für ein „v“ (docs/PHASE-3.md, Feedback-Runde 1). Dann wird
+  /// ⌘ am Tastendruck ergänzt und danach wieder losgelassen.
+  override func sendEvent(_ event: NSEvent) {
+    guard event.type == .keyDown || event.type == .keyUp,
+          event.keyCode == 9 || event.charactersIgnoringModifiers?.lowercased() == "v"
+    else { return super.sendEvent(event) }
+    let sitzung = CGEventSource.flagsState(.combinedSessionState)
+    let geraet = CGEventSource.flagsState(.hidSystemState)
+    tastenProtokoll(event, sitzung: sitzung, geraet: geraet)
+    let fehlt = !event.modifierFlags.contains(.command) &&
+      (sitzung.contains(.maskCommand) || (event.type == .keyUp && befehlErgaenzt))
+    guard fehlt, let neu = NSEvent.keyEvent(
+      with: event.type,
+      location: event.locationInWindow,
+      modifierFlags: event.modifierFlags.union(.command),
+      timestamp: event.timestamp,
+      windowNumber: event.windowNumber,
+      context: nil,
+      characters: event.characters ?? "v",
+      charactersIgnoringModifiers: event.charactersIgnoringModifiers ?? "v",
+      isARepeat: event.isARepeat,
+      keyCode: event.keyCode
+    ) else { return super.sendEvent(event) }
+    befehlErgaenzt = event.type == .keyDown
+    super.sendEvent(neu)
+    if event.type == .keyUp && !geraet.contains(.maskCommand),
+       let los = NSEvent.keyEvent(
+         with: .flagsChanged,
+         location: event.locationInWindow,
+         modifierFlags: event.modifierFlags.subtracting(.command),
+         timestamp: event.timestamp,
+         windowNumber: event.windowNumber,
+         context: nil,
+         characters: "",
+         charactersIgnoringModifiers: "",
+         isARepeat: false,
+         keyCode: 55
+       ) {
+      super.sendEvent(los)
+    }
+  }
+
+  /// Vorübergehend: schreibt für jedes „v“ die gemeldeten Sondertasten in
+  /// `tasten.log` im App-Ordner (keine Inhalte), um „Paste“ nachzuvollziehen.
+  private func tastenProtokoll(_ e: NSEvent, sitzung: CGEventFlags, geraet: CGEventFlags) {
+    guard let ordner = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+    else { return }
+    let datei = ordner.appendingPathComponent("tasten.log")
+    let zeile = String(
+      format: "%@ %@ code=%d flags=%lx sitzung=%llx geraet=%llx\n",
+      ISO8601DateFormatter().string(from: Date()),
+      e.type == .keyDown ? "down" : "up",
+      Int(e.keyCode),
+      UInt(e.modifierFlags.rawValue),
+      sitzung.rawValue,
+      geraet.rawValue
+    )
+    guard let daten = zeile.data(using: .utf8) else { return }
+    if let h = try? FileHandle(forWritingTo: datei) {
+      h.seekToEndOfFile()
+      h.write(daten)
+      try? h.close()
+    } else {
+      try? daten.write(to: datei)
+    }
+  }
+
   override func layoutIfNeeded() {
     super.layoutIfNeeded()
     ampelPositionieren()

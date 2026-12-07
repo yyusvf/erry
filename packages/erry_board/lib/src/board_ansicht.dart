@@ -141,6 +141,17 @@ class BoardAnsichtState extends State<BoardAnsicht>
   /// Holt den Tastatur-Fokus aufs Board (z. B. nach dem Bearbeiten).
   void fokussieren() => _fokus.requestFocus();
 
+  /// Zeigt ein Element mit neuer Höhe, ohne zu speichern (Text beim
+  /// Tippen). Bleibt, bis der nächste Stand aus der Datenbank kommt.
+  void hoeheVorschau(String id, double hoehe) {
+    final e = widget.szene.element(id);
+    if (e == null || (e.hoehe - hoehe).abs() < 0.5) return;
+    widget.szene.vorschau([
+      BoardElement.ausFeldern(e.id, {...e.felder, 'hoehe': hoehe}),
+    ]);
+    setState(() {});
+  }
+
   /// Vorschau beim Aufziehen (Board-Koordinaten).
   final _vorschau = ValueNotifier<(Offset, Offset)?>(null);
 

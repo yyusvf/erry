@@ -8,6 +8,7 @@ import 'package:erry_ui/erry_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
+import 'package:super_clipboard/super_clipboard.dart';
 import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 import 'package:super_editor/super_editor.dart';
 
@@ -497,7 +498,7 @@ class _TextSeiteState extends State<TextSeite> {
   void _einsetzen(List<TextBlock> bloecke, {DocumentPosition? an}) {
     final e = _editor;
     if (e == null || bloecke.isEmpty) return;
-    final knoten = [for (final b in bloecke) MedienKnoten(b)];
+    final knoten = [for (final b in bloecke) knotenAus(b)];
     final sel = an == null
         ? e.composer.selection
         : DocumentSelection.collapsed(position: an);
@@ -602,7 +603,72 @@ class _TextSeiteState extends State<TextSeite> {
     return ExecutionInstruction.haltExecution;
   }
 
+  /// Eigenes Format in der Zwischenablage, damit Kopiertes innerhalb von
+  /// Erry mit Listen und Marken ankommt.
+  static const _erryText = CustomValueFormat<String>(
+    applicationId: 'app.erry.text',
+  );
+
+  /// ⌘C und ⌘X: formatiert kopieren (Feedback-Runde 1). Andere Apps
+  /// bekommen HTML und Klartext mit Aufzählungszeichen, Erry sein Format.
+  ExecutionInstruction _kopieren({
+    required SuperEditorContext editContext,
+    required KeyEvent keyEvent,
+  }) {
+    final k = keyEvent.logicalKey;
+    if (keyEvent is! KeyDownEvent ||
+        (k != LogicalKeyboardKey.keyC && k != LogicalKeyboardKey.keyX) ||
+        !keyEvent.isPrimaryShortcutKeyPressed ||
+        HardwareKeyboard.instance.isShiftPressed) {
+      return ExecutionInstruction.continueExecution;
+    }
+    final auswahl = editContext.composer.selection;
+    if (auswahl == null) return ExecutionInstruction.continueExecution;
+    if (auswahl.isCollapsed) return ExecutionInstruction.haltExecution;
+    unawaited(_inAblage(auswahlAlsDokument(editContext.document, auswahl)));
+    if (k == LogicalKeyboardKey.keyX) {
+      editContext.commonOps.deleteSelection(TextAffinity.downstream);
+    }
+    return ExecutionInstruction.haltExecution;
+  }
+
+  Future<void> _inAblage(TextDokument d) async {
+    final ablage = SystemClipboard.instance;
+    if (ablage == null) {
+      await Clipboard.setData(ClipboardData(text: d.kopiertext));
+      return;
+    }
+    await ablage.write([
+      DataWriterItem()
+        ..add(Formats.htmlText(d.html))
+        ..add(Formats.plainText(d.kopiertext))
+        ..add(_erryText(d.kodieren())),
+    ]);
+  }
+
+  /// Aus Erry Kopiertes über mehrere Zeilen oder mit Listen; sonst null.
+  Future<TextDokument?> _erryAusAblage() async {
+    try {
+      final leser = await SystemClipboard.instance?.read();
+      if (leser == null || !leser.canProvide(_erryText)) return null;
+      final roh = await leser.readValue(_erryText);
+      if (roh == null) return null;
+      final d = TextDokument.lesen(roh);
+      final einfach =
+          d.bloecke.length == 1 && d.bloecke.single.art == BlockArt.absatz;
+      return d.bloecke.isEmpty || einfach ? null : d;
+    } on Object {
+      return null;
+    }
+  }
+
   Future<void> _einfuegenAusAblage(SuperEditorContext editContext) async {
+    final eigenes = await _erryAusAblage();
+    if (!mounted) return;
+    if (eigenes != null) {
+      _einsetzen(alsNeueBloecke(eigenes));
+      return;
+    }
     final roh = await dateienAusZwischenablage(textVorrang: true);
     if (!mounted) return;
     if (roh.isNotEmpty) {
@@ -776,6 +842,7 @@ class _TextSeiteState extends State<TextSeite> {
                         ...defaultComponentBuilders,
                       ],
                       keyboardActions: [
+                        _kopieren,
                         _einfuegen,
                         _kuerzelZurAufgabe,
                         ...defaultKeyboardActions,

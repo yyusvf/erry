@@ -13,9 +13,10 @@ const aufgabeSchluessel = 'erryAufgabe';
 const _blockArtSchluessel = 'blockType';
 
 MutableDocument zuEditor(TextDokument d) =>
-    MutableDocument(nodes: [for (final b in d.bloecke) _knoten(b)]);
+    MutableDocument(nodes: [for (final b in d.bloecke) knotenAus(b)]);
 
-DocumentNode _knoten(TextBlock b) {
+/// Der Editor-Knoten für einen Block.
+DocumentNode knotenAus(TextBlock b) {
   final text = _attributiert(b.text, b.marken);
   return switch (b.art) {
     BlockArt.absatz => ParagraphNode(id: b.id, text: text),
@@ -161,3 +162,50 @@ List<Marke> _marken(AttributedText t) {
   );
   return aus;
 }
+
+/// Der ausgewählte Teil als eigenes [TextDokument], zum Kopieren
+/// (Feedback-Runde 1). Angeschnittene Absätze nur mit dem gewählten Text.
+TextDokument auswahlAlsDokument(Document d, DocumentSelection auswahl) {
+  final bereich = auswahl.normalize(d);
+  final knoten = d.getNodesInside(bereich.start, bereich.end);
+  final bloecke = <TextBlock>[];
+  for (final n in knoten) {
+    final b = _block(n);
+    if (b == null) continue;
+    if (n is! TextNode) {
+      bloecke.add(b);
+      continue;
+    }
+    var von = 0;
+    var bis = n.text.length;
+    if (n.id == bereich.start.nodeId) {
+      von = (bereich.start.nodePosition as TextNodePosition).offset;
+    }
+    if (n.id == bereich.end.nodeId) {
+      bis = (bereich.end.nodePosition as TextNodePosition).offset;
+    }
+    if (von == 0 && bis == n.text.length) {
+      bloecke.add(b);
+      continue;
+    }
+    final teil = n.text.copyText(von, bis);
+    bloecke.add(
+      TextBlock(
+        id: b.id,
+        art: b.art,
+        text: teil.toPlainText(),
+        marken: _marken(teil),
+        einzug: b.einzug,
+        erledigt: b.erledigt,
+      ),
+    );
+  }
+  return TextDokument(bloecke);
+}
+
+/// Kopierte Blöcke zum Einsetzen: neue IDs, ohne Verbindung zu Aufgaben
+/// (sonst hingen zwei Kästchen an derselben Aufgabe).
+List<TextBlock> alsNeueBloecke(TextDokument d) => [
+  for (final b in d.bloecke)
+    TextBlock.ausJson({...b.json, 'id': neueId()}..remove('aufgabeId')),
+];

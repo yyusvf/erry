@@ -18,12 +18,17 @@ class TextBearbeiter extends StatefulWidget {
     required this.element,
     required this.kamera,
     required this.onFertig,
+    this.onHoehe,
     super.key,
   });
 
   final BoardElement element;
   final Kamera kamera;
   final void Function(String text, double hoehe) onFertig;
+
+  /// Neue Höhe des Textes schon beim Tippen, damit Rahmen und Fläche des
+  /// Elements gleich mitwachsen (Feedback-Runde 1). Nur bei Texten.
+  final void Function(double hoehe)? onHoehe;
 
   @override
   State<TextBearbeiter> createState() => _TextBearbeiterState();
@@ -34,10 +39,12 @@ class _TextBearbeiterState extends State<TextBearbeiter> {
   final _fokus = FocusNode();
   final _feld = GlobalKey();
   bool _fertig = false;
+  double? _gemeldet;
 
   @override
   void initState() {
     super.initState();
+    _c.addListener(_hoeheMelden);
     _fokus.addListener(() {
       if (!_fokus.hasFocus) _beenden();
     });
@@ -53,6 +60,18 @@ class _TextBearbeiterState extends State<TextBearbeiter> {
     _c.dispose();
     _fokus.dispose();
     super.dispose();
+  }
+
+  void _hoeheMelden() {
+    if (widget.onHoehe == null || widget.element.art != ElementArt.text) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _fertig) return;
+      final box = _feld.currentContext?.findRenderObject() as RenderBox?;
+      final h = box?.size.height;
+      if (h == null || h == _gemeldet) return;
+      _gemeldet = h;
+      widget.onHoehe!(h);
+    });
   }
 
   void _beenden() {

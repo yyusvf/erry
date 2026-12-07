@@ -792,8 +792,10 @@ class _BoardSeiteState extends State<BoardSeite> {
     final id = _bearbeitet;
     setState(() => _bearbeitet = null);
     _ansicht.currentState?.fokussieren();
-    final e = id == null ? null : _szene.element(id);
+    final e = id == null ? null : _szene.gespeichert(id);
     if (e == null) return;
+    // Die beim Tippen gezeigte Höhe stehen lassen, bis gespeichert ist.
+    _szene.vorschauBisZumNaechstenStand();
     if (e.art == ElementArt.text && text.trim().isEmpty) {
       // Leerer Text verschwindet (in den Papierkorb, rückgängig möglich).
       unawaited(
@@ -1159,6 +1161,15 @@ class _BoardSeiteState extends State<BoardSeite> {
                             element: bearbeitet,
                             kamera: _kamera,
                             onFertig: _textFertig,
+                            onHoehe: (h) =>
+                                _ansicht.currentState?.hoeheVorschau(
+                                  bearbeitet.id,
+                                  h +
+                                      2 *
+                                          ElementStil.innenabstandVon(
+                                            bearbeitet,
+                                          ),
+                                ),
                           ),
                   ),
                 ),
