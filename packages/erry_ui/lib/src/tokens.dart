@@ -237,7 +237,7 @@ abstract final class ErryBoard {
 
   /// Auswahl (STIL.md, 9): Rahmen, Saum, Griffe, Drehgriff.
   static const double auswahlRahmen = 1.25;
-  static const double auswahlSaum = 2;
+  static const double auswahlSaum = 1;
   static const double griff = 8;
   static const double griffRadius = 2;
   static const double drehgriffAbstand = 20;

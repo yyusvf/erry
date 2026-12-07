@@ -118,8 +118,8 @@ final class ErryColors {
     glowRand: Color(0x1AFFFFFF), // Weiß 10 %
     schleier: Color(0x59000000), // Schwarz 35 %
     raster: Color(0x33FFFFFF), // Weiß 20 %
-    auswahl: Color(0xFFECECEE),
-    halo: Color(0xCC000000), // Schwarz 80 %
+    auswahl: Color(0xFFA4A4AC), // wie text-2, nicht weiß (Feedback-Runde 1)
+    halo: Color(0x66000000), // Schwarz 40 %
     ueberfaellig: Color(0xFFE0736A),
     markierung: Color(0x3DECECEE), // text-1 mit 24 %
   );

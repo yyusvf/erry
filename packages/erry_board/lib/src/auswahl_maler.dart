@@ -129,7 +129,7 @@ class AuswahlMaler extends CustomPainter {
     ..color = farben.halo;
 
   void _griff(Canvas canvas, Offset p, {required bool rund}) {
-    final fuellung = Paint()..color = const Color(0xFFFFFFFF);
+    final fuellung = Paint()..color = farben.flaeche;
     final rand = _linie(ErryBoard.auswahlRahmen);
     if (rund) {
       canvas

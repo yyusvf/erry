@@ -70,16 +70,35 @@ class Fenster extends StatelessWidget {
                 Expanded(
                   child: Row(
                     children: [
-                      // Eingang als Spalte neben einer offenen Seite.
-                      if (nav.eingangSpalte &&
-                          ziel is ZielProjekt &&
-                          ziel.seiteId != null) ...[
-                        const SizedBox(
-                          width: ErrySize.eingangSpalte,
-                          child: EingangSpalte(),
+                      // Eingang als Spalte neben einer offenen Seite,
+                      // gleitet wie die Seitenleiste auf und zu.
+                      if (ziel is ZielProjekt && ziel.seiteId != null)
+                        AnimatedContainer(
+                          duration: reduziert
+                              ? ErryMotion.reduziert
+                              : ErryMotion.seitenleiste,
+                          curve: ErryMotion.seitenleisteKurve,
+                          width: nav.eingangSpalte
+                              ? ErrySize.eingangSpalte + 1
+                              : 0,
+                          child: const ClipRect(
+                            child: OverflowBox(
+                              alignment: Alignment.topRight,
+                              minWidth: ErrySize.eingangSpalte + 1,
+                              maxWidth: ErrySize.eingangSpalte + 1,
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  SizedBox(
+                                    width: ErrySize.eingangSpalte,
+                                    child: EingangSpalte(),
+                                  ),
+                                  ErryHairline(vertical: true),
+                                ],
+                              ),
+                            ),
+                          ),
                         ),
-                        const ErryHairline(vertical: true),
-                      ],
                       Expanded(
                         child: ColoredBox(
                           color: c.flaeche,

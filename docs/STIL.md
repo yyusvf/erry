@@ -99,8 +99,8 @@ Schatten sind als x/y/Unschärfe angegeben.
 | `glow-rand` | Weiß 95 % | Weiß 10 % | Lichtkante am Glas |
 | `schleier` | #1C1C20 mit 10 % | Schwarz 35 % | hinter Dialogen |
 | `raster` | Schwarz 18 % | Weiß 20 % | Punkt-Raster auf dem Board (Kontrast wie Freeform) |
-| `auswahl` | #1C1C1F | #ECECEE | Auswahlrahmen, Griffe, Hilfslinien |
-| `halo` | Weiß 80 % | Schwarz 80 % | Saum um Auswahl und Hilfslinien |
+| `auswahl` | #1C1C1F | #A4A4AC | Auswahlrahmen, Griffe, Hilfslinien |
+| `halo` | Weiß 80 % | Schwarz 40 % | Saum um Auswahl und Hilfslinien |
 | `ueberfaellig` | #C2483D | #E0736A | einzige Signalfarbe |
 | `markierung` | `text-1` 14 % | `text-1` 24 % | Textmarkierung in Text-Seiten |
 
@@ -188,8 +188,8 @@ Board-Elemente folgen nicht diesen Radien, sondern den Board-Standards (KONZEPT.
 ## 9. Board-Details
 
 - **Fläche:** `flaeche` mit Punkt-Raster (`raster`) alle 22, pro Seite abschaltbar. Beim Herauszoomen wird das Raster ausgedünnt, damit es nicht flimmert.
-- **Auswahl:** Rahmen 1,25 in `auswahl` mit 2 `halo` außen herum. So ist er auf hellen und dunklen Bildern gleich gut sichtbar.
-- **Griffe:** 8 × 8, Radius 2, weiß gefüllt, Rand 1,25 in `auswahl`. Der Drehgriff ist rund (10), sitzt 20 über der Oberkante und hat dieselben Farben. Griffe bleiben auf dem Bildschirm gleich groß, egal wie gezoomt ist. Bei Mehrfachauswahl hat jedes Element einen dünnen Rahmen (1 ohne Saum) und die Gruppe die Griffe.
+- **Auswahl:** Rahmen 1,25 in `auswahl` mit 1 `halo` außen herum. So ist er auf hellen und dunklen Bildern sichtbar, ohne zu dominieren.
+- **Griffe:** 8 × 8, Radius 2, gefüllt in `flaeche`, Rand 1,25 in `auswahl`. Der Drehgriff ist rund (10), sitzt 20 über der Oberkante und hat dieselben Farben. Griffe bleiben auf dem Bildschirm gleich groß, egal wie gezoomt ist. Bei Mehrfachauswahl hat jedes Element einen dünnen Rahmen (1 ohne Saum) und die Gruppe die Griffe.
 - **Lasso (Mehrfachauswahl):** Rahmen 1 gestrichelt in `auswahl`, Füllung `auswahl` 4 %.
 - **Hilfslinien beim Einrasten:** 1 in `auswahl` mit `halo`. Abstandsmaße erscheinen als kleine Glas-Chips mit der Zahl in 11 px.
 - **Board-Vorschau auf der Seiten-Karte:** das Board selbst, klein gezeichnet und eingepasst mit 12 Rand (`ErryBoard.vorschauRand`), ohne Punktraster, in den Ecken der Karte beschnitten. Leeres Board: Symbol wie bei Text-Seiten.
