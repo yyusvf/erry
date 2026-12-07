@@ -2,6 +2,7 @@ import Cocoa
 import EventKit
 import FlutterMacOS
 import ImageIO
+import Quartz
 import QuickLookThumbnailing
 
 class MainFlutterWindow: NSWindow {
@@ -99,6 +100,37 @@ class MainFlutterWindow: NSWindow {
       keyCode: 55
     ) else { return }
     sendEvent(los)
+  }
+
+  // MARK: Quick Look (Leertaste)
+
+  private var quickLookDateien: [URL] = []
+
+  func quickLook(_ dateien: [URL]) {
+    guard let panel = QLPreviewPanel.shared() else { return }
+    if panel.isVisible && dateien == quickLookDateien {
+      panel.orderOut(nil)
+      return
+    }
+    quickLookDateien = dateien
+    makeKeyAndOrderFront(nil)
+    panel.updateController()
+    panel.reloadData()
+    panel.makeKeyAndOrderFront(nil)
+  }
+
+  override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool {
+    !quickLookDateien.isEmpty
+  }
+
+  override func beginPreviewPanelControl(_ panel: QLPreviewPanel!) {
+    panel.dataSource = self
+    panel.delegate = self
+  }
+
+  override func endPreviewPanelControl(_ panel: QLPreviewPanel!) {
+    panel.dataSource = nil
+    panel.delegate = nil
   }
 
   override func layoutIfNeeded() {
@@ -259,6 +291,17 @@ final class ErryBilder {
           return
         }
         antwort(ErryBilder.driveOeffnen(pfad))
+      case "quickLook":
+        // Übersicht von macOS (Leertaste, Feedback-Runde 1). Nur Dateien
+        // aus Errys eigenem Ordner, umgeschaltet wie im Finder.
+        guard let pfade = aufruf.arguments as? [String],
+              let fenster = NSApp.windows.compactMap({ $0 as? MainFlutterWindow }).first
+        else {
+          antwort(false)
+          return
+        }
+        fenster.quickLook(pfade.map { URL(fileURLWithPath: $0) })
+        antwort(true)
       default:
         antwort(FlutterMethodNotImplemented)
       }
@@ -331,5 +374,24 @@ final class ErryBilder {
     )
     guard CGImageDestinationFinalize(ziel) else { return nil }
     return ausgabe as Data
+  }
+}
+
+extension MainFlutterWindow: QLPreviewPanelDataSource, QLPreviewPanelDelegate {
+  func numberOfPreviewItems(in panel: QLPreviewPanel!) -> Int {
+    quickLookDateien.count
+  }
+
+  func previewPanel(_ panel: QLPreviewPanel!, previewItemAt index: Int) -> QLPreviewItem! {
+    quickLookDateien[index] as NSURL
+  }
+
+  /// Leertaste im offenen Panel schließt es wieder (wie im Finder).
+  func previewPanel(_ panel: QLPreviewPanel!, handle event: NSEvent!) -> Bool {
+    if event.type == .keyDown && event.keyCode == 49 {
+      panel.orderOut(nil)
+      return true
+    }
+    return false
   }
 }

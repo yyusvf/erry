@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:erry_board/erry_board.dart';
 import 'package:erry_core/erry_core.dart';
 import 'package:erry_data/erry_data.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -64,11 +63,12 @@ class DateiDienst {
     return dateiOeffnen(datei, anzeigeName(e));
   }
 
-  /// Wie [oeffnen], für eine abgelegte Datei mit dem Namen [name].
-  Future<bool> dateiOeffnen(String datei, String name) async {
+  /// Schreibgeschützte Kopie der abgelegten Datei [datei] unter ihrem
+  /// Namen [name] (zum Öffnen und für Quick Look); null, wenn sie fehlt.
+  Future<File?> kopieZumAnsehen(String datei, String name) async {
     try {
       final quelle = await daten.dateiLokal(datei);
-      if (quelle == null) return false;
+      if (quelle == null) return null;
       final ordner = Directory(
         '${(await _ordner('geoeffnet')).path}/${datei.split('.').first}',
       );
@@ -80,6 +80,17 @@ class DateiDienst {
           await Process.run('chmod', ['444', ziel.path]);
         }
       }
+      return ziel;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Wie [oeffnen], für eine abgelegte Datei mit dem Namen [name].
+  Future<bool> dateiOeffnen(String datei, String name) async {
+    try {
+      final ziel = await kopieZumAnsehen(datei, name);
+      if (ziel == null) return false;
       if (Platform.isWindows) {
         final r = await Process.run('explorer.exe', [ziel.path]);
         // explorer.exe meldet auch bei Erfolg oft 1.
@@ -88,6 +99,41 @@ class DateiDienst {
       return await _kanal.invokeMethod<bool>('oeffnen', ziel.path) ?? false;
     } on Object {
       return false;
+    }
+  }
+
+  /// Ob es die Übersicht von macOS (Quick Look) gibt.
+  static bool get hatQuickLook => _quickLook && Platform.isMacOS;
+
+  /// Zeigt die Datei in der Übersicht von macOS; ein zweites Mal schließt
+  /// sie (Leertaste, Feedback-Runde 1).
+  Future<bool> quickLook(String datei, String name) async {
+    if (!hatQuickLook) return false;
+    final ziel = await kopieZumAnsehen(datei, name);
+    if (ziel == null) return false;
+    try {
+      return await _kanal.invokeMethod<bool>('quickLook', [ziel.path]) ?? false;
+    } on Object {
+      return false;
+    }
+  }
+
+  /// Große Quick-Look-Vorschau (PNG) für die Vorschau in Erry; nicht
+  /// gespeichert.
+  Future<Uint8List?> vorschauGross(
+    String datei, {
+    double groesse = 1600,
+  }) async {
+    if (!_quickLook || !Dateien.gueltig(datei)) return null;
+    try {
+      final quelle = await daten.dateiLokal(datei);
+      if (quelle == null) return null;
+      return await _kanal.invokeMethod<Uint8List>('vorschau', {
+        'pfad': quelle.path,
+        'groesse': groesse,
+      });
+    } on Object {
+      return null;
     }
   }
 
@@ -142,7 +188,6 @@ class DateiDienst {
 
   /// Dateiname zum Öffnen: der gespeicherte Name ohne Pfadzeichen, mit der
   /// Endung der abgelegten Datei.
-  @visibleForTesting
   static String anzeigeName(BoardElement e) =>
       nameMitEndung(e.inhalt, e.datei ?? '');
 

@@ -23,7 +23,7 @@ class PdfQuelle {
 
   /// Startet die PDF-Bibliothek einmal; false, wenn sie fehlt (etwa in
   /// Widget-Tests).
-  static Future<bool> _vorbereiten() => _bereit ??= pdfrxFlutterInitialize()
+  static Future<bool> vorbereiten() => _bereit ??= pdfrxFlutterInitialize()
       .then((_) => true, onError: (Object _) => false);
 
   Future<PdfDocument?> _dokument(String datei) {
@@ -35,7 +35,7 @@ class PdfQuelle {
     // Wirft nie: Wer fehlt oder kaputt ist, bekommt null.
     final neu = () async {
       try {
-        if (!await _vorbereiten()) return null;
+        if (!await vorbereiten()) return null;
         final bytes = await laden(datei);
         if (bytes == null) return null;
         return await PdfDocument.openData(bytes, sourceName: datei);
@@ -95,7 +95,7 @@ class PdfQuelle {
 
   /// Seitengrößen eines PDFs (zum Anlegen); null, wenn es keins ist.
   static Future<List<SeitenGroesse>?> seiten(Uint8List bytes) async {
-    if (!await _vorbereiten()) return null;
+    if (!await vorbereiten()) return null;
     try {
       final d = await PdfDocument.openData(bytes);
       try {

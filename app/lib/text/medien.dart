@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:erry_board/erry_board.dart';
@@ -63,10 +64,17 @@ class MedienKnoten extends BlockNode {
 
 /// Zeichnet [MedienKnoten] (STIL.md, 7 „Text-Seiten“). [oeffnen]: Doppelklick.
 class MedienBaustein implements ComponentBuilder {
-  const MedienBaustein({required this.daten, required this.oeffnen});
+  const MedienBaustein({
+    required this.daten,
+    required this.oeffnen,
+    required this.anteilSetzen,
+  });
 
   final ErryDaten daten;
   final void Function(TextBlock block) oeffnen;
+
+  /// Neue Breite eines Bildes als Anteil der Lesebreite (Griffe).
+  final void Function(String nodeId, double anteil) anteilSetzen;
 
   @override
   SingleColumnLayoutComponentViewModel? createViewModel(
@@ -96,6 +104,7 @@ class MedienBaustein implements ComponentBuilder {
       ausgewaehlt: sel is UpstreamDownstreamNodeSelection && !sel.isCollapsed,
       auswahlFarbe: componentViewModel.selectionColor,
       oeffnen: () => oeffnen(componentViewModel.block),
+      anteilSetzen: (a) => anteilSetzen(componentViewModel.nodeId, a),
     );
   }
 }
@@ -148,6 +157,7 @@ class _Medium extends StatefulWidget {
     required this.ausgewaehlt,
     required this.auswahlFarbe,
     required this.oeffnen,
+    required this.anteilSetzen,
   });
 
   final GlobalKey componentKey;
@@ -156,6 +166,7 @@ class _Medium extends StatefulWidget {
   final bool ausgewaehlt;
   final Color auswahlFarbe;
   final VoidCallback oeffnen;
+  final ValueChanged<double> anteilSetzen;
 
   @override
   State<_Medium> createState() => _MediumState();
@@ -211,25 +222,28 @@ class _MediumState extends State<_Medium> {
         child: _Karte(daten: widget.daten, block: b),
       ),
     );
+    // Bilder: nur die Griffe nehmen Zeiger an, den Rest bekommt der Editor.
     final inhalt = bild
         ? _Bild(
             daten: widget.daten,
             block: b,
             schluessel: schluessel,
             auswahl: auswahl,
+            griffe: _hover || widget.ausgewaehlt,
+            onAnteil: widget.anteilSetzen,
           )
-        : KeyedSubtree(
-            key: schluessel,
-            child: Stack(children: [karte, ?auswahl]),
+        : IgnorePointer(
+            child: KeyedSubtree(
+              key: schluessel,
+              child: Stack(children: [karte, ?auswahl]),
+            ),
           );
     return Listener(
       onPointerDown: _zeiger,
       child: MouseRegion(
         onEnter: (_) => setState(() => _hover = true),
         onExit: (_) => setState(() => _hover = false),
-        child: IgnorePointer(
-          child: BoxComponent(key: widget.componentKey, child: inhalt),
-        ),
+        child: BoxComponent(key: widget.componentKey, child: inhalt),
       ),
     );
   }
@@ -255,23 +269,38 @@ class _Laden {
 /// Bilder, die Flutter selbst lesen kann; alles andere zeigt Quick Look.
 const _bildEndungen = {'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'};
 
-class _Bild extends StatelessWidget {
+/// Bild in voller Lesebreite oder schmaler. Beim Hover oder ausgewählt
+/// Griffe wie auf dem Board (STIL.md, 9): rechte Kante und Ecke unten
+/// rechts; Ziehen ändert die Breite live, gespeichert wird beim Loslassen.
+class _Bild extends StatefulWidget {
   const _Bild({
     required this.daten,
     required this.block,
     required this.schluessel,
     required this.auswahl,
+    required this.griffe,
+    required this.onAnteil,
   });
 
   final ErryDaten daten;
   final TextBlock block;
   final Key schluessel;
   final Widget? auswahl;
+  final bool griffe;
+  final ValueChanged<double> onAnteil;
+
+  @override
+  State<_Bild> createState() => _BildState();
+}
+
+class _BildState extends State<_Bild> {
+  /// Breite beim Ziehen (in Punkten), sonst null.
+  double? _ziehBreite;
 
   @override
   Widget build(BuildContext context) {
     final c = ErryTheme.of(context);
-    final b = block;
+    final b = widget.block;
     final pb = (b.angaben[TextBlock.breiteSchluessel] as num?)?.toDouble();
     final ph = (b.angaben[TextBlock.hoeheSchluessel] as num?)?.toDouble();
     final verhaeltnis = pb != null && ph != null && pb > 0 && ph > 0
@@ -280,9 +309,14 @@ class _Bild extends StatelessWidget {
     final name = b.datei;
     return LayoutBuilder(
       builder: (context, grenzen) {
+        // Platz rechts und unten für die halb überstehenden Griffe.
+        const rand = ErryBoard.griff / 2;
+        final voll = grenzen.maxWidth - rand;
         // Nie größer als das Bild selbst (kleine Bildschirmfotos).
-        var breite = grenzen.maxWidth * b.anteil;
-        if (pb != null && pb < breite) breite = pb;
+        final groesste = pb != null && pb < voll ? pb : voll;
+        final kleinste = voll * ErrySize.textBildMin;
+        var breite = _ziehBreite ?? voll * b.anteil;
+        breite = breite.clamp(math.min(kleinste, groesste), groesste);
         final hoehe = breite / verhaeltnis;
         final platz = Container(width: breite, height: hoehe, color: c.rahmen);
         final pixel = (breite * MediaQuery.devicePixelRatioOf(context)).round();
@@ -291,7 +325,7 @@ class _Bild extends StatelessWidget {
           child: name == null
               ? platz
               : FutureBuilder<File?>(
-                  future: _Laden.datei(daten, name),
+                  future: _Laden.datei(widget.daten, name),
                   builder: (context, s) {
                     final f = s.data;
                     if (f == null) return platz;
@@ -309,13 +343,77 @@ class _Bild extends StatelessWidget {
                   },
                 ),
         );
+        Widget griff(Offset mitte, MouseCursor zeiger, String name) =>
+            Positioned(
+              left: mitte.dx - ErryBoard.griff / 2,
+              top: mitte.dy - ErryBoard.griff / 2,
+              child: MouseRegion(
+                cursor: zeiger,
+                child: GestureDetector(
+                  key: ValueKey('bildGriff:$name'),
+                  behavior: HitTestBehavior.opaque,
+                  onPanStart: (_) => setState(() => _ziehBreite = breite),
+                  onPanUpdate: (d) => setState(
+                    () => _ziehBreite = (_ziehBreite ?? breite) + d.delta.dx,
+                  ),
+                  onPanEnd: (_) {
+                    // Aus dem letzten Stand rechnen, nicht aus diesem Bild
+                    // (schnelles Ziehen kommt ohne Zwischenbild an).
+                    final z = (_ziehBreite ?? breite).clamp(
+                      math.min(kleinste, groesste),
+                      groesste,
+                    );
+                    final neu = z / voll;
+                    setState(() => _ziehBreite = null);
+                    widget.onAnteil(neu >= 0.995 ? 1 : neu);
+                  },
+                  child: Container(
+                    width: ErryBoard.griff,
+                    height: ErryBoard.griff,
+                    decoration: BoxDecoration(
+                      color: c.flaeche,
+                      borderRadius: BorderRadius.circular(
+                        ErryBoard.griffRadius,
+                      ),
+                      border: Border.all(
+                        color: c.auswahl,
+                        width: ErryBoard.auswahlRahmen,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+        final zeigen = widget.griffe || _ziehBreite != null;
         return Align(
           alignment: Alignment.centerLeft,
           child: SizedBox(
-            key: schluessel,
-            width: breite,
-            height: hoehe,
-            child: Stack(children: [bild, ?auswahl]),
+            width: breite + rand,
+            height: hoehe + rand,
+            child: Stack(
+              children: [
+                IgnorePointer(
+                  child: SizedBox(
+                    key: widget.schluessel,
+                    width: breite,
+                    height: hoehe,
+                    child: Stack(children: [bild, ?widget.auswahl]),
+                  ),
+                ),
+                if (zeigen) ...[
+                  griff(
+                    Offset(breite, hoehe / 2),
+                    SystemMouseCursors.resizeLeftRight,
+                    'rechts',
+                  ),
+                  griff(
+                    Offset(breite, hoehe),
+                    SystemMouseCursors.resizeUpLeftDownRight,
+                    'ecke',
+                  ),
+                ],
+              ],
+            ),
           ),
         );
       },

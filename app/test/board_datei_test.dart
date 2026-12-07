@@ -5,6 +5,7 @@ import 'package:erry/board/datei_dienst.dart';
 import 'package:erry_board/erry_board.dart';
 import 'package:erry_core/erry_core.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -92,6 +93,17 @@ void main() {
     expect(find.byKey(const ValueKey('knopf:menue:Öffnen')), findsOneWidget);
     expect(find.text('Text bearbeiten'), findsNothing);
     expect(find.text('Datei'), findsWidgets);
+    expect(find.byKey(const ValueKey('knopf:menue:Vorschau')), findsOneWidget);
+
+    // Vorschau aus dem Menü: in Erry, mit „Öffnen“; Escape schließt.
+    await t.tap(find.byKey(const ValueKey('knopf:menue:Vorschau')));
+    await warten(t);
+    expect(find.byKey(const ValueKey('vorschau')), findsOneWidget);
+    expect(find.text('Grundriss EG.dwg'), findsWidgets);
+    expect(find.byKey(const ValueKey('vorschau:oeffnen')), findsOneWidget);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await warten(t);
+    expect(find.byKey(const ValueKey('vorschau')), findsNothing);
 
     await beenden(t, daten);
   });

@@ -16,6 +16,7 @@ import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 import '../umgebung.dart';
 import '../drive/drive_dialog.dart';
 import '../eingang/eingang_karte.dart' show endungVon;
+import '../vorschau/vorschau.dart';
 import 'bilder_holen.dart';
 import 'datei_dienst.dart';
 import 'link_angaben.dart';
@@ -725,11 +726,45 @@ class _BoardSeiteState extends State<BoardSeite> {
   void _oeffnen(BoardElement e) =>
       unawaited(e.art == ElementArt.link ? _linkOeffnen(e) : _dateiOeffnen(e));
 
+  /// Bild, PDF, Datei oder Link zum Ansehen in Erry (Feedback-Runde 1).
+  Ansicht _ansehen(BoardElement e) =>
+      Ansicht.element(e, oeffnen: () => _oeffnen(e));
+
+  void _vorschau(BoardElement e) =>
+      vorschauZeigen(context, Umgebung.daten(context), _ansehen(e));
+
+  /// Leertaste kurz gedrückt (ohne das Board zu verschieben): Quick Look
+  /// für die gewählte Karte. Gedrückt halten und ziehen verschiebt weiter.
+  Offset? _leerStart;
+  DateTime? _leerSeit;
+  KeyEventResult _leertaste(FocusNode _, KeyEvent k) {
+    if (k.logicalKey != LogicalKeyboardKey.space) return KeyEventResult.ignored;
+    if (k is KeyDownEvent) {
+      _leerStart = _kamera.pan;
+      _leerSeit = DateTime.now();
+    } else if (k is KeyUpEvent) {
+      final start = _leerStart;
+      final seit = _leerSeit;
+      _leerStart = null;
+      final a = _ausgewaehlt;
+      if (start != null &&
+          seit != null &&
+          _bearbeitet == null &&
+          (start - _kamera.pan).distance < 1 &&
+          DateTime.now().difference(seit) < ErryMotion.leertasteTippen &&
+          a.length == 1 &&
+          _oeffenbar(a.single)) {
+        unawaited(
+          leertaste(context, Umgebung.daten(context), _ansehen(a.single)),
+        );
+      }
+    }
+    return KeyEventResult.ignored;
+  }
+
   void _doppelTippen(Offset welt, BoardElement? treffer) {
-    if (treffer != null &&
-        treffer.art != ElementArt.bild &&
-        _oeffenbar(treffer)) {
-      _oeffnen(treffer);
+    if (treffer != null && _oeffenbar(treffer)) {
+      _vorschau(treffer);
     } else if (treffer != null &&
         ElementStil.hatText(treffer) &&
         !ElementStil.gesperrtVon(treffer)) {
@@ -862,6 +897,13 @@ class _BoardSeiteState extends State<BoardSeite> {
     final gesperrt = auswahl.every(ElementStil.gesperrtVon);
     final einzeln = auswahl.length == 1 ? auswahl.single : null;
     erryMenueZeigen(context, global, [
+      if (einzeln != null && _oeffenbar(einzeln))
+        MenueEintrag(
+          'Vorschau',
+          () => _vorschau(einzeln),
+          icon: LucideIcons300.eye,
+          kuerzel: 'Leertaste',
+        ),
       if (einzeln != null && _oeffenbar(einzeln))
         MenueEintrag(
           einzeln.art == ElementArt.link
@@ -1101,99 +1143,102 @@ class _BoardSeiteState extends State<BoardSeite> {
         ? null
         : _szene.element(_bearbeitet!);
     void werkzeug(Werkzeug w) => setState(() => _werkzeug = w);
-    return CallbackShortcuts(
-      // Solange ein Textfeld offen ist, gehören ⌘Z und Buchstaben ihm.
-      bindings: {
-        if (_bearbeitet == null) ...{
-          taste(LogicalKeyboardKey.keyZ): _zurueck,
-          taste(LogicalKeyboardKey.keyO): () {
-            final a = _ausgewaehlt;
-            if (a.length == 1 && _oeffenbar(a.single)) _oeffnen(a.single);
+    return Focus(
+      onKeyEvent: _leertaste,
+      child: CallbackShortcuts(
+        // Solange ein Textfeld offen ist, gehören ⌘Z und Buchstaben ihm.
+        bindings: {
+          if (_bearbeitet == null) ...{
+            taste(LogicalKeyboardKey.keyZ): _zurueck,
+            taste(LogicalKeyboardKey.keyO): () {
+              final a = _ausgewaehlt;
+              if (a.length == 1 && _oeffenbar(a.single)) _oeffnen(a.single);
+            },
+            taste(LogicalKeyboardKey.keyZ, shift: true): _vor,
+            const SingleActivator(LogicalKeyboardKey.keyV): () =>
+                werkzeug(Werkzeug.auswahl),
+            const SingleActivator(LogicalKeyboardKey.keyT): () =>
+                werkzeug(Werkzeug.text),
+            const SingleActivator(LogicalKeyboardKey.keyN): () =>
+                werkzeug(Werkzeug.notiz),
+            const SingleActivator(LogicalKeyboardKey.keyR): () =>
+                werkzeug(Werkzeug.rechteck),
+            const SingleActivator(LogicalKeyboardKey.keyO): () =>
+                werkzeug(Werkzeug.ellipse),
+            const SingleActivator(LogicalKeyboardKey.keyL): () =>
+                werkzeug(Werkzeug.linie),
+            const SingleActivator(LogicalKeyboardKey.keyB): () =>
+                unawaited(_bildAuswaehlen()),
           },
-          taste(LogicalKeyboardKey.keyZ, shift: true): _vor,
-          const SingleActivator(LogicalKeyboardKey.keyV): () =>
-              werkzeug(Werkzeug.auswahl),
-          const SingleActivator(LogicalKeyboardKey.keyT): () =>
-              werkzeug(Werkzeug.text),
-          const SingleActivator(LogicalKeyboardKey.keyN): () =>
-              werkzeug(Werkzeug.notiz),
-          const SingleActivator(LogicalKeyboardKey.keyR): () =>
-              werkzeug(Werkzeug.rechteck),
-          const SingleActivator(LogicalKeyboardKey.keyO): () =>
-              werkzeug(Werkzeug.ellipse),
-          const SingleActivator(LogicalKeyboardKey.keyL): () =>
-              werkzeug(Werkzeug.linie),
-          const SingleActivator(LogicalKeyboardKey.keyB): () =>
-              unawaited(_bildAuswaehlen()),
         },
-      },
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: _ausDemEingang(
-              _ablegbar(
-                MouseRegion(
-                  cursor: _werkzeug == Werkzeug.auswahl
-                      ? MouseCursor.defer
-                      : SystemMouseCursors.precise,
-                  child: BoardAnsicht(
-                    key: _ansicht,
-                    szene: _szene,
-                    kamera: _kamera,
-                    werkzeug: _werkzeug,
-                    onTippen: _tippen,
-                    onDoppelTippen: _doppelTippen,
-                    onAufgezogen: _aufgezogen,
-                    ohneText: _bearbeitet,
-                    auswahl: _auswahl,
-                    seiteId: widget.seiteId,
-                    onOperation: (op) => unawaited(_ausfuehren(op)),
-                    onEscape: () => werkzeug(Werkzeug.auswahl),
-                    bilder: _bilder,
-                    pdfs: _pdfs,
-                    vorschauen: _vorschauen,
-                    onSystemEinfuegen: _systemEinfuegen,
-                    onKontextmenue: _kontextmenue,
-                    ueberlagerung: bearbeitet == null
-                        ? null
-                        : TextBearbeiter(
-                            key: ValueKey('text:${bearbeitet.id}'),
-                            element: bearbeitet,
-                            kamera: _kamera,
-                            onFertig: _textFertig,
-                            onHoehe: (h) =>
-                                _ansicht.currentState?.hoeheVorschau(
-                                  bearbeitet.id,
-                                  h +
-                                      2 *
-                                          ElementStil.innenabstandVon(
-                                            bearbeitet,
-                                          ),
-                                ),
-                          ),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: _ausDemEingang(
+                _ablegbar(
+                  MouseRegion(
+                    cursor: _werkzeug == Werkzeug.auswahl
+                        ? MouseCursor.defer
+                        : SystemMouseCursors.precise,
+                    child: BoardAnsicht(
+                      key: _ansicht,
+                      szene: _szene,
+                      kamera: _kamera,
+                      werkzeug: _werkzeug,
+                      onTippen: _tippen,
+                      onDoppelTippen: _doppelTippen,
+                      onAufgezogen: _aufgezogen,
+                      ohneText: _bearbeitet,
+                      auswahl: _auswahl,
+                      seiteId: widget.seiteId,
+                      onOperation: (op) => unawaited(_ausfuehren(op)),
+                      onEscape: () => werkzeug(Werkzeug.auswahl),
+                      bilder: _bilder,
+                      pdfs: _pdfs,
+                      vorschauen: _vorschauen,
+                      onSystemEinfuegen: _systemEinfuegen,
+                      onKontextmenue: _kontextmenue,
+                      ueberlagerung: bearbeitet == null
+                          ? null
+                          : TextBearbeiter(
+                              key: ValueKey('text:${bearbeitet.id}'),
+                              element: bearbeitet,
+                              kamera: _kamera,
+                              onFertig: _textFertig,
+                              onHoehe: (h) =>
+                                  _ansicht.currentState?.hoeheVorschau(
+                                    bearbeitet.id,
+                                    h +
+                                        2 *
+                                            ElementStil.innenabstandVon(
+                                              bearbeitet,
+                                            ),
+                                  ),
+                            ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: ErrySpace.x4,
-            child: Center(
-              child: _Palette(
-                aktiv: _werkzeug,
-                onWahl: werkzeug,
-                onBild: () => unawaited(_bildAuswaehlen()),
-                onDrive: Umgebung.dienste_(context).angemeldet
-                    ? () => unawaited(_ausDrive())
-                    : null,
-                kamera: _kamera,
-                onZoom: _zoomMenue,
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: ErrySpace.x4,
+              child: Center(
+                child: _Palette(
+                  aktiv: _werkzeug,
+                  onWahl: werkzeug,
+                  onBild: () => unawaited(_bildAuswaehlen()),
+                  onDrive: Umgebung.dienste_(context).angemeldet
+                      ? () => unawaited(_ausDrive())
+                      : null,
+                  kamera: _kamera,
+                  onZoom: _zoomMenue,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

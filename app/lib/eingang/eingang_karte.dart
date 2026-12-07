@@ -11,6 +11,7 @@ import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import '../board/datei_dienst.dart';
 import '../board/link_angaben.dart';
 import '../umgebung.dart';
+import '../vorschau/vorschau.dart';
 
 /// Bilder, die Flutter selbst lesen kann; alles andere zeigt Quick Look.
 const _bildEndungen = {'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'};
@@ -58,9 +59,16 @@ class _EingangKarteState extends State<EingangKarte> {
     if (d != null) await dienst.dateiOeffnen(d, _e.inhalt);
   }
 
+  void _vorschau() => vorschauZeigen(
+    context,
+    Umgebung.daten(context),
+    Ansicht.eingang(_e, oeffnen: () => unawaited(_oeffnen())),
+  );
+
   void _menue(Offset ort) {
     final daten = Umgebung.daten(context);
     erryMenueZeigen(context, ort, [
+      MenueEintrag('Vorschau', _vorschau, icon: LucideIcons300.eye),
       MenueEintrag(
         _e.art == EingangArt.link ? 'Link öffnen' : 'Öffnen',
         () => unawaited(_oeffnen()),
@@ -141,7 +149,7 @@ class _EingangKarteState extends State<EingangKarte> {
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
       child: GestureDetector(
-        onDoubleTap: () => unawaited(_oeffnen()),
+        onDoubleTap: _vorschau,
         onSecondaryTapDown: (d) => _menue(d.globalPosition),
         onLongPressStart: widget.ziehbar
             ? null

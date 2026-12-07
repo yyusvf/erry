@@ -19,6 +19,7 @@ import '../board/link_laden.dart';
 import '../board/pdf_quelle.dart';
 import '../drive/drive_dialog.dart';
 import '../umgebung.dart';
+import '../vorschau/vorschau.dart';
 import 'editor.dart';
 import 'medien.dart';
 import 'text_stil.dart';
@@ -62,7 +63,11 @@ class _TextSeiteState extends State<TextSeite> {
   StreamSubscription<List<Aufgabe>>? _aufgabenAbo;
   Map<String, Aufgabe> _aufgaben = {};
   CheckboxBaustein? _checkboxen;
-  late final _medien = MedienBaustein(daten: _daten, oeffnen: _oeffnen);
+  late final _medien = MedienBaustein(
+    daten: _daten,
+    oeffnen: _vorschau,
+    anteilSetzen: _anteilSetzen,
+  );
   final _layoutKey = GlobalKey();
   late final _linkLader = LinkLader(_daten);
 
@@ -373,6 +378,63 @@ class _TextSeiteState extends State<TextSeite> {
     if (d != null) await dienst.dateiOeffnen(d, b.text);
   }
 
+  /// Griffe am Bild losgelassen: neue Breite als ein ⌘Z-Schritt.
+  void _anteilSetzen(String nodeId, double anteil) {
+    final n = _editor?.document.getNodeById(nodeId);
+    if (n is! MedienKnoten) return;
+    final angaben = {...n.block.angaben};
+    if (anteil >= 1) {
+      angaben.remove(TextBlock.anteilSchluessel);
+    } else {
+      angaben[TextBlock.anteilSchluessel] = anteil;
+    }
+    _editor?.execute([
+      ReplaceNodeRequest(
+        existingNodeId: n.id,
+        newNode: MedienKnoten(
+          n.block.kopie(angaben: angaben),
+          metadata: n.metadata,
+        ),
+      ),
+    ]);
+  }
+
+  /// Bild, Link oder Datei groß in Erry zeigen (Doppelklick).
+  void _vorschau(TextBlock b) => vorschauZeigen(
+    context,
+    _daten,
+    Ansicht.block(b, oeffnen: () => unawaited(_oeffnen(b))),
+  );
+
+  /// Leertaste bei ausgewähltem Bild, Link oder Datei: Quick Look statt
+  /// den Block durch ein Leerzeichen zu ersetzen.
+  ExecutionInstruction _leertaste({
+    required SuperEditorContext editContext,
+    required KeyEvent keyEvent,
+  }) {
+    if (keyEvent is! KeyDownEvent ||
+        keyEvent.logicalKey != LogicalKeyboardKey.space) {
+      return ExecutionInstruction.continueExecution;
+    }
+    final sel = editContext.composer.selection;
+    if (sel == null || sel.base.nodeId != sel.extent.nodeId) {
+      return ExecutionInstruction.continueExecution;
+    }
+    final n = editContext.document.getNodeById(sel.base.nodeId);
+    if (n is! MedienKnoten || sel.isCollapsed) {
+      return ExecutionInstruction.continueExecution;
+    }
+    final b = n.block;
+    unawaited(
+      leertaste(
+        context,
+        _daten,
+        Ansicht.block(b, oeffnen: () => unawaited(_oeffnen(b))),
+      ),
+    );
+    return ExecutionInstruction.haltExecution;
+  }
+
   void _medienMenue(Offset pos, MedienKnoten n) {
     final b = n.block;
     void ersetzen(TextBlock neu) => _editor?.execute([
@@ -383,33 +445,26 @@ class _TextSeiteState extends State<TextSeite> {
     ]);
     erryMenueZeigen(context, pos, [
       MenueEintrag(
+        'Vorschau',
+        () => _vorschau(b),
+        icon: LucideIcons300.eye,
+        kuerzel: 'Leertaste',
+      ),
+      MenueEintrag(
         b.art == BlockArt.link ? 'Link öffnen' : 'Öffnen',
         () => unawaited(_oeffnen(b)),
         icon: LucideIcons300.externalLink,
       ),
-      if (b.art == BlockArt.bild)
-        b.anteil < 1
-            ? MenueEintrag(
-                'Volle Breite',
-                () => ersetzen(
-                  b.kopie(
-                    angaben: {...b.angaben}..remove(TextBlock.anteilSchluessel),
-                  ),
-                ),
-                icon: LucideIcons300.maximize2,
-              )
-            : MenueEintrag(
-                'Kleiner',
-                () => ersetzen(
-                  b.kopie(
-                    angaben: {
-                      ...b.angaben,
-                      TextBlock.anteilSchluessel: ErrySize.textBildKlein,
-                    },
-                  ),
-                ),
-                icon: LucideIcons300.minimize2,
-              ),
+      if (b.art == BlockArt.bild && b.anteil < 1)
+        MenueEintrag(
+          'Volle Breite',
+          () => ersetzen(
+            b.kopie(
+              angaben: {...b.angaben}..remove(TextBlock.anteilSchluessel),
+            ),
+          ),
+          icon: LucideIcons300.maximize2,
+        ),
       MenueEintrag(
         'Entfernen',
         () => _editor?.execute([DeleteNodeRequest(nodeId: n.id)]),
@@ -844,6 +899,7 @@ class _TextSeiteState extends State<TextSeite> {
                       keyboardActions: [
                         _kopieren,
                         _einfuegen,
+                        _leertaste,
                         _kuerzelZurAufgabe,
                         ...defaultKeyboardActions,
                       ],

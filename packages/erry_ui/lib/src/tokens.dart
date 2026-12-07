@@ -88,8 +88,15 @@ abstract final class ErrySize {
   /// Lesebreite, so hoch, Vorschau quadratisch links.
   static const double textKarte = 64;
 
-  /// Kleinere Bilder in Text-Seiten: Anteil der Lesebreite.
-  static const double textBildKlein = 0.5;
+  /// Vorschau in Erry (Doppelklick): höchstens dieser Anteil des Fensters.
+  static const double vorschauAnteil = 0.85;
+
+  /// Vorschau eines Links: so breit wie der Drive-Browser.
+  static const double vorschauLink = 560;
+
+  /// Bilder in Text-Seiten lassen sich mit den Griffen bis auf diesen
+  /// Anteil der Lesebreite verkleinern.
+  static const double textBildMin = 0.15;
 
   /// Einzug pro Ebene bei Listen und Checkboxen in Text-Seiten.
   static const double texteinzug = 24;
@@ -143,6 +150,10 @@ abstract final class ErryMotion {
   static const Duration umsortieren = Duration(milliseconds: 200);
   static const Duration ablegen = Duration(milliseconds: 150);
   static const double anheben = 1.02;
+
+  /// Kürzer gedrückt gilt die Leertaste als Tippen (Quick Look), länger
+  /// als Halten (Board verschieben).
+  static const Duration leertasteTippen = Duration(milliseconds: 400);
 
   /// So lange muss der Zeiger ruhen, bis ein Hinweis erscheint.
   static const Duration hinweisVerzoegerung = Duration(milliseconds: 500);
