@@ -153,12 +153,21 @@ Future<RohDatei?> _bekannteDateiAus(DataReader leser) async {
 }
 
 /// Dateien aus der Zwischenablage des Systems (⌘V); leer, wenn keine
-/// darin sind.
-Future<List<RohDatei>> dateienAusZwischenablage() async {
-  final ablage = SystemClipboard.instance;
-  if (ablage == null) return const [];
+/// darin sind. [textVorrang] (Text-Seiten): Liegt auch Text darin, gilt
+/// der Text, außer es sind kopierte Dateien (Finder legt dazu den Namen als
+/// Text ab). Word und Pages legen kopiertem Text nämlich ein Bild bei.
+Future<List<RohDatei>> dateienAusZwischenablage({
+  bool textVorrang = false,
+}) async {
   try {
+    final ablage = SystemClipboard.instance;
+    if (ablage == null) return const [];
     final leser = await ablage.read();
+    if (textVorrang &&
+        leser.items.any((e) => e.canProvide(Formats.plainText)) &&
+        !leser.items.any((e) => e.canProvide(Formats.fileUri))) {
+      return const [];
+    }
     return [for (final eintrag in leser.items) ?await dateiAus(eintrag)];
   } on Object {
     return const [];

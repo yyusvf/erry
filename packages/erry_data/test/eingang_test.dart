@@ -74,4 +74,22 @@ void main() {
     expect(dort.angaben['titel'], 'Haus');
     expect(dort.erstelltAm, e.erstelltAm);
   });
+
+  test('Dateien in Text-Seiten zählen als benutzt (Schritt 4)', () async {
+    final d = await geraet('mac');
+    final b = await d.neuerBereich('Uni');
+    final p = await d.neuesProjekt(b.id, 'Statik');
+    final s = await d.neueSeite(p.id, SeitenArt.text, 'Vorlesung');
+    final datei = await d.dateiAblegen(Uint8List.fromList([4, 5]), 'jpg');
+    await d.textSpeichern(
+      s.id,
+      TextDokument([
+        TextBlock(id: 'a', art: BlockArt.bild, text: 'Foto.jpg', datei: datei),
+      ]),
+      basis: null,
+    );
+    expect(await d.benutzteDateien(), contains(datei));
+    await d.seiteInPapierkorb(s.id);
+    expect(await d.benutzteDateien(), isNot(contains(datei)));
+  });
 }

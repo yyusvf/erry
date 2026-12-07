@@ -421,3 +421,6 @@ Ausführlicher Plan: [PHASE-2.md](PHASE-2.md).
 | 07.12.2026 | Datei-Karten öffnen eine schreibgeschützte Kopie | Erry legt Dateien nach Inhalt ab; Änderungen an einer Kopie gingen still verloren. Wer bearbeiten will, nimmt die Drive-Verknüpfung (Schritt 5) |
 | 07.12.2026 | Link-Karten öffnen auch per Doppelklick (zusätzlich zu ⌘-Klick und Kontextmenü) | gleich wie Datei-Karten; Text gibt es auf Link-Karten nicht zu bearbeiten |
 | 07.12.2026 | Eingangs-Spalte links neben der Seite, angedockt (Rahmen-Material) statt schwebend wie das Aufgaben-Panel | ein schwebendes Panel schließt beim Klick daneben und verdeckt das Board; zum Ziehen muss beides gleichzeitig sichtbar bleiben |
+| 07.12.2026 | Bilder, Links und Dateien in Text-Seiten als eigene Blöcke (ganze Zeile), nicht im Fließtext | lesbar wie in Notizen, einfach zu synchronisieren; ältere Apps zeigen den Namen als Absatz |
+| 07.12.2026 | Einfügen in Text-Seiten über das Kontextmenü statt eines „/“-Menüs | ein Weg weniger zu lernen; Rechtsklick kennt man vom Board |
+| 07.12.2026 | ⌘V in Text-Seiten: Text hat Vorrang, außer bei kopierten Dateien | Word und Pages legen kopiertem Text ein Bild bei, das sonst statt des Textes eingefügt würde |

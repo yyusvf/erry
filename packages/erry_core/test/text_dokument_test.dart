@@ -70,4 +70,40 @@ void main() {
       '- [x] Skizze',
     );
   });
+
+  test('Bilder, Links und Dateien (PHASE-3.md, Schritt 4)', () {
+    const d = TextDokument([
+      TextBlock(
+        id: 'a',
+        art: BlockArt.bild,
+        text: 'Skizze.jpg',
+        datei: 'abc.jpg',
+        angaben: {'breite': 800, 'hoehe': 600, 'anteil': 0.5},
+      ),
+      TextBlock(
+        id: 'b',
+        art: BlockArt.link,
+        text: 'https://erry.de',
+        datei: 'def.png',
+        angaben: {'titel': 'Erry', 'linkStand': 'fertig'},
+      ),
+      TextBlock(id: 'c', art: BlockArt.datei, text: 'Plan.pdf', datei: 'g.pdf'),
+    ]);
+    final wieder = TextDokument.lesen(d.kodieren());
+    expect(wieder, d);
+    expect(wieder.bloecke.first.anteil, 0.5);
+    expect(wieder.bloecke[1].titel, 'Erry');
+    expect(wieder.dateien, {'abc.jpg', 'def.png', 'g.pdf'});
+    expect(
+      d.markdown,
+      '![Skizze.jpg](abc.jpg)\n'
+      '[Erry](https://erry.de)\n'
+      '[Plan.pdf](g.pdf)',
+    );
+    expect(d.klartext, contains('Erry'));
+    // Ältere Apps kennen die Arten nicht und zeigen den Namen als Absatz.
+    final alt = TextBlock.ausJson({'id': 'x', 'art': 'video', 'text': 'Film'});
+    expect(alt.art, BlockArt.absatz);
+    expect(alt.text, 'Film');
+  });
 }

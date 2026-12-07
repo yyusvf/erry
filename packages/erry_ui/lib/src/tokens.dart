@@ -74,6 +74,13 @@ abstract final class ErrySize {
   /// Höchste Lesebreite einer Text-Seite.
   static const double lesebreite = 680;
 
+  /// Link- und Datei-Karten in Text-Seiten (PHASE-3.md, Schritt 4): volle
+  /// Lesebreite, so hoch, Vorschau quadratisch links.
+  static const double textKarte = 64;
+
+  /// Kleinere Bilder in Text-Seiten: Anteil der Lesebreite.
+  static const double textBildKlein = 0.5;
+
   /// Einzug pro Ebene bei Listen und Checkboxen in Text-Seiten.
   static const double texteinzug = 24;
 

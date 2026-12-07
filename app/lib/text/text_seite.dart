@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:erry_core/erry_core.dart';
 import 'package:erry_data/erry_data.dart';
@@ -6,9 +7,16 @@ import 'package:erry_ui/erry_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
+import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 import 'package:super_editor/super_editor.dart';
 
+import '../board/bilder_holen.dart';
+import '../board/datei_dienst.dart';
+import '../board/link_angaben.dart';
+import '../board/link_laden.dart';
+import '../board/pdf_quelle.dart';
 import 'editor.dart';
+import 'medien.dart';
 import 'text_stil.dart';
 import 'umwandeln.dart';
 
@@ -50,6 +58,15 @@ class _TextSeiteState extends State<TextSeite> {
   StreamSubscription<List<Aufgabe>>? _aufgabenAbo;
   Map<String, Aufgabe> _aufgaben = {};
   CheckboxBaustein? _checkboxen;
+  late final _medien = MedienBaustein(daten: _daten, oeffnen: _oeffnen);
+  final _layoutKey = GlobalKey();
+  late final _linkLader = LinkLader(_daten);
+
+  /// Blöcke, die aus dem Eingang kamen (Block → Eintrag), und welche
+  /// Einträge gerade als einsortiert gelten: Verschwindet der Block (⌘Z),
+  /// kommt der Eintrag zurück in den Eingang.
+  final _ausEingang = <String, String>{};
+  final _einsortiert = <String>{};
 
   @override
   void initState() {
@@ -67,6 +84,7 @@ class _TextSeiteState extends State<TextSeite> {
     if (_editor != null) unawaited(_speichern());
     _beobachter?.cancel();
     _aufgabenAbo?.cancel();
+    _linkLader.schliessen();
     _fokus.dispose();
     super.dispose();
   }
@@ -117,9 +135,11 @@ class _TextSeiteState extends State<TextSeite> {
       _gespeichert = d.kodieren();
       _konflikte = konflikte;
     });
+    _linksLaden();
   }
 
   void _geaendert() {
+    _eingangAbgleichen();
     _timer?.cancel();
     _timer = Timer(_speicherPause, _speichern);
     // Für den Hinweis bei leerer Seite.
@@ -268,6 +288,14 @@ class _TextSeiteState extends State<TextSeite> {
   }
 
   void _menue(Offset pos) {
+    final getroffen = _positionBei(pos);
+    final medium = getroffen == null
+        ? null
+        : _editor?.document.getNodeById(getroffen.nodeId);
+    if (medium is MedienKnoten) {
+      _medienMenue(pos, medium);
+      return;
+    }
     final n = _aktuelleZeile;
     erryMenueZeigen(context, pos, [
       if (n != null && n.metadata[aufgabeSchluessel] == null)
@@ -311,6 +339,342 @@ class _TextSeiteState extends State<TextSeite> {
         () => _umwandeln(BlockArt.zitat),
         icon: LucideIcons300.quote,
       ),
+      MenueEintrag(
+        'Bild oder Datei einfügen …',
+        () => unawaited(_dateienWaehlen()),
+        icon: LucideIcons300.paperclip,
+        trennerDavor: true,
+      ),
+    ]);
+  }
+
+  // -------------------------------------------------------------------------
+  // Bilder, Links und Dateien (PHASE-3.md, Schritt 4)
+  // -------------------------------------------------------------------------
+
+  Future<void> _oeffnen(TextBlock b) async {
+    final dienst = DateiDienst(_daten);
+    if (b.art == BlockArt.link) {
+      final l = LinkAngaben.linkAus(b.text);
+      if (l != null) await dienst.linkOeffnen(l);
+      return;
+    }
+    final d = b.datei;
+    if (d != null) await dienst.dateiOeffnen(d, b.text);
+  }
+
+  void _medienMenue(Offset pos, MedienKnoten n) {
+    final b = n.block;
+    void ersetzen(TextBlock neu) => _editor?.execute([
+      ReplaceNodeRequest(
+        existingNodeId: n.id,
+        newNode: MedienKnoten(neu, metadata: n.metadata),
+      ),
+    ]);
+    erryMenueZeigen(context, pos, [
+      MenueEintrag(
+        b.art == BlockArt.link ? 'Link öffnen' : 'Öffnen',
+        () => unawaited(_oeffnen(b)),
+        icon: LucideIcons300.externalLink,
+      ),
+      if (b.art == BlockArt.bild)
+        b.anteil < 1
+            ? MenueEintrag(
+                'Volle Breite',
+                () => ersetzen(
+                  b.kopie(
+                    angaben: {...b.angaben}..remove(TextBlock.anteilSchluessel),
+                  ),
+                ),
+                icon: LucideIcons300.maximize2,
+              )
+            : MenueEintrag(
+                'Kleiner',
+                () => ersetzen(
+                  b.kopie(
+                    angaben: {
+                      ...b.angaben,
+                      TextBlock.anteilSchluessel: ErrySize.textBildKlein,
+                    },
+                  ),
+                ),
+                icon: LucideIcons300.minimize2,
+              ),
+      MenueEintrag(
+        'Entfernen',
+        () => _editor?.execute([DeleteNodeRequest(nodeId: n.id)]),
+        icon: LucideIcons300.trash2,
+        gefahr: true,
+        trennerDavor: true,
+      ),
+    ]);
+  }
+
+  /// Stelle im Dokument unter einem Punkt auf dem Bildschirm.
+  DocumentPosition? _positionBei(Offset global) {
+    final l = _layoutKey.currentState;
+    if (l is! DocumentLayout) return null;
+    final layout = l as DocumentLayout;
+    return layout.getDocumentPositionNearestToOffset(
+      layout.getDocumentOffsetFromAncestorOffset(global),
+    );
+  }
+
+  /// Macht aus Dateien und Links Blöcke: Bilder als Bild, alles andere
+  /// (auch PDFs) als Datei-Karte, Links als Link-Karte. Aus dem Eingang
+  /// kommen schon geholte Link-Angaben mit.
+  Future<List<TextBlock>> _bloecke(
+    List<RohDatei> roh, {
+    List<Uri> links = const [],
+    EingangEintrag? eingang,
+  }) async {
+    final aus = <TextBlock>[];
+    for (final r in roh) {
+      if (r.inhalt.isEmpty) continue;
+      final pdf = PdfQuelle.istPdf(r.inhalt, r.name);
+      final b = pdf ? null : await bildVorbereiten(r);
+      if (b == null) {
+        aus.add(
+          TextBlock(
+            id: neueId(),
+            art: BlockArt.datei,
+            text: r.name,
+            datei: await _daten.dateiAblegen(r.inhalt, pdf ? 'pdf' : r.endung),
+            angaben: {TextBlock.bytesSchluessel: r.inhalt.length},
+          ),
+        );
+        continue;
+      }
+      final original = b.original;
+      aus.add(
+        TextBlock(
+          id: neueId(),
+          art: BlockArt.bild,
+          text: b.name,
+          datei: await _daten.dateiAblegen(b.inhalt, b.endung),
+          angaben: {
+            TextBlock.breiteSchluessel: b.breite,
+            TextBlock.hoeheSchluessel: b.hoehe,
+            'original': ?original == null
+                ? null
+                : await _daten.dateiAblegen(original.inhalt, original.endung),
+          },
+        ),
+      );
+    }
+    for (final l in links) {
+      aus.add(
+        TextBlock(
+          id: neueId(),
+          art: BlockArt.link,
+          text: l.toString(),
+          datei: eingang?.datei,
+          angaben: {
+            for (final k in const [
+              TextBlock.titelSchluessel,
+              TextBlock.beschreibungSchluessel,
+              TextBlock.standSchluessel,
+            ])
+              k: ?eingang?.angaben[k],
+          },
+        ),
+      );
+    }
+    return aus;
+  }
+
+  /// Setzt Blöcke an der Schreibstelle ein (bzw. bei [an]), als ein Schritt
+  /// für ⌘Z. Danach steht der Cursor dahinter, zum Weiterschreiben.
+  void _einsetzen(List<TextBlock> bloecke, {DocumentPosition? an}) {
+    final e = _editor;
+    if (e == null || bloecke.isEmpty) return;
+    final knoten = [for (final b in bloecke) MedienKnoten(b)];
+    final sel = an == null
+        ? e.composer.selection
+        : DocumentSelection.collapsed(position: an);
+    final n = sel == null ? null : e.document.getNodeById(sel.extent.nodeId);
+    final anfragen = <EditRequest>[
+      if (an != null)
+        ChangeSelectionRequest(
+          DocumentSelection.collapsed(position: an),
+          SelectionChangeType.placeCaret,
+          SelectionReason.userInteraction,
+        ),
+    ];
+    ParagraphNode? danach;
+    if (n is ParagraphNode && sel!.isCollapsed) {
+      // Leerer Absatz: davor; Ende: dahinter; Mitte: Absatz wird geteilt.
+      anfragen.add(InsertNodeAtCaretRequest(node: knoten.first));
+    } else {
+      final vor = n ?? e.document.last;
+      anfragen.add(
+        InsertNodeAfterNodeRequest(
+          existingNodeId: vor.id,
+          newNode: knoten.first,
+        ),
+      );
+      if (e.document.getNodeIndexById(vor.id) == e.document.nodeCount - 1) {
+        danach = ParagraphNode(id: neueId(), text: AttributedText());
+      }
+    }
+    for (var i = 1; i < knoten.length; i++) {
+      anfragen.add(
+        InsertNodeAfterNodeRequest(
+          existingNodeId: knoten[i - 1].id,
+          newNode: knoten[i],
+        ),
+      );
+    }
+    if (danach != null) {
+      anfragen
+        ..add(
+          InsertNodeAfterNodeRequest(
+            existingNodeId: knoten.last.id,
+            newNode: danach,
+          ),
+        )
+        ..add(
+          ChangeSelectionRequest(
+            DocumentSelection.collapsed(
+              position: DocumentPosition(
+                nodeId: danach.id,
+                nodePosition: danach.beginningPosition,
+              ),
+            ),
+            SelectionChangeType.placeCaret,
+            SelectionReason.userInteraction,
+          ),
+        );
+    }
+    e.execute(anfragen);
+    _fokus.requestFocus();
+    _linksLaden();
+  }
+
+  Future<void> _dateienWaehlen() async {
+    final roh = await dateienAuswaehlen();
+    if (roh.isEmpty || !mounted) return;
+    _einsetzen(await _bloecke(roh));
+  }
+
+  /// ⌘V: kopierte Dateien und Bilder werden Blöcke; ein Link allein in
+  /// einer leeren Zeile wird zur Link-Karte; sonst normales Einsetzen.
+  ExecutionInstruction _einfuegen({
+    required SuperEditorContext editContext,
+    required KeyEvent keyEvent,
+  }) {
+    if (keyEvent is! KeyDownEvent ||
+        keyEvent.logicalKey != LogicalKeyboardKey.keyV ||
+        HardwareKeyboard.instance.isShiftPressed ||
+        !(HardwareKeyboard.instance.isMetaPressed ||
+            HardwareKeyboard.instance.isControlPressed) ||
+        editContext.composer.selection == null) {
+      return ExecutionInstruction.continueExecution;
+    }
+    unawaited(_einfuegenAusAblage(editContext));
+    return ExecutionInstruction.haltExecution;
+  }
+
+  Future<void> _einfuegenAusAblage(SuperEditorContext editContext) async {
+    final roh = await dateienAusZwischenablage(textVorrang: true);
+    if (!mounted) return;
+    if (roh.isNotEmpty) {
+      _einsetzen(await _bloecke(roh));
+      return;
+    }
+    final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+    final link = text == null ? null : LinkAngaben.linkAus(text);
+    final n = _aktuelleZeile;
+    if (!mounted) return;
+    if (link != null &&
+        n is ParagraphNode &&
+        n.text.toPlainText().trim().isEmpty &&
+        (editContext.composer.selection?.isCollapsed ?? false)) {
+      _einsetzen(await _bloecke(const [], links: [link]));
+      return;
+    }
+    if (editContext.composer.selection != null) editContext.commonOps.paste();
+  }
+
+  Future<void> _abgelegt(PerformDropEvent ev) async {
+    final an = _positionBei(ev.position.global);
+    final roh = <RohDatei>[];
+    final links = <Uri>[];
+    for (final item in ev.session.items) {
+      final leser = item.dataReader;
+      if (leser == null) continue;
+      switch (await ablageAus(leser)) {
+        case final RohDatei d:
+          roh.add(d);
+        case final Uri u:
+          links.add(u);
+      }
+    }
+    if (!mounted || (roh.isEmpty && links.isEmpty)) return;
+    _einsetzen(await _bloecke(roh, links: links), an: an);
+  }
+
+  /// Aus dem Eingang hineinziehen (Eingangs-Spalte): wird einsortiert.
+  Future<void> _ausDemEingang(EingangEintrag e, Offset global) async {
+    final an = _positionBei(global);
+    List<TextBlock> bloecke;
+    if (e.art == EingangArt.link) {
+      final link = LinkAngaben.linkAus(e.inhalt);
+      if (link == null) return;
+      bloecke = await _bloecke(const [], links: [link], eingang: e);
+    } else {
+      final d = e.datei;
+      final bytes = d == null ? null : await _daten.dateiLesen(d);
+      if (bytes == null) return;
+      bloecke = await _bloecke([RohDatei(bytes, e.inhalt)]);
+    }
+    if (!mounted || bloecke.isEmpty) return;
+    _ausEingang[bloecke.first.id] = e.id;
+    _einsetzen(bloecke, an: an);
+  }
+
+  void _eingangAbgleichen() {
+    final e = _editor;
+    if (e == null || _ausEingang.isEmpty) return;
+    for (final MapEntry(key: knoten, value: eintrag) in _ausEingang.entries) {
+      final da = e.document.getNodeById(knoten) != null;
+      if (da == _einsortiert.contains(eintrag)) continue;
+      da ? _einsortiert.add(eintrag) : _einsortiert.remove(eintrag);
+      unawaited(
+        _daten.eingangAendern(eintrag, {
+          'einsortiertAm': da ? DateTime.now().toIso8601String() : null,
+        }),
+      );
+    }
+  }
+
+  /// Holt Titel und Bild für Link-Karten, die noch keine haben.
+  void _linksLaden() {
+    final e = _editor;
+    if (e == null) return;
+    for (final n in e.document) {
+      if (n is! MedienKnoten || n.block.art != BlockArt.link) continue;
+      if (n.block.angaben[TextBlock.standSchluessel] == 'fertig') continue;
+      if (!LinkLader.anfangen(n.id)) continue;
+      unawaited(_linkLaden(n.id, n.block.text));
+    }
+  }
+
+  Future<void> _linkLaden(String id, String adresse) async {
+    final felder = await _linkLader.laden(adresse, praefix: '');
+    final e = _editor;
+    if (felder == null || !mounted || e == null) return;
+    final n = e.document.getNodeById(id);
+    if (n is! MedienKnoten) return;
+    final datei = felder.remove('datei') as String?;
+    e.execute([
+      ReplaceNodeRequest(
+        existingNodeId: id,
+        newNode: MedienKnoten(
+          n.block.kopie(datei: datei, angaben: {...n.block.angaben, ...felder}),
+          metadata: n.metadata,
+        ),
+      ),
     ]);
   }
 
@@ -353,76 +717,103 @@ class _TextSeiteState extends State<TextSeite> {
         for (final k in _konflikte)
           _KonfliktHinweis(onSichern: () => _konfliktAlsSeite(k)),
         Expanded(
-          child: GestureDetector(
-            onSecondaryTapDown: (d) => _menue(d.globalPosition),
-            child: Stack(
-              children: [
-                // Abstand oben als Rand: super_editor ignoriert den
-                // oberen Abstand des ersten Blocks.
-                Positioned.fill(
-                  top: ErrySpace.x8,
-                  child: SuperEditor(
-                    key: const ValueKey('text-editor'),
-                    editor: e,
-                    focusNode: _fokus,
-                    stylesheet: textStil(
-                      c,
-                      rand: ErryAccess.touch(context)
-                          ? ErrySpace.x4
-                          : ErrySpace.x8,
+          child: _ablagen(
+            GestureDetector(
+              onSecondaryTapDown: (d) => _menue(d.globalPosition),
+              child: Stack(
+                children: [
+                  // Abstand oben als Rand: super_editor ignoriert den
+                  // oberen Abstand des ersten Blocks.
+                  Positioned.fill(
+                    top: ErrySpace.x8,
+                    child: SuperEditor(
+                      key: const ValueKey('text-editor'),
+                      editor: e,
+                      focusNode: _fokus,
+                      documentLayoutKey: _layoutKey,
+                      stylesheet: textStil(
+                        c,
+                        rand: ErryAccess.touch(context)
+                            ? ErrySpace.x4
+                            : ErrySpace.x8,
+                      ),
+                      selectionStyle: textAuswahl(c),
+                      documentOverlayBuilders: textEbenen(
+                        c,
+                        touch: ErryAccess.touch(context),
+                      ),
+                      componentBuilders: [
+                        _medien,
+                        _checkboxen!,
+                        ZitatBaustein(c),
+                        ...defaultComponentBuilders,
+                      ],
+                      keyboardActions: [
+                        _einfuegen,
+                        _kuerzelZurAufgabe,
+                        ...defaultKeyboardActions,
+                      ],
                     ),
-                    selectionStyle: textAuswahl(c),
-                    documentOverlayBuilders: textEbenen(
-                      c,
-                      touch: ErryAccess.touch(context),
-                    ),
-                    componentBuilders: [
-                      _checkboxen!,
-                      ZitatBaustein(c),
-                      ...defaultComponentBuilders,
-                    ],
-                    keyboardActions: [
-                      _kuerzelZurAufgabe,
-                      ...defaultKeyboardActions,
-                    ],
                   ),
-                ),
-                if (_leer)
-                  IgnorePointer(
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          maxWidth: ErrySize.lesebreite,
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            ErryAccess.touch(context)
-                                ? ErrySpace.x4
-                                : ErrySpace.x8,
-                            ErrySpace.x8,
-                            ErrySpace.x4,
-                            0,
+                  if (_leer)
+                    IgnorePointer(
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: ErrySize.lesebreite,
                           ),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: Text(
-                              'Schreib los … „# “ für eine Überschrift, '
-                              '„- “ für eine Liste, „[] “ für eine Checkbox',
-                              style: ErryText.fliesstext.copyWith(
-                                color: c.text3,
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              ErryAccess.touch(context)
+                                  ? ErrySpace.x4
+                                  : ErrySpace.x8,
+                              ErrySpace.x8,
+                              ErrySpace.x4,
+                              0,
+                            ),
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: Text(
+                                'Schreib los … „# “ für eine Überschrift, '
+                                '„- “ für eine Liste, „[] “ für eine Checkbox',
+                                style: ErryText.fliesstext.copyWith(
+                                  color: c.text3,
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ],
+    );
+  }
+
+  /// Ablegen aus Finder, Explorer oder Browser und aus dem Eingang. In
+  /// Widget-Tests fehlt der native Teil fürs Ablegen von außen.
+  Widget _ablagen(Widget kind) {
+    final eingang = DragTarget<EingangEintrag>(
+      onAcceptWithDetails: (d) =>
+          // Mit pointerDragAnchorStrategy ist [d.offset] der Zeiger.
+          unawaited(_ausDemEingang(d.data, d.offset)),
+      builder: (context, _, _) => kind,
+    );
+    if (Platform.environment.containsKey('FLUTTER_TEST')) return eingang;
+    return DropRegion(
+      formats: dateiFormate,
+      hitTestBehavior: HitTestBehavior.opaque,
+      onDropOver: (e) =>
+          e.session.allowedOperations.contains(DropOperation.copy)
+          ? DropOperation.copy
+          : DropOperation.none,
+      onPerformDrop: _abgelegt,
+      child: eingang,
     );
   }
 }

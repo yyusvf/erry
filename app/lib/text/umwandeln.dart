@@ -1,6 +1,8 @@
 import 'package:erry_core/erry_core.dart';
 import 'package:super_editor/super_editor.dart';
 
+import 'medien.dart';
+
 /// Übersetzt zwischen Errys Textformat ([TextDokument]) und dem Dokument
 /// von super_editor. Nur diese Datei kennt beide Seiten; wird der Editor
 /// einmal getauscht, ist nur sie neu zu schreiben (KONZEPT.md, 7).
@@ -55,6 +57,7 @@ DocumentNode _knoten(TextBlock b) {
       metadata: {aufgabeSchluessel: ?b.aufgabeId},
     ),
     BlockArt.trennlinie => HorizontalRuleNode(id: b.id),
+    BlockArt.bild || BlockArt.link || BlockArt.datei => MedienKnoten(b),
   };
 }
 
@@ -82,6 +85,7 @@ TextBlock? _block(DocumentNode n) {
   if (n is HorizontalRuleNode) {
     return TextBlock(id: n.id, art: BlockArt.trennlinie);
   }
+  if (n is MedienKnoten) return n.block;
   if (n is ImageNode) {
     // Bilder kennt Errys Format noch nicht: als Link-Text behalten statt
     // still zu verlieren.

@@ -2,7 +2,8 @@ import 'package:super_editor/super_editor.dart';
 
 /// Baut den super_editor für eine Text-Seite: Standardverhalten plus
 /// Rückgängig (⌘Z) und „[] “ für Checkboxen, ohne die Umwandlung von
-/// Bild-Links in Bilder (Bilder speichert Errys Format noch nicht).
+/// Bild-Adressen in Bilder aus dem Netz (Erry legt Bilder als eigene
+/// Dateien ab, siehe medien.dart).
 Editor textEditor(MutableDocument dokument) => Editor(
   editables: {
     Editor.documentKey: dokument,

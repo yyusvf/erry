@@ -165,6 +165,7 @@ Board-Elemente folgen nicht diesen Radien, sondern den Board-Standards (KONZEPT.
   - Listen und Checkboxen: Einzug 24 pro Ebene, Punkt in `text-2`, Checkbox wie bei Aufgaben (Kreis 15, erledigt gefüllt `text-2`, Text dann `text-3` durchgestrichen)
   - Zitat: Fließtext in `text-2` mit Linie 2 in `linie` links
   - Textmarkierung: `markierung` (neutral grau statt Systemblau), Cursor 2 breit in `text-1`
+  - Bilder, Link- und Datei-Karten (festgelegt 07.12.2026, PHASE-3.md, Schritt 4): Bilder in voller Lesebreite oder halb so breit (linksbündig), Radius `r-s`. Link- und Datei-Karten flach (ohne Schatten) in voller Lesebreite, 64 hoch, Hintergrund `rahmen`, Haarlinie `linie` (beim Hover `text-3`), Radius `r-m`; links die Vorschau 64 × 64 (Bilder und Link-Bilder füllend, sonst Quick Look eingepasst, sonst Formatkürzel in `text-3`), daneben Name bzw. Titel (Oberfläche aktiv, `text-1`, einzeilig) und Adresse bzw. Größe (Klein, `text-3`), Innenabstand 12. Ausgewählt: Fläche in `markierung` darüber
 - **Schriften auf dem Board** sind davon getrennt und frei wählbar (Board-Standards). Welche Schriften Erry dafür mitliefert, ist noch offen (Abschnitt 14).
 
 ---

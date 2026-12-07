@@ -55,13 +55,18 @@ class TextDokument {
         BlockArt.checkbox => '$einzug- [${b.erledigt ? 'x' : ' '}] $t',
         BlockArt.zitat => '> $t',
         BlockArt.trennlinie => '---',
+        // Medien als normale Markdown-Verweise (PHASE-3.md, Schritt 4);
+        // Dateien stehen unter ihrem Namen im Erry-Ordner im Drive.
+        BlockArt.bild => '![${b.text}](${b.datei ?? ''})',
+        BlockArt.link => '[${b.titel.isEmpty ? b.text : b.titel}](${b.text})',
+        BlockArt.datei => '[${b.text}](${b.datei ?? ''})',
       });
     }
     return aus.toString().trimRight();
   }
 
   static String _markdownText(TextBlock b) {
-    if (b.marken.isEmpty) return b.text;
+    if (b.marken.isEmpty || b.istMedium) return b.text;
     // Marken von hinten einsetzen, damit die Positionen stimmen.
     final teile = b.text.split('');
     final einfuegen = <(int, String)>[];
@@ -86,8 +91,13 @@ class TextDokument {
     return teile.join();
   }
 
-  /// Reiner Text, z. B. für die Suche.
-  String get klartext => bloecke.map((b) => b.text).join('\n');
+  /// Reiner Text, z. B. für die Suche (bei Links auch der Titel).
+  String get klartext => bloecke
+      .map((b) => b.titel.isEmpty ? b.text : '${b.titel}\n${b.text}')
+      .join('\n');
+
+  /// Dateien, auf die Blöcke zeigen (Bilder, Dateien, Vorschaubilder).
+  Set<String> get dateien => {for (final b in bloecke) ?b.datei};
 
   @override
   bool operator ==(Object other) =>
@@ -107,9 +117,16 @@ enum BlockArt {
   checkbox,
   zitat,
   trennlinie,
+
+  /// Ab PHASE-3.md, Schritt 4. [TextBlock.text] ist der Dateiname (Bild,
+  /// Datei) oder die Adresse (Link): Ältere Apps zeigen ihn als Absatz.
+  bild,
+  link,
+  datei,
 }
 
-/// Ein Block: Absatz, Überschrift, Listenpunkt, Checkbox, Zitat, Trennlinie.
+/// Ein Block: Absatz, Überschrift, Listenpunkt, Checkbox, Zitat, Trennlinie,
+/// Bild, Link-Karte oder Datei-Karte.
 class TextBlock {
   const TextBlock({
     required this.id,
@@ -119,6 +136,8 @@ class TextBlock {
     this.einzug = 0,
     this.erledigt = false,
     this.aufgabeId,
+    this.datei,
+    this.angaben = const {},
   });
 
   factory TextBlock.ausJson(Map<String, Object?> j) => TextBlock(
@@ -132,6 +151,8 @@ class TextBlock {
     einzug: j['einzug'] as int? ?? 0,
     erledigt: j['erledigt'] as bool? ?? false,
     aufgabeId: j['aufgabe'] as String?,
+    datei: j['datei'] as String?,
+    angaben: (j['angaben'] as Map?)?.cast<String, Object?>() ?? const {},
   );
 
   final String id;
@@ -148,6 +169,53 @@ class TextBlock {
   /// Wenn die Zeile zur Aufgabe gemacht wurde: die verbundene Aufgabe.
   final String? aufgabeId;
 
+  /// Bei Bildern und Dateien die abgelegte Datei, bei Links das
+  /// Vorschaubild (Name nach Inhalt, siehe `Dateien`).
+  final String? datei;
+
+  /// Weitere Angaben zu Medien, z. B. [titelSchluessel] oder
+  /// [anteilSchluessel]. Unbekannte bleiben beim Speichern erhalten.
+  final Map<String, Object?> angaben;
+
+  /// Titel einer Link-Karte.
+  static const titelSchluessel = 'titel';
+
+  /// Beschreibung einer Link-Karte.
+  static const beschreibungSchluessel = 'beschreibung';
+
+  /// „fertig“, sobald Titel und Bild eines Links geholt sind.
+  static const standSchluessel = 'linkStand';
+
+  /// Größe einer Datei in Bytes.
+  static const bytesSchluessel = 'bytes';
+
+  /// Bildgröße in Pixeln (für den Platz, bevor das Bild geladen ist).
+  static const breiteSchluessel = 'breite';
+  static const hoeheSchluessel = 'hoehe';
+
+  /// Anteil der Lesebreite bei Bildern: 1 (voll) oder 0.5 (kleiner).
+  static const anteilSchluessel = 'anteil';
+
+  bool get istMedium =>
+      art == BlockArt.bild || art == BlockArt.link || art == BlockArt.datei;
+
+  String get titel =>
+      art == BlockArt.link ? angaben[titelSchluessel] as String? ?? '' : '';
+
+  double get anteil => (angaben[anteilSchluessel] as num?)?.toDouble() ?? 1;
+
+  TextBlock kopie({String? datei, Map<String, Object?>? angaben}) => TextBlock(
+    id: id,
+    art: art,
+    text: text,
+    marken: marken,
+    einzug: einzug,
+    erledigt: erledigt,
+    aufgabeId: aufgabeId,
+    datei: datei ?? this.datei,
+    angaben: angaben ?? this.angaben,
+  );
+
   Map<String, Object?> get json => {
     'id': id,
     'art': art.name,
@@ -156,6 +224,8 @@ class TextBlock {
     if (einzug != 0) 'einzug': einzug,
     if (erledigt) 'erledigt': true,
     'aufgabe': ?aufgabeId,
+    'datei': ?datei,
+    if (angaben.isNotEmpty) 'angaben': angaben,
   };
 }
 

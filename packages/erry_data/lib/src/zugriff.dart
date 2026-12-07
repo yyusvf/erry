@@ -100,9 +100,15 @@ class ErryDaten {
   /// Inhalt einer Datei; fehlt sie hier, wird sie aus dem Drive geholt.
   Future<Uint8List?> dateiLesen(String name) => dateien.lesen(name);
 
-  /// Dateien, auf die Elemente außerhalb des Papierkorbs und offene
-  /// Einträge im Eingang zeigen.
+  /// Dateien, auf die Elemente außerhalb des Papierkorbs, offene
+  /// Einträge im Eingang und Text-Seiten (Bilder, Datei- und Link-Karten)
+  /// zeigen.
   Future<Set<String>> benutzteDateien() async {
+    final texte =
+        (db.select(db.seiten)..where(
+              (s) => s.art.equalsValue(SeitenArt.text) & s.geloeschtAm.isNull(),
+            ))
+            .map((s) => s.id);
     final q = db.selectOnly(db.elemente, distinct: true)
       ..addColumns([db.elemente.datei])
       ..where(db.elemente.datei.isNotNull() & db.elemente.geloeschtAm.isNull());
@@ -118,6 +124,8 @@ class ErryDaten {
         if (z.read(db.elemente.datei) case final String d) d,
       for (final z in await e.get())
         if (z.read(db.eingaenge.datei) case final String d) d,
+      for (final id in await texte.get())
+        ...?(await textLesen(id))?.dokument.dateien,
     };
   }
 
