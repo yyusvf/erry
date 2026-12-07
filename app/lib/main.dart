@@ -204,12 +204,21 @@ class _Kuerzel extends StatelessWidget {
         k(LogicalKeyboardKey.keyN): () => neuesProjektDialog(context),
         k(LogicalKeyboardKey.backslash): nav.seitenleisteUmschalten,
         k(LogicalKeyboardKey.keyK): nav.suche,
-        if (mac)
+        if (mac) ...{
           const SingleActivator(LogicalKeyboardKey.arrowUp, meta: true):
-              nav.nachOben
-        else
+              nav.nachOben,
+          const SingleActivator(LogicalKeyboardKey.bracketLeft, meta: true):
+              nav.zurueck,
+          const SingleActivator(LogicalKeyboardKey.bracketRight, meta: true):
+              nav.vor,
+        } else ...{
           const SingleActivator(LogicalKeyboardKey.arrowUp, alt: true):
               nav.nachOben,
+          const SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true):
+              nav.zurueck,
+          const SingleActivator(LogicalKeyboardKey.arrowRight, alt: true):
+              nav.vor,
+        },
       },
       child: Focus(autofocus: true, child: _SucheOeffner(child: child)),
     );
@@ -322,6 +331,8 @@ class _Menuebalken extends StatelessWidget {
                   nav.nachOben,
                   LogicalKeyboardKey.arrowUp,
                 ),
+                eintrag('Zurück', nav.zurueck, LogicalKeyboardKey.bracketLeft),
+                eintrag('Vor', nav.vor, LogicalKeyboardKey.bracketRight),
                 eintrag('Suchen', nav.suche, LogicalKeyboardKey.keyK),
               ],
             ),

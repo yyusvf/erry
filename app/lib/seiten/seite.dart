@@ -1,7 +1,10 @@
+import 'dart:io' show Platform;
+
 import 'package:erry_core/erry_core.dart';
 import 'package:flutter/widgets.dart';
 
 import '../board/board_seite.dart';
+import '../rahmen/rechte_leiste.dart';
 import '../umgebung.dart';
 import '../text/text_seite.dart';
 
@@ -33,9 +36,28 @@ class SeiteAnsicht extends StatelessWidget {
           }
           return const SizedBox();
         }
-        return seite.art == SeitenArt.board
-            ? BoardSeite(daten: daten, projektId: projektId, seiteId: seiteId)
-            : TextSeite(daten: daten, projektId: projektId, seiteId: seiteId);
+        if (seite.art == SeitenArt.board) {
+          return BoardSeite(
+            daten: daten,
+            projektId: projektId,
+            seiteId: seiteId,
+          );
+        }
+        final text = TextSeite(
+          daten: daten,
+          projektId: projektId,
+          seiteId: seiteId,
+        );
+        // Rechte Leiste ohne Reiter „Einstellungen“ (das Board baut seine
+        // eigene, weil die Einstellungen die Board-Auswahl brauchen).
+        if (Platform.isIOS) return text;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: text),
+            RechteLeiste(projektId: projektId),
+          ],
+        );
       },
     );
   }

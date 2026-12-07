@@ -34,6 +34,9 @@ class ZielProjekt extends Ziel {
   final String? seiteId;
 }
 
+/// Reiter der rechten Leiste neben offenen Seiten (Feedback-Runde 1).
+enum RechterReiter { aufgaben, termine, einstellungen }
+
 /// Navigation mit „letztem Ort“ pro Projekt (nur auf diesem Gerät).
 class Navigation extends ChangeNotifier {
   Navigation(this._dienste);
@@ -41,14 +44,42 @@ class Navigation extends ChangeNotifier {
   final Dienste _dienste;
   Ziel _ziel = const ZielHeute();
   bool _seitenleiste = true;
-  bool _einstellungen = true;
+  RechterReiter _reiter = RechterReiter.einstellungen;
+  bool _rechtsOffen = true;
   bool _eingangSpalte = false;
+  Set<String> _aufgeklappt = {};
+
+  /// Projekte, deren Seiten in der Seitenleiste aufgeklappt sind (nur auf
+  /// diesem Gerät, Feedback-Runde 1).
+  bool aufgeklappt(String projektId) => _aufgeklappt.contains(projektId);
+
+  void aufklappen(String projektId) {
+    _aufgeklappt.contains(projektId)
+        ? _aufgeklappt.remove(projektId)
+        : _aufgeklappt.add(projektId);
+    notifyListeners();
+    _dienste.daten.lokalSchreiben(
+      'aufgeklappt',
+      _aufgeklappt.isEmpty ? null : _aufgeklappt.join(','),
+    );
+  }
 
   Ziel get ziel => _ziel;
   bool get seitenleiste => _seitenleiste;
 
-  /// Einstellungs-Panel rechts neben Boards (nur auf diesem Gerät gemerkt).
-  bool get einstellungen => _einstellungen;
+  /// Offener Reiter der rechten Leiste, `null` = zu (nur auf diesem Gerät
+  /// gemerkt). Auf Text-Seiten bleibt die Leiste beim Reiter Einstellungen
+  /// zu, weil es dort nichts einzustellen gibt.
+  RechterReiter? get rechts => _rechtsOffen ? _reiter : null;
+
+  /// Knöpfe oben rechts: öffnet die Leiste mit diesem Reiter, wechselt den
+  /// Reiter oder schließt sie, wenn er schon offen ist.
+  void rechtsZeigen(RechterReiter r) {
+    _rechtsOffen = !(_rechtsOffen && _reiter == r);
+    _reiter = r;
+    notifyListeners();
+    _dienste.daten.lokalSchreiben('rechts', _rechtsOffen ? r.name : 'zu');
+  }
 
   /// Eingang als Spalte neben offenen Seiten (nur auf diesem Gerät).
   bool get eingangSpalte => _eingangSpalte;
@@ -62,20 +93,21 @@ class Navigation extends ChangeNotifier {
     );
   }
 
-  void einstellungenUmschalten() {
-    _einstellungen = !_einstellungen;
-    notifyListeners();
-    _dienste.daten.lokalSchreiben(
-      'einstellungen',
-      _einstellungen ? null : 'zu',
-    );
-  }
-
   Future<void> laden() async {
     final d = _dienste.daten;
     _seitenleiste = await d.lokalLesen('seitenleiste') != 'zu';
-    _einstellungen = await d.lokalLesen('einstellungen') != 'zu';
+    final rechts =
+        await d.lokalLesen('rechts') ??
+        // Vor Feedback-Runde 1 gab es nur das Einstellungs-Panel.
+        (await d.lokalLesen('einstellungen') == 'zu' ? 'zu' : null);
+    _rechtsOffen = rechts != 'zu';
+    _reiter = RechterReiter.values.asNameMap()[rechts] ?? _reiter;
     _eingangSpalte = await d.lokalLesen('eingangSpalte') == 'auf';
+    _aufgeklappt = {
+      ...?(await d.lokalLesen('aufgeklappt'))
+          ?.split(',')
+          .where((x) => x.isNotEmpty),
+    };
     final p = await d.lokalLesen('projekt');
     if (p != null) {
       _ziel = ZielProjekt(p, seiteId: await d.lokalLesen('ort.$p'));
@@ -83,7 +115,38 @@ class Navigation extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _setzen(Ziel z) {
+  /// Verlauf für Zurück und Vor (Feedback-Runde 1), nur in dieser Sitzung.
+  final _zurueck = <Ziel>[];
+  final _vor = <Ziel>[];
+  static const _verlaufHoechstens = 50;
+
+  bool get kannZurueck => _zurueck.isNotEmpty;
+  bool get kannVor => _vor.isNotEmpty;
+
+  void zurueck() {
+    if (_zurueck.isEmpty) return;
+    _vor.add(_ziel);
+    _setzen(_zurueck.removeLast(), verlauf: false);
+  }
+
+  void vor() {
+    if (_vor.isEmpty) return;
+    _zurueck.add(_ziel);
+    _setzen(_vor.removeLast(), verlauf: false);
+  }
+
+  static bool _gleich(Ziel a, Ziel b) => switch ((a, b)) {
+    (ZielProjekt x, ZielProjekt y) =>
+      x.projektId == y.projektId && x.seiteId == y.seiteId,
+    _ => a.runtimeType == b.runtimeType,
+  };
+
+  void _setzen(Ziel z, {bool verlauf = true}) {
+    if (verlauf && !_gleich(z, _ziel)) {
+      _zurueck.add(_ziel);
+      if (_zurueck.length > _verlaufHoechstens) _zurueck.removeAt(0);
+      _vor.clear();
+    }
     _ziel = z;
     notifyListeners();
     final d = _dienste.daten;

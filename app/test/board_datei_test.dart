@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:erry/board/datei_dienst.dart';
 import 'package:erry_board/erry_board.dart';

@@ -160,7 +160,17 @@ class _Eintrag extends StatelessWidget {
     this.gedimmt = false,
     this.zusatz,
     this.onMenue,
+    this.einzug = 0,
+    this.zu,
+    this.onKlappen,
   });
+
+  /// Einzug für Seiten unter ihrem Projekt.
+  final double einzug;
+
+  /// Klapp-Pfeil rechts: null = keiner, sonst ob zugeklappt.
+  final bool? zu;
+  final VoidCallback? onKlappen;
 
   final String text;
   final VoidCallback onTap;
@@ -189,7 +199,7 @@ class _Eintrag extends StatelessWidget {
               height: ErrySize.zeile(context),
               child: Row(
                 children: [
-                  const SizedBox(width: ErrySpace.x2),
+                  SizedBox(width: ErrySpace.x2 + einzug),
                   SizedBox(
                     width: 16,
                     child: Center(
@@ -215,6 +225,29 @@ class _Eintrag extends StatelessWidget {
                     Text(
                       zusatz!,
                       style: ErryText.klein.copyWith(color: c.text3),
+                    ),
+                  if (zu != null)
+                    GestureDetector(
+                      key: ValueKey('klappen:$text'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onKlappen,
+                      child: SizedBox(
+                        width: ErrySpace.x6,
+                        height: ErrySpace.x6,
+                        child: Center(
+                          child: AnimatedRotation(
+                            turns: zu! ? 0 : 0.25,
+                            duration: ErryAccess.reduceMotion(context)
+                                ? ErryMotion.reduziert
+                                : ErryMotion.hover,
+                            child: Icon(
+                              LucideIcons300.chevronRight,
+                              size: 14,
+                              color: c.text3,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   const SizedBox(width: ErrySpace.x2),
                 ],
@@ -305,7 +338,11 @@ class _ProjektEintrag extends StatelessWidget {
     final nav = Umgebung.nav(context);
     final daten = Umgebung.daten(context);
     final i = geschwister.indexWhere((x) => x.id == projekt.id);
-    return _Eintrag(
+    final zu = !nav.aufgeklappt(projekt.id);
+    final ziel = nav.ziel;
+    final eintrag = _Eintrag(
+      zu: zu,
+      onKlappen: () => nav.aufklappen(projekt.id),
       text: projekt.name,
       punkt: ProjektFarbe.values[projekt.farbe % ProjektFarbe.values.length],
       aktiv: aktiv,
@@ -343,6 +380,47 @@ class _ProjektEintrag extends StatelessWidget {
           gefahr: true,
         ),
       ]),
+    );
+    if (zu) return eintrag;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        eintrag,
+        StreamBuilder<List<Seite>>(
+          stream: daten.seiten(projekt.id),
+          builder: (context, s) => ErrySortierbar<Seite>(
+            eintraege: s.data ?? const [],
+            schluessel: (x) => x.id,
+            anordnen: (context, k) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: k,
+            ),
+            bauen: (context, x) => _Eintrag(
+              text: x.titel,
+              einzug: ErrySpace.x6,
+              icon: x.art == SeitenArt.board
+                  ? LucideIcons300.layoutDashboard
+                  : LucideIcons300.fileText,
+              gedimmt: true,
+              aktiv:
+                  ziel is ZielProjekt &&
+                  ziel.projektId == projekt.id &&
+                  ziel.seiteId == x.id,
+              onTap: () => nav.seiteOeffnen(projekt.id, x.id),
+            ),
+            onVerschoben: (x, davor, danach) => daten.speichernSeite(
+              x.kopie(
+                reihenfolge: zwischenSicher(
+                  davor?.reihenfolge,
+                  danach?.reihenfolge,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

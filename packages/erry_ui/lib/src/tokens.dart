@@ -36,7 +36,7 @@ abstract final class ErrySize {
   static const double seitenleisteMin = 200;
   static const double seitenleisteMax = 320;
   static const double topbar = 46;
-  static const double einstellungsPanel = 280;
+  static const double rechteLeiste = 280;
   static const double listenzeile = 30;
 
   /// Listenzeile auf Touch-Geräten (iPhone), STIL.md, 12.

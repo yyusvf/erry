@@ -1,9 +1,12 @@
+import 'dart:io' show Platform;
+
 import 'package:erry_core/erry_core.dart';
 import 'package:erry_ui/erry_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 
 import '../datum.dart';
+import '../navigation.dart';
 import '../rahmen/panel_knopf.dart';
 import '../umgebung.dart';
 import 'kalender_dienst.dart';
@@ -148,7 +151,7 @@ class ProjektTermine extends StatelessWidget {
 }
 
 /// Knopf „Di 10:00“ in der Topbar (nächster Termin des Projekts), öffnet
-/// das Termin-Panel. Ohne anstehende Termine: nur das Kalender-Symbol.
+/// den Reiter Termine der rechten Leiste (iPhone: Panel aus Glas). Ohne anstehende Termine: nur das Kalender-Symbol.
 class TerminKnopf extends StatelessWidget {
   const TerminKnopf({required this.projektId, super.key});
 
@@ -158,17 +161,25 @@ class TerminKnopf extends StatelessWidget {
   Widget build(BuildContext context) => _TerminDaten(
     builder: (context, projekte, termine, regeln) {
       final naechster = projektTermine(projektId, termine, regeln).firstOrNull;
+      Widget knopf(bool offen, VoidCallback umschalten) => ErryKnopf(
+        icon: LucideIcons300.calendar,
+        label: naechster == null ? null : terminKurz(naechster),
+        erhaben: true,
+        aktiv: offen,
+        hinweis: 'Termine',
+        onTap: umschalten,
+      );
+      if (!Platform.isIOS) {
+        final nav = Umgebung.nav(context);
+        return knopf(
+          nav.rechts == RechterReiter.termine,
+          () => nav.rechtsZeigen(RechterReiter.termine),
+        );
+      }
       return PanelKnopf(
         name: 'termine',
         inhalt: (_) => ProjektTermine(projektId: projektId),
-        knopf: (offen, umschalten) => ErryKnopf(
-          icon: LucideIcons300.calendar,
-          label: naechster == null ? null : terminKurz(naechster),
-          erhaben: true,
-          aktiv: offen,
-          hinweis: 'Termine',
-          onTap: umschalten,
-        ),
+        knopf: knopf,
       );
     },
   );

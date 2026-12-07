@@ -2,6 +2,7 @@ import 'dart:io' show Platform;
 
 import 'package:erry_core/erry_core.dart';
 import 'package:erry_ui/erry_ui.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:window_manager/window_manager.dart';
@@ -42,88 +43,96 @@ class Fenster extends StatelessWidget {
         seiteId: seiteId!,
       ),
     };
-    return ColoredBox(
-      color: c.rahmen,
-      child: Row(
-        children: [
-          AnimatedContainer(
-            duration: reduziert
-                ? ErryMotion.reduziert
-                : ErryMotion.seitenleiste,
-            curve: ErryMotion.seitenleisteKurve,
-            width: nav.seitenleiste ? ErrySize.seitenleiste : 0,
-            child: const ClipRect(
-              child: OverflowBox(
-                alignment: Alignment.topLeft,
-                minWidth: ErrySize.seitenleiste,
-                maxWidth: ErrySize.seitenleiste,
-                child: Seitenleiste(),
+    // Seitentasten der Maus: Zurück und Vor.
+    return Listener(
+      onPointerDown: (e) {
+        if (e.buttons == kBackMouseButton) nav.zurueck();
+        if (e.buttons == kForwardMouseButton) nav.vor();
+      },
+      child: ColoredBox(
+        color: c.rahmen,
+        child: Row(
+          children: [
+            AnimatedContainer(
+              duration: reduziert
+                  ? ErryMotion.reduziert
+                  : ErryMotion.seitenleiste,
+              curve: ErryMotion.seitenleisteKurve,
+              width: nav.seitenleiste ? ErrySize.seitenleiste : 0,
+              child: const ClipRect(
+                child: OverflowBox(
+                  alignment: Alignment.topLeft,
+                  minWidth: ErrySize.seitenleiste,
+                  maxWidth: ErrySize.seitenleiste,
+                  child: Seitenleiste(),
+                ),
               ),
             ),
-          ),
-          if (nav.seitenleiste) const ErryHairline(vertical: true),
-          Expanded(
-            child: Column(
-              children: [
-                const Topbar(),
-                const ErryHairline(),
-                Expanded(
-                  child: Row(
-                    children: [
-                      // Eingang als Spalte neben einer offenen Seite,
-                      // gleitet wie die Seitenleiste auf und zu.
-                      if (ziel is ZielProjekt && ziel.seiteId != null)
-                        AnimatedContainer(
-                          duration: reduziert
-                              ? ErryMotion.reduziert
-                              : ErryMotion.seitenleiste,
-                          curve: ErryMotion.seitenleisteKurve,
-                          width: nav.eingangSpalte
-                              ? ErrySize.eingangSpalte + 1
-                              : 0,
-                          child: const ClipRect(
-                            child: OverflowBox(
-                              alignment: Alignment.topRight,
-                              minWidth: ErrySize.eingangSpalte + 1,
-                              maxWidth: ErrySize.eingangSpalte + 1,
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  SizedBox(
-                                    width: ErrySize.eingangSpalte,
-                                    child: EingangSpalte(),
-                                  ),
-                                  ErryHairline(vertical: true),
-                                ],
+            if (nav.seitenleiste) const ErryHairline(vertical: true),
+            Expanded(
+              child: Column(
+                children: [
+                  const Topbar(),
+                  const ErryHairline(),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        // Eingang als Spalte neben einer offenen Seite,
+                        // gleitet wie die Seitenleiste auf und zu.
+                        if (ziel is ZielProjekt && ziel.seiteId != null)
+                          AnimatedContainer(
+                            duration: reduziert
+                                ? ErryMotion.reduziert
+                                : ErryMotion.seitenleiste,
+                            curve: ErryMotion.seitenleisteKurve,
+                            width: nav.eingangSpalte
+                                ? ErrySize.eingangSpalte + 1
+                                : 0,
+                            child: const ClipRect(
+                              child: OverflowBox(
+                                alignment: Alignment.topRight,
+                                minWidth: ErrySize.eingangSpalte + 1,
+                                maxWidth: ErrySize.eingangSpalte + 1,
+                                child: Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    SizedBox(
+                                      width: ErrySize.eingangSpalte,
+                                      child: EingangSpalte(),
+                                    ),
+                                    ErryHairline(vertical: true),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        Expanded(
+                          child: ColoredBox(
+                            color: c.flaeche,
+                            child: AnimatedSwitcher(
+                              duration: reduziert
+                                  ? ErryMotion.reduziert
+                                  : ErryMotion.tabWechsel,
+                              layoutBuilder: (aktuell, vorige) => Stack(
+                                fit: StackFit.expand,
+                                children: [...vorige, ?aktuell],
+                              ),
+                              child: KeyedSubtree(
+                                key: ValueKey(_zielSchluessel(ziel)),
+                                child: inhalt,
                               ),
                             ),
                           ),
                         ),
-                      Expanded(
-                        child: ColoredBox(
-                          color: c.flaeche,
-                          child: AnimatedSwitcher(
-                            duration: reduziert
-                                ? ErryMotion.reduziert
-                                : ErryMotion.tabWechsel,
-                            layoutBuilder: (aktuell, vorige) => Stack(
-                              fit: StackFit.expand,
-                              children: [...vorige, ?aktuell],
-                            ),
-                            child: KeyedSubtree(
-                              key: ValueKey(_zielSchluessel(ziel)),
-                              child: inhalt,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -159,6 +168,19 @@ class Topbar extends StatelessWidget {
                 icon: LucideIcons300.panelLeft,
                 hinweis: 'Seitenleiste',
                 onTap: nav.seitenleisteUmschalten,
+              ),
+              const SizedBox(width: ErrySpace.x1),
+              ErryKnopf(
+                key: const ValueKey('zurueck'),
+                icon: LucideIcons300.chevronLeft,
+                hinweis: istMac ? 'Zurück (⌘[)' : 'Zurück (Alt+←)',
+                onTap: nav.kannZurueck ? nav.zurueck : null,
+              ),
+              ErryKnopf(
+                key: const ValueKey('vor'),
+                icon: LucideIcons300.chevronRight,
+                hinweis: istMac ? 'Vor (⌘])' : 'Vor (Alt+→)',
+                onTap: nav.kannVor ? nav.vor : null,
               ),
               const SizedBox(width: ErrySpace.x1),
               if (ziel is ZielProjekt)
@@ -283,9 +305,9 @@ class _ProjektLeiste extends StatelessWidget {
                   padding: const EdgeInsets.only(left: ErrySpace.x1),
                   child: ErryKnopf(
                     icon: LucideIcons300.panelRight,
-                    aktiv: nav.einstellungen,
+                    aktiv: nav.rechts == RechterReiter.einstellungen,
                     hinweis: 'Einstellungen',
-                    onTap: nav.einstellungenUmschalten,
+                    onTap: () => nav.rechtsZeigen(RechterReiter.einstellungen),
                   ),
                 );
               },

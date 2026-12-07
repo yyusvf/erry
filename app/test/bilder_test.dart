@@ -237,19 +237,26 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await warten(t);
 
-    nav.seiteOeffnen(
-      e3.id,
-      seiten.firstWhere((s) => s.titel == 'Recherche').id,
-    );
+    nav
+      ..aufklappen(e3.id)
+      ..seiteOeffnen(
+        e3.id,
+        seiten.firstWhere((s) => s.titel == 'Recherche').id,
+      );
     await warten(t);
     await warten(t);
     await bild(t, k, 'recherche');
 
+    await t.tap(find.byKey(const ValueKey('knopf:Aufgaben')));
+    await warten(t);
+    await warten(t);
+    await bild(t, k, 'aufgaben_leiste');
+
     await t.tap(find.byKey(const ValueKey('knopf:Termine')));
     await warten(t);
     await warten(t);
-    await bild(t, k, 'termin_panel');
-    await t.tap(find.byKey(const ValueKey('termine-schliessen')));
+    await bild(t, k, 'termin_leiste');
+    await t.tap(find.byKey(const ValueKey('knopf:Termine')));
     await warten(t);
 
     nav.suche();
