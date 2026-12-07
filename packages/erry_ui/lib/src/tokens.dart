@@ -194,6 +194,14 @@ abstract final class ErryBoard {
   static const Color pdfPapier = Color(0xFFFFFFFF);
   static const double pdfGroesse = 842;
 
+  /// Datei-Karten (STIL.md, 9): Größe, Ecken, Leiste unten, Rand der
+  /// Vorschau, Formatkürzel ohne Vorschau.
+  static const Size dateiGroesse = Size(240, 200);
+  static const double dateiEcken = 10;
+  static const double dateiLeiste = 56;
+  static const double dateiRand = 12;
+  static const double dateiFormat = 28;
+
   /// Auswahl (STIL.md, 9): Rahmen, Saum, Griffe, Drehgriff.
   static const double auswahlRahmen = 1.25;
   static const double auswahlSaum = 2;

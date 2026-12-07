@@ -93,6 +93,10 @@ class ErryDaten {
   Future<String> dateiAblegen(Uint8List inhalt, String endung) =>
       dateien.ablegen(inhalt, endung);
 
+  /// Datei auf diesem Gerät (z. B. für Quick Look oder zum Öffnen in
+  /// einem anderen Programm); nur lesen.
+  Future<File?> dateiLokal(String name) => dateien.lokal(name);
+
   /// Inhalt einer Datei; fehlt sie hier, wird sie aus dem Drive geholt.
   Future<Uint8List?> dateiLesen(String name) => dateien.lesen(name);
 

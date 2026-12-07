@@ -165,7 +165,7 @@ Von dort ziehst du Karten auf ein Board in der Seitenleiste oder in eine offene 
 
 | Schritt | Ergebnis | Datum |
 |---|---|---|
-| 1 Datei-Karten | | |
+| 1 Datei-Karten | Neue Elementart „datei“: jede Datei, die kein Bild und kein PDF ist (Drag & Drop, ⌘V, Auswahl-Dialog ohne Typfilter), wird zur Karte mit Format, Name und Größe. Mac: Quick-Look-Vorschau über den Kanal „erry/bilder“ (Methode „vorschau“), aufgehoben in `<App-Ordner>/vorschauen`; Formate ohne Vorschau (z. B. DWG ohne Programm) zeigen das Kürzel. Doppelklick oder Kontextmenü „Öffnen“ öffnet eine schreibgeschützte Kopie im Standardprogramm (`<App-Ordner>/geoeffnet`). Tests: Format/Größe, Dateiname, Karte mit Panel und Menü. Offen: Drag & Drop und Öffnen nur im Test und mit Swift-Probe geprüft, nicht in der laufenden App durchgeklickt; Windows ohne Vorschau, ungeprüft | 07.12.2026 |
 | 2 Link-Karten | | |
 | 3 Eingang | | |
 | 4 Text-Seiten | | |

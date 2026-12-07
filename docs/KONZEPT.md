@@ -418,3 +418,4 @@ Ausführlicher Plan: [PHASE-2.md](PHASE-2.md).
 | 07.12.2026 | Phase 3 freigegeben (PHASE-3.md): erst Desktop, iPhone mit Teilen-Menü am Schluss | wie bei Phase 2 gewünscht: Desktop fertig, dann iPhone |
 | 07.12.2026 | Eingang: Einsortiertes verschwindet aus dem Eingang | Eingang bleibt eine leere Ablage statt einer zweiten Sammlung; nichts wird gelöscht, ⌘Z holt es zurück |
 | 07.12.2026 | Verknüpfte Drive-Dateien öffnen über „Google Drive für Desktop“, sonst im Browser, nie als heruntergeladene Kopie | Änderungen in DWG, SketchUp usw. müssen im Drive ankommen |
+| 07.12.2026 | Datei-Karten öffnen eine schreibgeschützte Kopie | Erry legt Dateien nach Inhalt ab; Änderungen an einer Kopie gingen still verloren. Wer bearbeiten will, nimmt die Drive-Verknüpfung (Schritt 5) |

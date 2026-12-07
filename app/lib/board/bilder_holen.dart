@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io' show Platform;
+import 'dart:io' show File, FileSystemEntity, Platform;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:super_clipboard/super_clipboard.dart';
 
-/// Ein Bild, wie es von außen kommt: Bytes und Dateiname.
+/// Eine Datei, wie sie von außen kommt: Bytes und Dateiname.
 @immutable
 class RohDatei {
   const RohDatei(this.inhalt, this.name);
@@ -61,12 +61,51 @@ const _formate = <(SimpleFileFormat, String)>[
   (Formats.bmp, 'bmp'),
 ];
 
-/// Was Drag & Drop annehmen soll (Bilder und PDFs).
-final List<DataFormat> dateiFormate = [for (final (f, _) in _formate) f];
+/// Was Drag & Drop annehmen soll: Bilder, PDFs und beliebige Dateien
+/// (PHASE-3.md, Schritt 1).
+final List<DataFormat> dateiFormate = [
+  for (final (f, _) in _formate) f,
+  Formats.fileUri,
+];
 
-/// Liest das Bild oder PDF eines Eintrags der Zwischenablage oder eines
-/// abgelegten Elements (Finder, Explorer, Browser).
+/// Liest die Datei eines Eintrags der Zwischenablage oder eines abgelegten
+/// Elements (Finder, Explorer, Browser): erst Bilder und PDFs, dann jede
+/// andere Datei (ohne Ordner).
 Future<RohDatei?> dateiAus(DataReader leser) async {
+  final bekannt = await _bekannteDateiAus(leser);
+  if (bekannt != null) return bekannt;
+  if (!leser.canProvide(Formats.fileUri)) return null;
+  final uri = await _wert(leser, Formats.fileUri);
+  if (uri == null || !uri.isScheme('file')) return null;
+  try {
+    final pfad = uri.toFilePath();
+    if (!FileSystemEntity.isFileSync(pfad)) return null;
+    final name = uri.pathSegments.lastWhere(
+      (s) => s.isNotEmpty,
+      orElse: () => 'Datei',
+    );
+    return RohDatei(await File(pfad).readAsBytes(), name);
+  } on Object {
+    return null;
+  }
+}
+
+Future<T?> _wert<T extends Object>(DataReader leser, ValueFormat<T> f) {
+  final fertig = Completer<T?>();
+  final fortschritt = leser.getValue<T>(
+    f,
+    (wert) {
+      if (!fertig.isCompleted) fertig.complete(wert);
+    },
+    onError: (_) {
+      if (!fertig.isCompleted) fertig.complete(null);
+    },
+  );
+  if (fortschritt == null) return Future.value();
+  return fertig.future;
+}
+
+Future<RohDatei?> _bekannteDateiAus(DataReader leser) async {
   for (final (format, endung) in _formate) {
     if (!leser.canProvide(format)) continue;
     final fertig = Completer<RohDatei?>();
@@ -95,8 +134,8 @@ Future<RohDatei?> dateiAus(DataReader leser) async {
   return null;
 }
 
-/// Bilder und PDFs aus der Zwischenablage des Systems (⌘V); leer, wenn
-/// keine darin sind.
+/// Dateien aus der Zwischenablage des Systems (⌘V); leer, wenn keine
+/// darin sind.
 Future<List<RohDatei>> dateienAusZwischenablage() async {
   final ablage = SystemClipboard.instance;
   if (ablage == null) return const [];
@@ -108,26 +147,9 @@ Future<List<RohDatei>> dateienAusZwischenablage() async {
   }
 }
 
-/// Auswahl-Dialog für Bilder und PDFs.
+/// Auswahl-Dialog für Dateien jeder Art (Bilder, PDFs und alles andere).
 Future<List<RohDatei>> dateienAuswaehlen() async {
-  const gruppe = XTypeGroup(
-    label: 'Bilder und PDFs',
-    extensions: [
-      'pdf',
-      'png',
-      'jpg',
-      'jpeg',
-      'heic',
-      'heif',
-      'webp',
-      'gif',
-      'tif',
-      'tiff',
-      'bmp',
-    ],
-    uniformTypeIdentifiers: ['public.image', 'com.adobe.pdf'],
-  );
-  final dateien = await openFiles(acceptedTypeGroups: [gruppe]);
+  final dateien = await openFiles();
   return [for (final d in dateien) RohDatei(await d.readAsBytes(), d.name)];
 }
 

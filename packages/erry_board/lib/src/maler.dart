@@ -28,8 +28,10 @@ class TextSpeicher {
     TextStyle stil,
     double breite, {
     TextAlign ausrichtung = TextAlign.left,
+    int? zeilen,
   }) {
-    final schluessel = '$breite|${stil.hashCode}|${ausrichtung.index}|$text';
+    final schluessel =
+        '$breite|${stil.hashCode}|${ausrichtung.index}|$zeilen|$text';
     final da = _eintraege.remove(schluessel);
     if (da != null) {
       _eintraege[schluessel] = da; // nach hinten = zuletzt benutzt
@@ -39,6 +41,8 @@ class TextSpeicher {
       text: TextSpan(text: text, style: stil),
       textAlign: ausrichtung,
       textDirection: TextDirection.ltr,
+      maxLines: zeilen,
+      ellipsis: zeilen == null ? null : '…',
     )..layout(minWidth: math.max(breite, 1), maxWidth: math.max(breite, 1));
     _eintraege[schluessel] = tp;
     if (_eintraege.length > groesse) {
@@ -59,9 +63,10 @@ class BoardMaler extends CustomPainter {
     this.ohneText,
     this.bilder,
     this.pdfs,
+    this.vorschauen,
     this.pixelDichte = 1,
   }) : _stand = szene.stand,
-       super(repaint: Listenable.merge([kamera, bilder, pdfs]));
+       super(repaint: Listenable.merge([kamera, bilder, pdfs, vorschauen]));
 
   final Szene szene;
   final Kamera kamera;
@@ -74,6 +79,10 @@ class BoardMaler extends CustomPainter {
 
   /// Gerenderte PDF-Seiten (ganz oder in Kacheln); ohne: leeres Papier.
   final PdfSpeicher? pdfs;
+
+  /// Vorschaubilder für Datei-Karten (Mac: Quick Look); ohne: das
+  /// Formatkürzel groß.
+  final BildSpeicher? vorschauen;
 
   /// Bildschirmpixel pro Punkt (Retina 2), für die passende Bildstufe.
   final double pixelDichte;
@@ -91,6 +100,7 @@ class BoardMaler extends CustomPainter {
     if (raster) _raster(canvas, size);
     bilder?.neuesBild();
     pdfs?.neuesBild();
+    vorschauen?.neuesBild();
     final z = kamera.zoom;
     final welt = kamera.sichtbar(size);
     final sichtbar = szene.sichtbar(welt);
@@ -155,7 +165,10 @@ class BoardMaler extends CustomPainter {
         ? ElementStil.fuellungVon(e)
         : null;
     final flaechig =
-        fuellung != null || e.art == ElementArt.bild || e.art == ElementArt.pdf;
+        fuellung != null ||
+        e.art == ElementArt.bild ||
+        e.art == ElementArt.pdf ||
+        e.art == ElementArt.datei;
 
     // Schatten ohne Weichzeichner (günstig bei vielen Elementen).
     if (ElementStil.schattenVon(e)) {
@@ -178,6 +191,8 @@ class BoardMaler extends CustomPainter {
         _pdf(c, e, z, welt);
       case ElementArt.text || ElementArt.notiz:
         _textInhalt(c, e, z);
+      case ElementArt.datei:
+        _datei(c, e, z, umriss);
       case ElementArt.form:
         break;
     }
@@ -293,6 +308,134 @@ class BoardMaler extends CustomPainter {
     );
   }
 
+  /// Datei-Karte (STIL.md, 9): oben die Vorschau oder das Formatkürzel,
+  /// unten eine Leiste mit Format, Name und Größe.
+  void _datei(Canvas c, BoardElement e, double z, Path umriss) {
+    final r = e.rechteck;
+    c
+      ..drawPath(umriss, Paint()..color = farben.karte)
+      ..save()
+      ..clipPath(umriss);
+    final leiste = math.min(ErryBoard.dateiLeiste, r.height * 0.5);
+    final oben = Rect.fromLTRB(r.left, r.top, r.right, r.bottom - leiste);
+    c.drawRect(oben, Paint()..color = farben.hover);
+    final format = ElementStil.formatVon(e);
+    // Sehr klein gezoomt: nur Flächen.
+    if (z * r.width < 40) {
+      c.restore();
+      _karteRand(c, umriss, z);
+      return;
+    }
+    final datei = e.datei;
+    final innen = oben.deflate(ErryBoard.dateiRand);
+    final pixel = math.max(innen.width, innen.height) * z * pixelDichte;
+    final b = datei == null || innen.isEmpty
+        ? null
+        : vorschauen?.bild(datei, pixel);
+    if (b != null) {
+      final quelle = Rect.fromLTWH(
+        0,
+        0,
+        b.width.toDouble(),
+        b.height.toDouble(),
+      );
+      final f = math.min(
+        innen.width / quelle.width,
+        innen.height / quelle.height,
+      );
+      final ziel = Rect.fromCenter(
+        center: innen.center,
+        width: quelle.width * f,
+        height: quelle.height * f,
+      );
+      c.drawImageRect(
+        b,
+        quelle,
+        ziel,
+        Paint()
+          ..filterQuality = FilterQuality.medium
+          ..isAntiAlias = true,
+      );
+    } else if (!innen.isEmpty) {
+      final tp = texte.holen(
+        format,
+        ErryText.oberflaecheAktiv.copyWith(
+          fontSize: ErryBoard.dateiFormat,
+          color: farben.text3,
+        ),
+        innen.width,
+        ausrichtung: TextAlign.center,
+        zeilen: 1,
+      );
+      tp.paint(c, Offset(innen.left, innen.center.dy - tp.height / 2));
+    }
+    // Leiste: Schild mit Format, daneben Name und Größe.
+    final unten = Rect.fromLTRB(r.left, r.bottom - leiste, r.right, r.bottom);
+    c.drawLine(
+      unten.topLeft,
+      unten.topRight,
+      Paint()
+        ..color = farben.linie
+        ..strokeWidth = 1 / z,
+    );
+    const rand = ErryBoard.dateiRand;
+    final schildText = texte.holen(
+      format,
+      ErryText.klein.copyWith(color: farben.text2),
+      40,
+      ausrichtung: TextAlign.center,
+      zeilen: 1,
+    );
+    final schild = Rect.fromCenter(
+      center: Offset(unten.left + rand + 22, unten.center.dy),
+      width: 44,
+      height: schildText.height + 6,
+    );
+    c.drawRRect(
+      RRect.fromRectAndRadius(schild, const Radius.circular(ErryRadius.s)),
+      Paint()..color = farben.hover,
+    );
+    schildText.paint(
+      c,
+      Offset(schild.left + 2, schild.center.dy - schildText.height / 2),
+    );
+    final textLinks = schild.right + 10;
+    final breite = unten.right - rand - textLinks;
+    if (breite > 10) {
+      final name = texte.holen(
+        e.inhalt.isEmpty ? 'Datei' : e.inhalt,
+        ErryText.oberflaecheAktiv.copyWith(color: farben.text1),
+        breite,
+        zeilen: 1,
+      );
+      final groesse = ElementStil.groesseVon(e);
+      final zweite = groesse.isEmpty
+          ? null
+          : texte.holen(
+              groesse,
+              ErryText.klein.copyWith(color: farben.text3),
+              breite,
+              zeilen: 1,
+            );
+      final hoehe = name.height + (zweite?.height ?? 0);
+      var y = unten.center.dy - hoehe / 2;
+      name.paint(c, Offset(textLinks, y));
+      y += name.height;
+      zweite?.paint(c, Offset(textLinks, y));
+    }
+    c.restore();
+    _karteRand(c, umriss, z);
+  }
+
+  /// Haarlinie um Karten (unabhängig vom einstellbaren Rahmen).
+  void _karteRand(Canvas c, Path umriss, double z) => c.drawPath(
+    umriss,
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1 / z
+      ..color = farben.linie,
+  );
+
   /// Text von Text und Notiz, ausgerichtet wie eingestellt.
   void _textInhalt(Canvas canvas, BoardElement e, double z) {
     if (e.inhalt.isEmpty || e.id == ohneText) return;
@@ -346,6 +489,7 @@ class BoardMaler extends CustomPainter {
       alt.ohneText != ohneText ||
       alt.bilder != bilder ||
       alt.pdfs != pdfs ||
+      alt.vorschauen != vorschauen ||
       alt.pixelDichte != pixelDichte ||
       alt._stand != _stand;
 

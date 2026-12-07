@@ -14,6 +14,7 @@ import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 
 import '../umgebung.dart';
 import 'bilder_holen.dart';
+import 'datei_dienst.dart';
 import 'einstellungen_panel.dart';
 import 'pdf_quelle.dart';
 
@@ -55,6 +56,13 @@ class _BoardSeiteState extends State<BoardSeite> {
   late final _pdfs = PdfSpeicher(
     rendern: _pdfQuelle.rendern,
     budget: (Platform.isIOS ? 64 : 192) * 1024 * 1024,
+  );
+
+  /// Datei-Karten (PHASE-3.md, Schritt 1): Vorschauen und Öffnen.
+  late final _dateiDienst = DateiDienst(_daten);
+  late final _vorschauen = BildSpeicher(
+    laden: _dateiDienst.vorschau,
+    budget: 32 * 1024 * 1024,
   );
 
   StreamSubscription<List<BoardElement>>? _abo;
@@ -162,6 +170,7 @@ class _BoardSeiteState extends State<BoardSeite> {
     _auswahl.dispose();
     _bilder.dispose();
     _pdfs.dispose();
+    _vorschauen.dispose();
     _pdfQuelle.schliessen();
     super.dispose();
   }
@@ -227,6 +236,10 @@ class _BoardSeiteState extends State<BoardSeite> {
       ElementArt.pdf,
       widget.projektId,
     );
+    final standardDatei = await _daten.standardStil(
+      ElementArt.datei,
+      widget.projektId,
+    );
     // Jedes Stück: Größe auf dem Board und wie das Element entsteht.
     final stuecke =
         <(Size, Future<BoardElement> Function(double x, double y, String r))>[];
@@ -272,7 +285,28 @@ class _BoardSeiteState extends State<BoardSeite> {
         continue;
       }
       final b = await bildVorbereiten(r);
-      if (b == null) continue;
+      if (b == null) {
+        // Alles andere wird eine Datei-Karte (PHASE-3.md, Schritt 1).
+        if (r.inhalt.isEmpty) continue;
+        const g = ErryBoard.dateiGroesse;
+        stuecke.add((
+          g,
+          (x, y, reihenfolge) async => BoardElement(
+            id: neueId(),
+            seiteId: widget.seiteId,
+            art: ElementArt.datei,
+            x: x,
+            y: y,
+            breite: g.width,
+            hoehe: g.height,
+            reihenfolge: reihenfolge,
+            inhalt: r.name,
+            datei: await _daten.dateiAblegen(r.inhalt, r.endung),
+            stil: {...standardDatei, ElementStil.bytes: r.inhalt.length},
+          ),
+        ));
+        continue;
+      }
       // Längere Seite höchstens bildGroesse, kleine Bilder in Pixelgröße.
       final f = math.min(
         1.0,
@@ -429,7 +463,9 @@ class _BoardSeiteState extends State<BoardSeite> {
   }
 
   void _doppelTippen(Offset welt, BoardElement? treffer) {
-    if (treffer != null &&
+    if (treffer?.art == ElementArt.datei) {
+      unawaited(_dateiOeffnen(treffer!));
+    } else if (treffer != null &&
         ElementStil.hatText(treffer) &&
         !ElementStil.gesperrtVon(treffer)) {
       setState(() => _bearbeitet = treffer.id);
@@ -438,6 +474,35 @@ class _BoardSeiteState extends State<BoardSeite> {
       setState(() => _werkzeug = Werkzeug.text);
       unawaited(_anlegen(Werkzeug.text.standard(welt)));
     }
+  }
+
+  Future<void> _dateiOeffnen(BoardElement e) async {
+    final ok = await _dateiDienst.oeffnen(e);
+    if (ok || !mounted) return;
+    await erryDialogZeigen<void>(
+      context,
+      titel: 'Datei öffnen',
+      inhalt: (ctx, schliessen) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '„${e.inhalt}“ ließ sich nicht öffnen. Vielleicht ist sie auf '
+            'diesem Gerät noch nicht geladen.',
+            style: ErryText.oberflaeche.copyWith(
+              color: ErryTheme.of(ctx).text1,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: ErrySpace.x6),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: ErryKnopf(label: 'OK', aktiv: true, onTap: schliessen),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   void _aufgezogen(Offset start, Offset ende) {
@@ -525,6 +590,12 @@ class _BoardSeiteState extends State<BoardSeite> {
     final gesperrt = auswahl.every(ElementStil.gesperrtVon);
     final einzeln = auswahl.length == 1 ? auswahl.single : null;
     erryMenueZeigen(context, global, [
+      if (einzeln?.art == ElementArt.datei)
+        MenueEintrag(
+          'Öffnen',
+          () => unawaited(_dateiOeffnen(einzeln!)),
+          icon: LucideIcons300.externalLink,
+        ),
       if (einzeln != null && ElementStil.hatText(einzeln) && !gesperrt)
         MenueEintrag(
           'Text bearbeiten',
@@ -776,6 +847,7 @@ class _BoardSeiteState extends State<BoardSeite> {
                   onEscape: () => werkzeug(Werkzeug.auswahl),
                   bilder: _bilder,
                   pdfs: _pdfs,
+                  vorschauen: _vorschauen,
                   onSystemEinfuegen: _systemEinfuegen,
                   onKontextmenue: _kontextmenue,
                   ueberlagerung: bearbeitet == null

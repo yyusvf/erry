@@ -1,7 +1,7 @@
 import 'modelle.dart';
 
 /// Was ein Board-Element ist (KONZEPT.md, 6; PHASE-2.md).
-enum ElementArt { text, notiz, form, bild, pdf }
+enum ElementArt { text, notiz, form, bild, pdf, datei }
 
 /// Ein Element auf einem Board.
 ///

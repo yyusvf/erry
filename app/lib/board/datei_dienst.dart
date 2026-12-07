@@ -1,0 +1,103 @@
+import 'dart:io';
+
+import 'package:erry_board/erry_board.dart';
+import 'package:erry_core/erry_core.dart';
+import 'package:erry_data/erry_data.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
+
+/// Datei-Karten (PHASE-3.md, Schritt 1): Vorschaubilder und Öffnen im
+/// Standardprogramm.
+///
+/// Vorschauen kommen am Mac und iPhone von Quick Look und werden im
+/// App-Ordner unter `vorschauen` aufgehoben (sie lassen sich jederzeit neu
+/// erzeugen, darum nicht im Drive). Auf Windows gibt es keine: dort zeigt
+/// die Karte das Formatkürzel.
+class DateiDienst {
+  DateiDienst(this.daten);
+
+  final ErryDaten daten;
+
+  static const _kanal = MethodChannel('erry/bilder');
+
+  /// Kantenlänge der Vorschaubilder in Pixeln.
+  static const vorschauPixel = 512;
+
+  static bool get _quickLook =>
+      !Platform.environment.containsKey('FLUTTER_TEST') &&
+      (Platform.isMacOS || Platform.isIOS);
+
+  Future<Directory> _ordner(String name) async =>
+      Directory('${(await getApplicationSupportDirectory()).path}/$name');
+
+  /// Für [BildSpeicher.laden]: PNG-Vorschau der Datei [datei], sonst null.
+  Future<Uint8List?> vorschau(String datei) async {
+    if (!_quickLook || !Dateien.gueltig(datei)) return null;
+    try {
+      final ziel = File('${(await _ordner('vorschauen')).path}/$datei.png');
+      if (ziel.existsSync()) return await ziel.readAsBytes();
+      final quelle = await daten.dateiLokal(datei);
+      if (quelle == null) return null;
+      final png = await _kanal.invokeMethod<Uint8List>('vorschau', {
+        'pfad': quelle.path,
+        'groesse': vorschauPixel.toDouble(),
+      });
+      if (png == null) return null;
+      await ziel.parent.create(recursive: true);
+      await ziel.writeAsBytes(png);
+      return png;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Öffnet die Datei von [e] im Standardprogramm. Geöffnet wird eine
+  /// schreibgeschützte Kopie mit dem ursprünglichen Namen: Änderungen dort
+  /// gingen sonst still verloren, weil Erry die Datei nach Inhalt ablegt.
+  /// Gibt zurück, ob es geklappt hat.
+  Future<bool> oeffnen(BoardElement e) async {
+    final datei = e.datei;
+    if (datei == null) return false;
+    try {
+      final quelle = await daten.dateiLokal(datei);
+      if (quelle == null) return false;
+      final ordner = Directory(
+        '${(await _ordner('geoeffnet')).path}/${datei.split('.').first}',
+      );
+      final ziel = File('${ordner.path}/${anzeigeName(e)}');
+      if (!ziel.existsSync()) {
+        await ordner.create(recursive: true);
+        await quelle.copy(ziel.path);
+        if (!Platform.isWindows) {
+          await Process.run('chmod', ['444', ziel.path]);
+        }
+      }
+      if (Platform.isWindows) {
+        final r = await Process.run('explorer.exe', [ziel.path]);
+        // explorer.exe meldet auch bei Erfolg oft 1.
+        return r.exitCode <= 1;
+      }
+      return await _kanal.invokeMethod<bool>('oeffnen', ziel.path) ?? false;
+    } on Object {
+      return false;
+    }
+  }
+
+  /// Dateiname zum Öffnen: der gespeicherte Name ohne Pfadzeichen, mit der
+  /// Endung der abgelegten Datei.
+  @visibleForTesting
+  static String anzeigeName(BoardElement e) {
+    final datei = e.datei ?? '';
+    final punkt = datei.lastIndexOf('.');
+    final endung = punkt < 0 ? '' : datei.substring(punkt + 1);
+    var name = e.inhalt
+        .replaceAll(RegExp(r'[/\\:*?"<>|\x00-\x1f]'), '_')
+        .trim();
+    if (name.isEmpty) name = 'Datei';
+    if (endung.isNotEmpty && !name.toLowerCase().endsWith('.$endung')) {
+      name = '$name.$endung';
+    }
+    return name;
+  }
+}

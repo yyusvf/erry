@@ -2,6 +2,7 @@ import Cocoa
 import EventKit
 import FlutterMacOS
 import ImageIO
+import QuickLookThumbnailing
 
 class MainFlutterWindow: NSWindow {
   /// Höhe der Erry-Topbar (docs/STIL.md, 2). Die Ampel-Knöpfe sitzen
@@ -136,26 +137,71 @@ final class ErryKalender {
   }
 }
 
-/// Wandelt Bilder, die Flutter nicht lesen kann (HEIC, TIFF), in JPEG um
-/// (PHASE-2.md, Schritt 5). Kanal „erry/bilder“, Methode „jpeg“:
-/// Bytes rein, JPEG-Bytes raus (Ausrichtung eingerechnet), sonst nil.
+/// Bilder und Dateien (Kanal „erry/bilder“):
+/// - „jpeg“: Bilder, die Flutter nicht lesen kann (HEIC, TIFF), als JPEG
+///   (PHASE-2.md, Schritt 5); Bytes rein, JPEG-Bytes raus, sonst nil.
+/// - „vorschau“: Quick-Look-Vorschau einer Datei als PNG (PHASE-3.md,
+///   Schritt 1); {pfad, groesse} rein, sonst nil.
+/// - „oeffnen“: Datei im Standardprogramm öffnen; Pfad rein, Erfolg raus.
 final class ErryBilder {
   private let kanal: FlutterMethodChannel
 
   init(messenger: FlutterBinaryMessenger) {
     kanal = FlutterMethodChannel(name: "erry/bilder", binaryMessenger: messenger)
     kanal.setMethodCallHandler { aufruf, antwort in
-      guard aufruf.method == "jpeg",
-            let daten = aufruf.arguments as? FlutterStandardTypedData else {
+      switch aufruf.method {
+      case "jpeg":
+        guard let daten = aufruf.arguments as? FlutterStandardTypedData else {
+          antwort(nil)
+          return
+        }
+        DispatchQueue.global(qos: .userInitiated).async {
+          let jpeg = ErryBilder.jpeg(daten.data)
+          DispatchQueue.main.async {
+            antwort(jpeg.map { FlutterStandardTypedData(bytes: $0) })
+          }
+        }
+      case "vorschau":
+        guard let a = aufruf.arguments as? [String: Any],
+              let pfad = a["pfad"] as? String,
+              let groesse = a["groesse"] as? Double else {
+          antwort(nil)
+          return
+        }
+        ErryBilder.vorschau(pfad, groesse) { png in
+          DispatchQueue.main.async {
+            antwort(png.map { FlutterStandardTypedData(bytes: $0) })
+          }
+        }
+      case "oeffnen":
+        guard let pfad = aufruf.arguments as? String else {
+          antwort(false)
+          return
+        }
+        antwort(NSWorkspace.shared.open(URL(fileURLWithPath: pfad)))
+      default:
         antwort(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  /// Nur echte Vorschauen (kein allgemeines Dokument-Symbol): ohne zeigt
+  /// Erry das Formatkürzel, wie auf Windows.
+  static func vorschau(
+    _ pfad: String, _ groesse: Double, fertig: @escaping (Data?) -> Void
+  ) {
+    let anfrage = QLThumbnailGenerator.Request(
+      fileAt: URL(fileURLWithPath: pfad),
+      size: CGSize(width: groesse, height: groesse),
+      scale: 1,
+      representationTypes: .thumbnail
+    )
+    QLThumbnailGenerator.shared.generateBestRepresentation(for: anfrage) { bild, _ in
+      guard let cg = bild?.cgImage else {
+        fertig(nil)
         return
       }
-      DispatchQueue.global(qos: .userInitiated).async {
-        let jpeg = ErryBilder.jpeg(daten.data)
-        DispatchQueue.main.async {
-          antwort(jpeg.map { FlutterStandardTypedData(bytes: $0) })
-        }
-      }
+      fertig(NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:]))
     }
   }
 

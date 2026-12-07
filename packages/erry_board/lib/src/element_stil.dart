@@ -35,8 +35,11 @@ abstract final class ElementStil {
   static const deckkraft = 'deckkraft';
   static const gesperrt = 'gesperrt';
 
+  /// Größe einer Datei in Bytes (Datei-Karten).
+  static const bytes = 'bytes';
+
   /// Gehören zum Inhalt, nicht zum Aussehen: nie in Standards.
-  static const nurInhalt = {'seite', 'original', gesperrt};
+  static const nurInhalt = {'seite', 'original', bytes, gesperrt};
 
   static const keine = 'keine';
 
@@ -128,10 +131,40 @@ abstract final class ElementStil {
 
   static double eckenVon(BoardElement e) =>
       _zahl(e, ecken) ??
-      (e.art == ElementArt.notiz ? ErryBoard.notizRadius : 0);
+      switch (e.art) {
+        ElementArt.notiz => ErryBoard.notizRadius,
+        ElementArt.datei => ErryBoard.dateiEcken,
+        _ => 0,
+      };
 
   static bool schattenVon(BoardElement e) =>
-      e.stil[schatten] as bool? ?? e.art == ElementArt.notiz;
+      e.stil[schatten] as bool? ??
+      (e.art == ElementArt.notiz || e.art == ElementArt.datei);
+
+  // ---- Datei-Karten ----
+
+  /// Formatkürzel aus dem Dateinamen („DWG“), höchstens fünf Zeichen.
+  static String formatVon(BoardElement e) {
+    final i = e.inhalt.lastIndexOf('.');
+    if (i < 0 || i == e.inhalt.length - 1) return 'DATEI';
+    final f = e.inhalt.substring(i + 1).toUpperCase();
+    return f.length > 5 ? f.substring(0, 5) : f;
+  }
+
+  /// Dateigröße lesbar: „840 KB“, „2,4 MB“; leer, wenn unbekannt.
+  static String groesseVon(BoardElement e) {
+    final b = (e.stil[bytes] as num?)?.toDouble();
+    if (b == null) return '';
+    String zahl(double v) =>
+        (v < 10 ? v.toStringAsFixed(1) : v.round().toString()).replaceAll(
+          '.',
+          ',',
+        );
+    if (b < 1024) return '${b.round()} B';
+    if (b < 1024 * 1024) return '${zahl(b / 1024)} KB';
+    if (b < 1024 * 1024 * 1024) return '${zahl(b / 1024 / 1024)} MB';
+    return '${zahl(b / 1024 / 1024 / 1024)} GB';
+  }
 
   static double deckkraftVon(BoardElement e) =>
       (_zahl(e, deckkraft) ?? 1).clamp(0, 1);

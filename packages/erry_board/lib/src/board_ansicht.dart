@@ -43,6 +43,7 @@ class BoardAnsicht extends StatefulWidget {
     this.onEscape,
     this.bilder,
     this.pdfs,
+    this.vorschauen,
     this.onSystemEinfuegen,
     this.onKontextmenue,
     super.key,
@@ -69,6 +70,9 @@ class BoardAnsicht extends StatefulWidget {
 
   /// Gerenderte PDF-Seiten für den Maler.
   final PdfSpeicher? pdfs;
+
+  /// Vorschaubilder für Datei-Karten.
+  final BildSpeicher? vorschauen;
 
   /// ⌘V: Die App schaut zuerst in die Zwischenablage des Systems (Bilder,
   /// Dateien). Gibt sie `true` zurück, hat sie eingefügt; sonst werden
@@ -629,6 +633,7 @@ class BoardAnsichtState extends State<BoardAnsicht>
                               ohneText: widget.ohneText,
                               bilder: widget.bilder,
                               pdfs: widget.pdfs,
+                              vorschauen: widget.vorschauen,
                               pixelDichte: MediaQuery.devicePixelRatioOf(
                                 context,
                               ),

@@ -92,6 +92,19 @@ class Dateien {
 
   bool vorhanden(String name) => gueltig(name) && _datei(name).existsSync();
 
+  /// Die Datei auf diesem Gerät (vorher aus dem Drive geholt, falls sie
+  /// fehlt); null, wenn sie nirgends zu bekommen ist. Nur lesen, nie
+  /// verändern: der Name ist die Prüfsumme des Inhalts.
+  Future<File?> lokal(String name) async {
+    if (!gueltig(name)) return null;
+    final f = _datei(name);
+    if (f.existsSync()) return f;
+    final inhalt = await lesen(name);
+    if (inhalt == null) return null;
+    await _schreiben(name, inhalt);
+    return f;
+  }
+
   /// Inhalt von [name]; fehlt die Datei auf diesem Gerät, wird sie aus dem
   /// Drive geholt (auf dem iPhone so nur bei Bedarf). Null, wenn sie
   /// nirgends zu bekommen ist.
