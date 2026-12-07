@@ -24,7 +24,7 @@ END;
 CREATE TRIGGER suche_seite_neu AFTER INSERT ON seiten BEGIN
   DELETE FROM suchindex WHERE art = 'seite' AND eintrag = new.id;
   INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt)
-    SELECT 'seite', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte t WHERE t.id = new.id), '') || coalesce((SELECT ' ' || group_concat(e.inhalt, ' ') FROM elemente e WHERE e.seite_id = new.id AND e.geloescht_am IS NULL AND e.art <> 'form' AND e.inhalt <> ''), '')
+    SELECT 'seite', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte t WHERE t.id = new.id), '') || coalesce((SELECT ' ' || group_concat(e.inhalt || coalesce(' ' || nullif(json_extract(e.stil, '$.titel'), ''), ''), ' ') FROM elemente e WHERE e.seite_id = new.id AND e.geloescht_am IS NULL AND e.art <> 'form' AND e.inhalt <> ''), '')
     WHERE new.geloescht_am IS NULL;
 END;
 CREATE TRIGGER suche_aufgabe_neu AFTER INSERT ON aufgaben BEGIN
@@ -42,7 +42,7 @@ END;
 CREATE TRIGGER suche_seite_geaendert AFTER UPDATE ON seiten BEGIN
   DELETE FROM suchindex WHERE art = 'seite' AND eintrag = new.id;
   INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt)
-    SELECT 'seite', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte t WHERE t.id = new.id), '') || coalesce((SELECT ' ' || group_concat(e.inhalt, ' ') FROM elemente e WHERE e.seite_id = new.id AND e.geloescht_am IS NULL AND e.art <> 'form' AND e.inhalt <> ''), '')
+    SELECT 'seite', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte t WHERE t.id = new.id), '') || coalesce((SELECT ' ' || group_concat(e.inhalt || coalesce(' ' || nullif(json_extract(e.stil, '$.titel'), ''), ''), ' ') FROM elemente e WHERE e.seite_id = new.id AND e.geloescht_am IS NULL AND e.art <> 'form' AND e.inhalt <> ''), '')
     WHERE new.geloescht_am IS NULL;
 END;
 CREATE TRIGGER suche_aufgabe_geaendert AFTER UPDATE ON aufgaben BEGIN
@@ -60,15 +60,31 @@ CREATE TRIGGER suche_text_geaendert AFTER UPDATE ON seiten_texte BEGIN
   WHERE art = 'seite' AND eintrag = new.id;
 END;
 
--- Board-Elemente: Texte, Notizen und Dateinamen zählen zum Inhalt ihrer
+-- Eingang (ab Schema 9, PHASE-3.md, Schritt 6): offene Einträge mit
+-- Link-Titel bzw. Dateiname als Titel, Notiz und Adresse als Inhalt.
+-- Einsortiertes liegt auf Boards und in Texten und wird dort gefunden.
+CREATE TRIGGER suche_eingang_neu AFTER INSERT ON eingaenge BEGIN
+  DELETE FROM suchindex WHERE art = 'eingang' AND eintrag = new.id;
+  INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt)
+    SELECT 'eingang', new.id, '', coalesce(nullif(json_extract(new.angaben, '$.titel'), ''), new.inhalt), new.notiz || ' ' || new.inhalt
+    WHERE new.geloescht_am IS NULL AND new.einsortiert_am IS NULL;
+END;
+CREATE TRIGGER suche_eingang_geaendert AFTER UPDATE ON eingaenge BEGIN
+  DELETE FROM suchindex WHERE art = 'eingang' AND eintrag = new.id;
+  INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt)
+    SELECT 'eingang', new.id, '', coalesce(nullif(json_extract(new.angaben, '$.titel'), ''), new.inhalt), new.notiz || ' ' || new.inhalt
+    WHERE new.geloescht_am IS NULL AND new.einsortiert_am IS NULL;
+END;
+
+-- Board-Elemente: Texte, Notizen, Dateinamen und Link-Titel zählen zum Inhalt ihrer
 -- Seite (Formen nicht, ihr Inhalt ist nur „rechteck“ usw.). Verschieben
 -- ändert nichts am Index.
 CREATE TRIGGER suche_element_neu AFTER INSERT ON elemente BEGIN
-  UPDATE suchindex SET inhalt = (SELECT coalesce((SELECT t.klartext FROM seiten_texte t WHERE t.id = new.seite_id), '') || coalesce((SELECT ' ' || group_concat(e.inhalt, ' ') FROM elemente e WHERE e.seite_id = new.seite_id AND e.geloescht_am IS NULL AND e.art <> 'form' AND e.inhalt <> ''), ''))
+  UPDATE suchindex SET inhalt = (SELECT coalesce((SELECT t.klartext FROM seiten_texte t WHERE t.id = new.seite_id), '') || coalesce((SELECT ' ' || group_concat(e.inhalt || coalesce(' ' || nullif(json_extract(e.stil, '$.titel'), ''), ''), ' ') FROM elemente e WHERE e.seite_id = new.seite_id AND e.geloescht_am IS NULL AND e.art <> 'form' AND e.inhalt <> ''), ''))
   WHERE art = 'seite' AND eintrag = new.seite_id;
 END;
-CREATE TRIGGER suche_element_geaendert AFTER UPDATE OF inhalt, geloescht_am, seite_id ON elemente BEGIN
-  UPDATE suchindex SET inhalt = (SELECT coalesce((SELECT t.klartext FROM seiten_texte t WHERE t.id = new.seite_id), '') || coalesce((SELECT ' ' || group_concat(e.inhalt, ' ') FROM elemente e WHERE e.seite_id = new.seite_id AND e.geloescht_am IS NULL AND e.art <> 'form' AND e.inhalt <> ''), ''))
+CREATE TRIGGER suche_element_geaendert AFTER UPDATE OF inhalt, stil, geloescht_am, seite_id ON elemente BEGIN
+  UPDATE suchindex SET inhalt = (SELECT coalesce((SELECT t.klartext FROM seiten_texte t WHERE t.id = new.seite_id), '') || coalesce((SELECT ' ' || group_concat(e.inhalt || coalesce(' ' || nullif(json_extract(e.stil, '$.titel'), ''), ''), ' ') FROM elemente e WHERE e.seite_id = new.seite_id AND e.geloescht_am IS NULL AND e.art <> 'form' AND e.inhalt <> ''), ''))
   WHERE art = 'seite' AND eintrag = new.seite_id;
 END;
 

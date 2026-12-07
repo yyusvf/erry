@@ -68,6 +68,7 @@ Future<List<SuchZeile>> suchzeilen(
           TrefferArt.projekt => () => nav.uebersicht(t.id),
           TrefferArt.seite => () => nav.seiteOeffnen(t.projektId, t.id),
           TrefferArt.aufgabe => () => nav.uebersicht(t.projektId),
+          TrefferArt.eingang => nav.eingang,
         },
       ),
   ];
@@ -288,7 +289,9 @@ class TrefferZeile extends StatelessWidget {
       TrefferArt.projekt => LucideIcons300.folder,
       TrefferArt.seite => LucideIcons300.fileText,
       TrefferArt.aufgabe => LucideIcons300.squareCheck,
+      TrefferArt.eingang => LucideIcons300.inbox,
     };
+    final ort = z.art == TrefferArt.eingang ? 'Eingang' : z.projekt?.name;
     return MouseRegion(
       onEnter: (_) => onHover?.call(),
       child: GestureDetector(
@@ -343,11 +346,11 @@ class TrefferZeile extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (z.projekt != null && z.art != TrefferArt.projekt)
+                  if (ort != null && z.art != TrefferArt.projekt)
                     Padding(
                       padding: const EdgeInsets.only(left: ErrySpace.x3),
                       child: Text(
-                        z.projekt!.name,
+                        ort,
                         style: ErryText.klein.copyWith(color: c.text3),
                       ),
                     ),

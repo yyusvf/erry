@@ -2881,6 +2881,575 @@ class AufgabenCompanion extends UpdateCompanion<AufgabeZeile> {
   }
 }
 
+class $EingaengeTable extends Eingaenge
+    with TableInfo<$EingaengeTable, EingangZeile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EingaengeTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _artMeta = const VerificationMeta('art');
+  @override
+  late final GeneratedColumn<String> art = GeneratedColumn<String>(
+    'art',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _inhaltMeta = const VerificationMeta('inhalt');
+  @override
+  late final GeneratedColumn<String> inhalt = GeneratedColumn<String>(
+    'inhalt',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dateiMeta = const VerificationMeta('datei');
+  @override
+  late final GeneratedColumn<String> datei = GeneratedColumn<String>(
+    'datei',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notizMeta = const VerificationMeta('notiz');
+  @override
+  late final GeneratedColumn<String> notiz = GeneratedColumn<String>(
+    'notiz',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Map<String, Object?>, String>
+  angaben = GeneratedColumn<String>(
+    'angaben',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  ).withConverter<Map<String, Object?>>($EingaengeTable.$converterangaben);
+  static const VerificationMeta _erstelltAmMeta = const VerificationMeta(
+    'erstelltAm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> erstelltAm = GeneratedColumn<DateTime>(
+    'erstellt_am',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _einsortiertAmMeta = const VerificationMeta(
+    'einsortiertAm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> einsortiertAm =
+      GeneratedColumn<DateTime>(
+        'einsortiert_am',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _geloeschtAmMeta = const VerificationMeta(
+    'geloeschtAm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> geloeschtAm = GeneratedColumn<DateTime>(
+    'geloescht_am',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    art,
+    inhalt,
+    datei,
+    notiz,
+    angaben,
+    erstelltAm,
+    einsortiertAm,
+    geloeschtAm,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'eingaenge';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EingangZeile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('art')) {
+      context.handle(
+        _artMeta,
+        art.isAcceptableOrUnknown(data['art']!, _artMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_artMeta);
+    }
+    if (data.containsKey('inhalt')) {
+      context.handle(
+        _inhaltMeta,
+        inhalt.isAcceptableOrUnknown(data['inhalt']!, _inhaltMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_inhaltMeta);
+    }
+    if (data.containsKey('datei')) {
+      context.handle(
+        _dateiMeta,
+        datei.isAcceptableOrUnknown(data['datei']!, _dateiMeta),
+      );
+    }
+    if (data.containsKey('notiz')) {
+      context.handle(
+        _notizMeta,
+        notiz.isAcceptableOrUnknown(data['notiz']!, _notizMeta),
+      );
+    }
+    if (data.containsKey('erstellt_am')) {
+      context.handle(
+        _erstelltAmMeta,
+        erstelltAm.isAcceptableOrUnknown(data['erstellt_am']!, _erstelltAmMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_erstelltAmMeta);
+    }
+    if (data.containsKey('einsortiert_am')) {
+      context.handle(
+        _einsortiertAmMeta,
+        einsortiertAm.isAcceptableOrUnknown(
+          data['einsortiert_am']!,
+          _einsortiertAmMeta,
+        ),
+      );
+    }
+    if (data.containsKey('geloescht_am')) {
+      context.handle(
+        _geloeschtAmMeta,
+        geloeschtAm.isAcceptableOrUnknown(
+          data['geloescht_am']!,
+          _geloeschtAmMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  EingangZeile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EingangZeile(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      art: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}art'],
+      )!,
+      inhalt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}inhalt'],
+      )!,
+      datei: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}datei'],
+      ),
+      notiz: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notiz'],
+      )!,
+      angaben: $EingaengeTable.$converterangaben.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}angaben'],
+        )!,
+      ),
+      erstelltAm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}erstellt_am'],
+      )!,
+      einsortiertAm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}einsortiert_am'],
+      ),
+      geloeschtAm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}geloescht_am'],
+      ),
+    );
+  }
+
+  @override
+  $EingaengeTable createAlias(String alias) {
+    return $EingaengeTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<Map<String, Object?>, String> $converterangaben =
+      const KarteAlsJson();
+}
+
+class EingangZeile extends DataClass implements Insertable<EingangZeile> {
+  final String id;
+  final String art;
+  final String inhalt;
+  final String? datei;
+  final String notiz;
+  final Map<String, Object?> angaben;
+  final DateTime erstelltAm;
+  final DateTime? einsortiertAm;
+  final DateTime? geloeschtAm;
+  const EingangZeile({
+    required this.id,
+    required this.art,
+    required this.inhalt,
+    this.datei,
+    required this.notiz,
+    required this.angaben,
+    required this.erstelltAm,
+    this.einsortiertAm,
+    this.geloeschtAm,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['art'] = Variable<String>(art);
+    map['inhalt'] = Variable<String>(inhalt);
+    if (!nullToAbsent || datei != null) {
+      map['datei'] = Variable<String>(datei);
+    }
+    map['notiz'] = Variable<String>(notiz);
+    {
+      map['angaben'] = Variable<String>(
+        $EingaengeTable.$converterangaben.toSql(angaben),
+      );
+    }
+    map['erstellt_am'] = Variable<DateTime>(erstelltAm);
+    if (!nullToAbsent || einsortiertAm != null) {
+      map['einsortiert_am'] = Variable<DateTime>(einsortiertAm);
+    }
+    if (!nullToAbsent || geloeschtAm != null) {
+      map['geloescht_am'] = Variable<DateTime>(geloeschtAm);
+    }
+    return map;
+  }
+
+  EingaengeCompanion toCompanion(bool nullToAbsent) {
+    return EingaengeCompanion(
+      id: Value(id),
+      art: Value(art),
+      inhalt: Value(inhalt),
+      datei: datei == null && nullToAbsent
+          ? const Value.absent()
+          : Value(datei),
+      notiz: Value(notiz),
+      angaben: Value(angaben),
+      erstelltAm: Value(erstelltAm),
+      einsortiertAm: einsortiertAm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(einsortiertAm),
+      geloeschtAm: geloeschtAm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(geloeschtAm),
+    );
+  }
+
+  factory EingangZeile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EingangZeile(
+      id: serializer.fromJson<String>(json['id']),
+      art: serializer.fromJson<String>(json['art']),
+      inhalt: serializer.fromJson<String>(json['inhalt']),
+      datei: serializer.fromJson<String?>(json['datei']),
+      notiz: serializer.fromJson<String>(json['notiz']),
+      angaben: serializer.fromJson<Map<String, Object?>>(json['angaben']),
+      erstelltAm: serializer.fromJson<DateTime>(json['erstelltAm']),
+      einsortiertAm: serializer.fromJson<DateTime?>(json['einsortiertAm']),
+      geloeschtAm: serializer.fromJson<DateTime?>(json['geloeschtAm']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'art': serializer.toJson<String>(art),
+      'inhalt': serializer.toJson<String>(inhalt),
+      'datei': serializer.toJson<String?>(datei),
+      'notiz': serializer.toJson<String>(notiz),
+      'angaben': serializer.toJson<Map<String, Object?>>(angaben),
+      'erstelltAm': serializer.toJson<DateTime>(erstelltAm),
+      'einsortiertAm': serializer.toJson<DateTime?>(einsortiertAm),
+      'geloeschtAm': serializer.toJson<DateTime?>(geloeschtAm),
+    };
+  }
+
+  EingangZeile copyWith({
+    String? id,
+    String? art,
+    String? inhalt,
+    Value<String?> datei = const Value.absent(),
+    String? notiz,
+    Map<String, Object?>? angaben,
+    DateTime? erstelltAm,
+    Value<DateTime?> einsortiertAm = const Value.absent(),
+    Value<DateTime?> geloeschtAm = const Value.absent(),
+  }) => EingangZeile(
+    id: id ?? this.id,
+    art: art ?? this.art,
+    inhalt: inhalt ?? this.inhalt,
+    datei: datei.present ? datei.value : this.datei,
+    notiz: notiz ?? this.notiz,
+    angaben: angaben ?? this.angaben,
+    erstelltAm: erstelltAm ?? this.erstelltAm,
+    einsortiertAm: einsortiertAm.present
+        ? einsortiertAm.value
+        : this.einsortiertAm,
+    geloeschtAm: geloeschtAm.present ? geloeschtAm.value : this.geloeschtAm,
+  );
+  EingangZeile copyWithCompanion(EingaengeCompanion data) {
+    return EingangZeile(
+      id: data.id.present ? data.id.value : this.id,
+      art: data.art.present ? data.art.value : this.art,
+      inhalt: data.inhalt.present ? data.inhalt.value : this.inhalt,
+      datei: data.datei.present ? data.datei.value : this.datei,
+      notiz: data.notiz.present ? data.notiz.value : this.notiz,
+      angaben: data.angaben.present ? data.angaben.value : this.angaben,
+      erstelltAm: data.erstelltAm.present
+          ? data.erstelltAm.value
+          : this.erstelltAm,
+      einsortiertAm: data.einsortiertAm.present
+          ? data.einsortiertAm.value
+          : this.einsortiertAm,
+      geloeschtAm: data.geloeschtAm.present
+          ? data.geloeschtAm.value
+          : this.geloeschtAm,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EingangZeile(')
+          ..write('id: $id, ')
+          ..write('art: $art, ')
+          ..write('inhalt: $inhalt, ')
+          ..write('datei: $datei, ')
+          ..write('notiz: $notiz, ')
+          ..write('angaben: $angaben, ')
+          ..write('erstelltAm: $erstelltAm, ')
+          ..write('einsortiertAm: $einsortiertAm, ')
+          ..write('geloeschtAm: $geloeschtAm')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    art,
+    inhalt,
+    datei,
+    notiz,
+    angaben,
+    erstelltAm,
+    einsortiertAm,
+    geloeschtAm,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EingangZeile &&
+          other.id == this.id &&
+          other.art == this.art &&
+          other.inhalt == this.inhalt &&
+          other.datei == this.datei &&
+          other.notiz == this.notiz &&
+          other.angaben == this.angaben &&
+          other.erstelltAm == this.erstelltAm &&
+          other.einsortiertAm == this.einsortiertAm &&
+          other.geloeschtAm == this.geloeschtAm);
+}
+
+class EingaengeCompanion extends UpdateCompanion<EingangZeile> {
+  final Value<String> id;
+  final Value<String> art;
+  final Value<String> inhalt;
+  final Value<String?> datei;
+  final Value<String> notiz;
+  final Value<Map<String, Object?>> angaben;
+  final Value<DateTime> erstelltAm;
+  final Value<DateTime?> einsortiertAm;
+  final Value<DateTime?> geloeschtAm;
+  final Value<int> rowid;
+  const EingaengeCompanion({
+    this.id = const Value.absent(),
+    this.art = const Value.absent(),
+    this.inhalt = const Value.absent(),
+    this.datei = const Value.absent(),
+    this.notiz = const Value.absent(),
+    this.angaben = const Value.absent(),
+    this.erstelltAm = const Value.absent(),
+    this.einsortiertAm = const Value.absent(),
+    this.geloeschtAm = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  EingaengeCompanion.insert({
+    required String id,
+    required String art,
+    required String inhalt,
+    this.datei = const Value.absent(),
+    this.notiz = const Value.absent(),
+    this.angaben = const Value.absent(),
+    required DateTime erstelltAm,
+    this.einsortiertAm = const Value.absent(),
+    this.geloeschtAm = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       art = Value(art),
+       inhalt = Value(inhalt),
+       erstelltAm = Value(erstelltAm);
+  static Insertable<EingangZeile> custom({
+    Expression<String>? id,
+    Expression<String>? art,
+    Expression<String>? inhalt,
+    Expression<String>? datei,
+    Expression<String>? notiz,
+    Expression<String>? angaben,
+    Expression<DateTime>? erstelltAm,
+    Expression<DateTime>? einsortiertAm,
+    Expression<DateTime>? geloeschtAm,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (art != null) 'art': art,
+      if (inhalt != null) 'inhalt': inhalt,
+      if (datei != null) 'datei': datei,
+      if (notiz != null) 'notiz': notiz,
+      if (angaben != null) 'angaben': angaben,
+      if (erstelltAm != null) 'erstellt_am': erstelltAm,
+      if (einsortiertAm != null) 'einsortiert_am': einsortiertAm,
+      if (geloeschtAm != null) 'geloescht_am': geloeschtAm,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  EingaengeCompanion copyWith({
+    Value<String>? id,
+    Value<String>? art,
+    Value<String>? inhalt,
+    Value<String?>? datei,
+    Value<String>? notiz,
+    Value<Map<String, Object?>>? angaben,
+    Value<DateTime>? erstelltAm,
+    Value<DateTime?>? einsortiertAm,
+    Value<DateTime?>? geloeschtAm,
+    Value<int>? rowid,
+  }) {
+    return EingaengeCompanion(
+      id: id ?? this.id,
+      art: art ?? this.art,
+      inhalt: inhalt ?? this.inhalt,
+      datei: datei ?? this.datei,
+      notiz: notiz ?? this.notiz,
+      angaben: angaben ?? this.angaben,
+      erstelltAm: erstelltAm ?? this.erstelltAm,
+      einsortiertAm: einsortiertAm ?? this.einsortiertAm,
+      geloeschtAm: geloeschtAm ?? this.geloeschtAm,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (art.present) {
+      map['art'] = Variable<String>(art.value);
+    }
+    if (inhalt.present) {
+      map['inhalt'] = Variable<String>(inhalt.value);
+    }
+    if (datei.present) {
+      map['datei'] = Variable<String>(datei.value);
+    }
+    if (notiz.present) {
+      map['notiz'] = Variable<String>(notiz.value);
+    }
+    if (angaben.present) {
+      map['angaben'] = Variable<String>(
+        $EingaengeTable.$converterangaben.toSql(angaben.value),
+      );
+    }
+    if (erstelltAm.present) {
+      map['erstellt_am'] = Variable<DateTime>(erstelltAm.value);
+    }
+    if (einsortiertAm.present) {
+      map['einsortiert_am'] = Variable<DateTime>(einsortiertAm.value);
+    }
+    if (geloeschtAm.present) {
+      map['geloescht_am'] = Variable<DateTime>(geloeschtAm.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EingaengeCompanion(')
+          ..write('id: $id, ')
+          ..write('art: $art, ')
+          ..write('inhalt: $inhalt, ')
+          ..write('datei: $datei, ')
+          ..write('notiz: $notiz, ')
+          ..write('angaben: $angaben, ')
+          ..write('erstelltAm: $erstelltAm, ')
+          ..write('einsortiertAm: $einsortiertAm, ')
+          ..write('geloeschtAm: $geloeschtAm, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $BereicheTable extends Bereiche
     with TableInfo<$BereicheTable, BereichZeile> {
   @override
@@ -4486,575 +5055,6 @@ class StandardsCompanion extends UpdateCompanion<StandardZeile> {
   }
 }
 
-class $EingaengeTable extends Eingaenge
-    with TableInfo<$EingaengeTable, EingangZeile> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $EingaengeTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _artMeta = const VerificationMeta('art');
-  @override
-  late final GeneratedColumn<String> art = GeneratedColumn<String>(
-    'art',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _inhaltMeta = const VerificationMeta('inhalt');
-  @override
-  late final GeneratedColumn<String> inhalt = GeneratedColumn<String>(
-    'inhalt',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _dateiMeta = const VerificationMeta('datei');
-  @override
-  late final GeneratedColumn<String> datei = GeneratedColumn<String>(
-    'datei',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _notizMeta = const VerificationMeta('notiz');
-  @override
-  late final GeneratedColumn<String> notiz = GeneratedColumn<String>(
-    'notiz',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  @override
-  late final GeneratedColumnWithTypeConverter<Map<String, Object?>, String>
-  angaben = GeneratedColumn<String>(
-    'angaben',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('{}'),
-  ).withConverter<Map<String, Object?>>($EingaengeTable.$converterangaben);
-  static const VerificationMeta _erstelltAmMeta = const VerificationMeta(
-    'erstelltAm',
-  );
-  @override
-  late final GeneratedColumn<DateTime> erstelltAm = GeneratedColumn<DateTime>(
-    'erstellt_am',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _einsortiertAmMeta = const VerificationMeta(
-    'einsortiertAm',
-  );
-  @override
-  late final GeneratedColumn<DateTime> einsortiertAm =
-      GeneratedColumn<DateTime>(
-        'einsortiert_am',
-        aliasedName,
-        true,
-        type: DriftSqlType.dateTime,
-        requiredDuringInsert: false,
-      );
-  static const VerificationMeta _geloeschtAmMeta = const VerificationMeta(
-    'geloeschtAm',
-  );
-  @override
-  late final GeneratedColumn<DateTime> geloeschtAm = GeneratedColumn<DateTime>(
-    'geloescht_am',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    art,
-    inhalt,
-    datei,
-    notiz,
-    angaben,
-    erstelltAm,
-    einsortiertAm,
-    geloeschtAm,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'eingaenge';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<EingangZeile> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('art')) {
-      context.handle(
-        _artMeta,
-        art.isAcceptableOrUnknown(data['art']!, _artMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_artMeta);
-    }
-    if (data.containsKey('inhalt')) {
-      context.handle(
-        _inhaltMeta,
-        inhalt.isAcceptableOrUnknown(data['inhalt']!, _inhaltMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_inhaltMeta);
-    }
-    if (data.containsKey('datei')) {
-      context.handle(
-        _dateiMeta,
-        datei.isAcceptableOrUnknown(data['datei']!, _dateiMeta),
-      );
-    }
-    if (data.containsKey('notiz')) {
-      context.handle(
-        _notizMeta,
-        notiz.isAcceptableOrUnknown(data['notiz']!, _notizMeta),
-      );
-    }
-    if (data.containsKey('erstellt_am')) {
-      context.handle(
-        _erstelltAmMeta,
-        erstelltAm.isAcceptableOrUnknown(data['erstellt_am']!, _erstelltAmMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_erstelltAmMeta);
-    }
-    if (data.containsKey('einsortiert_am')) {
-      context.handle(
-        _einsortiertAmMeta,
-        einsortiertAm.isAcceptableOrUnknown(
-          data['einsortiert_am']!,
-          _einsortiertAmMeta,
-        ),
-      );
-    }
-    if (data.containsKey('geloescht_am')) {
-      context.handle(
-        _geloeschtAmMeta,
-        geloeschtAm.isAcceptableOrUnknown(
-          data['geloescht_am']!,
-          _geloeschtAmMeta,
-        ),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  EingangZeile map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return EingangZeile(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      art: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}art'],
-      )!,
-      inhalt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}inhalt'],
-      )!,
-      datei: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}datei'],
-      ),
-      notiz: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}notiz'],
-      )!,
-      angaben: $EingaengeTable.$converterangaben.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}angaben'],
-        )!,
-      ),
-      erstelltAm: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}erstellt_am'],
-      )!,
-      einsortiertAm: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}einsortiert_am'],
-      ),
-      geloeschtAm: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}geloescht_am'],
-      ),
-    );
-  }
-
-  @override
-  $EingaengeTable createAlias(String alias) {
-    return $EingaengeTable(attachedDatabase, alias);
-  }
-
-  static TypeConverter<Map<String, Object?>, String> $converterangaben =
-      const KarteAlsJson();
-}
-
-class EingangZeile extends DataClass implements Insertable<EingangZeile> {
-  final String id;
-  final String art;
-  final String inhalt;
-  final String? datei;
-  final String notiz;
-  final Map<String, Object?> angaben;
-  final DateTime erstelltAm;
-  final DateTime? einsortiertAm;
-  final DateTime? geloeschtAm;
-  const EingangZeile({
-    required this.id,
-    required this.art,
-    required this.inhalt,
-    this.datei,
-    required this.notiz,
-    required this.angaben,
-    required this.erstelltAm,
-    this.einsortiertAm,
-    this.geloeschtAm,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['art'] = Variable<String>(art);
-    map['inhalt'] = Variable<String>(inhalt);
-    if (!nullToAbsent || datei != null) {
-      map['datei'] = Variable<String>(datei);
-    }
-    map['notiz'] = Variable<String>(notiz);
-    {
-      map['angaben'] = Variable<String>(
-        $EingaengeTable.$converterangaben.toSql(angaben),
-      );
-    }
-    map['erstellt_am'] = Variable<DateTime>(erstelltAm);
-    if (!nullToAbsent || einsortiertAm != null) {
-      map['einsortiert_am'] = Variable<DateTime>(einsortiertAm);
-    }
-    if (!nullToAbsent || geloeschtAm != null) {
-      map['geloescht_am'] = Variable<DateTime>(geloeschtAm);
-    }
-    return map;
-  }
-
-  EingaengeCompanion toCompanion(bool nullToAbsent) {
-    return EingaengeCompanion(
-      id: Value(id),
-      art: Value(art),
-      inhalt: Value(inhalt),
-      datei: datei == null && nullToAbsent
-          ? const Value.absent()
-          : Value(datei),
-      notiz: Value(notiz),
-      angaben: Value(angaben),
-      erstelltAm: Value(erstelltAm),
-      einsortiertAm: einsortiertAm == null && nullToAbsent
-          ? const Value.absent()
-          : Value(einsortiertAm),
-      geloeschtAm: geloeschtAm == null && nullToAbsent
-          ? const Value.absent()
-          : Value(geloeschtAm),
-    );
-  }
-
-  factory EingangZeile.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return EingangZeile(
-      id: serializer.fromJson<String>(json['id']),
-      art: serializer.fromJson<String>(json['art']),
-      inhalt: serializer.fromJson<String>(json['inhalt']),
-      datei: serializer.fromJson<String?>(json['datei']),
-      notiz: serializer.fromJson<String>(json['notiz']),
-      angaben: serializer.fromJson<Map<String, Object?>>(json['angaben']),
-      erstelltAm: serializer.fromJson<DateTime>(json['erstelltAm']),
-      einsortiertAm: serializer.fromJson<DateTime?>(json['einsortiertAm']),
-      geloeschtAm: serializer.fromJson<DateTime?>(json['geloeschtAm']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'art': serializer.toJson<String>(art),
-      'inhalt': serializer.toJson<String>(inhalt),
-      'datei': serializer.toJson<String?>(datei),
-      'notiz': serializer.toJson<String>(notiz),
-      'angaben': serializer.toJson<Map<String, Object?>>(angaben),
-      'erstelltAm': serializer.toJson<DateTime>(erstelltAm),
-      'einsortiertAm': serializer.toJson<DateTime?>(einsortiertAm),
-      'geloeschtAm': serializer.toJson<DateTime?>(geloeschtAm),
-    };
-  }
-
-  EingangZeile copyWith({
-    String? id,
-    String? art,
-    String? inhalt,
-    Value<String?> datei = const Value.absent(),
-    String? notiz,
-    Map<String, Object?>? angaben,
-    DateTime? erstelltAm,
-    Value<DateTime?> einsortiertAm = const Value.absent(),
-    Value<DateTime?> geloeschtAm = const Value.absent(),
-  }) => EingangZeile(
-    id: id ?? this.id,
-    art: art ?? this.art,
-    inhalt: inhalt ?? this.inhalt,
-    datei: datei.present ? datei.value : this.datei,
-    notiz: notiz ?? this.notiz,
-    angaben: angaben ?? this.angaben,
-    erstelltAm: erstelltAm ?? this.erstelltAm,
-    einsortiertAm: einsortiertAm.present
-        ? einsortiertAm.value
-        : this.einsortiertAm,
-    geloeschtAm: geloeschtAm.present ? geloeschtAm.value : this.geloeschtAm,
-  );
-  EingangZeile copyWithCompanion(EingaengeCompanion data) {
-    return EingangZeile(
-      id: data.id.present ? data.id.value : this.id,
-      art: data.art.present ? data.art.value : this.art,
-      inhalt: data.inhalt.present ? data.inhalt.value : this.inhalt,
-      datei: data.datei.present ? data.datei.value : this.datei,
-      notiz: data.notiz.present ? data.notiz.value : this.notiz,
-      angaben: data.angaben.present ? data.angaben.value : this.angaben,
-      erstelltAm: data.erstelltAm.present
-          ? data.erstelltAm.value
-          : this.erstelltAm,
-      einsortiertAm: data.einsortiertAm.present
-          ? data.einsortiertAm.value
-          : this.einsortiertAm,
-      geloeschtAm: data.geloeschtAm.present
-          ? data.geloeschtAm.value
-          : this.geloeschtAm,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('EingangZeile(')
-          ..write('id: $id, ')
-          ..write('art: $art, ')
-          ..write('inhalt: $inhalt, ')
-          ..write('datei: $datei, ')
-          ..write('notiz: $notiz, ')
-          ..write('angaben: $angaben, ')
-          ..write('erstelltAm: $erstelltAm, ')
-          ..write('einsortiertAm: $einsortiertAm, ')
-          ..write('geloeschtAm: $geloeschtAm')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    art,
-    inhalt,
-    datei,
-    notiz,
-    angaben,
-    erstelltAm,
-    einsortiertAm,
-    geloeschtAm,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is EingangZeile &&
-          other.id == this.id &&
-          other.art == this.art &&
-          other.inhalt == this.inhalt &&
-          other.datei == this.datei &&
-          other.notiz == this.notiz &&
-          other.angaben == this.angaben &&
-          other.erstelltAm == this.erstelltAm &&
-          other.einsortiertAm == this.einsortiertAm &&
-          other.geloeschtAm == this.geloeschtAm);
-}
-
-class EingaengeCompanion extends UpdateCompanion<EingangZeile> {
-  final Value<String> id;
-  final Value<String> art;
-  final Value<String> inhalt;
-  final Value<String?> datei;
-  final Value<String> notiz;
-  final Value<Map<String, Object?>> angaben;
-  final Value<DateTime> erstelltAm;
-  final Value<DateTime?> einsortiertAm;
-  final Value<DateTime?> geloeschtAm;
-  final Value<int> rowid;
-  const EingaengeCompanion({
-    this.id = const Value.absent(),
-    this.art = const Value.absent(),
-    this.inhalt = const Value.absent(),
-    this.datei = const Value.absent(),
-    this.notiz = const Value.absent(),
-    this.angaben = const Value.absent(),
-    this.erstelltAm = const Value.absent(),
-    this.einsortiertAm = const Value.absent(),
-    this.geloeschtAm = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  EingaengeCompanion.insert({
-    required String id,
-    required String art,
-    required String inhalt,
-    this.datei = const Value.absent(),
-    this.notiz = const Value.absent(),
-    this.angaben = const Value.absent(),
-    required DateTime erstelltAm,
-    this.einsortiertAm = const Value.absent(),
-    this.geloeschtAm = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       art = Value(art),
-       inhalt = Value(inhalt),
-       erstelltAm = Value(erstelltAm);
-  static Insertable<EingangZeile> custom({
-    Expression<String>? id,
-    Expression<String>? art,
-    Expression<String>? inhalt,
-    Expression<String>? datei,
-    Expression<String>? notiz,
-    Expression<String>? angaben,
-    Expression<DateTime>? erstelltAm,
-    Expression<DateTime>? einsortiertAm,
-    Expression<DateTime>? geloeschtAm,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (art != null) 'art': art,
-      if (inhalt != null) 'inhalt': inhalt,
-      if (datei != null) 'datei': datei,
-      if (notiz != null) 'notiz': notiz,
-      if (angaben != null) 'angaben': angaben,
-      if (erstelltAm != null) 'erstellt_am': erstelltAm,
-      if (einsortiertAm != null) 'einsortiert_am': einsortiertAm,
-      if (geloeschtAm != null) 'geloescht_am': geloeschtAm,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  EingaengeCompanion copyWith({
-    Value<String>? id,
-    Value<String>? art,
-    Value<String>? inhalt,
-    Value<String?>? datei,
-    Value<String>? notiz,
-    Value<Map<String, Object?>>? angaben,
-    Value<DateTime>? erstelltAm,
-    Value<DateTime?>? einsortiertAm,
-    Value<DateTime?>? geloeschtAm,
-    Value<int>? rowid,
-  }) {
-    return EingaengeCompanion(
-      id: id ?? this.id,
-      art: art ?? this.art,
-      inhalt: inhalt ?? this.inhalt,
-      datei: datei ?? this.datei,
-      notiz: notiz ?? this.notiz,
-      angaben: angaben ?? this.angaben,
-      erstelltAm: erstelltAm ?? this.erstelltAm,
-      einsortiertAm: einsortiertAm ?? this.einsortiertAm,
-      geloeschtAm: geloeschtAm ?? this.geloeschtAm,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (art.present) {
-      map['art'] = Variable<String>(art.value);
-    }
-    if (inhalt.present) {
-      map['inhalt'] = Variable<String>(inhalt.value);
-    }
-    if (datei.present) {
-      map['datei'] = Variable<String>(datei.value);
-    }
-    if (notiz.present) {
-      map['notiz'] = Variable<String>(notiz.value);
-    }
-    if (angaben.present) {
-      map['angaben'] = Variable<String>(
-        $EingaengeTable.$converterangaben.toSql(angaben.value),
-      );
-    }
-    if (erstelltAm.present) {
-      map['erstellt_am'] = Variable<DateTime>(erstelltAm.value);
-    }
-    if (einsortiertAm.present) {
-      map['einsortiert_am'] = Variable<DateTime>(einsortiertAm.value);
-    }
-    if (geloeschtAm.present) {
-      map['geloescht_am'] = Variable<DateTime>(geloeschtAm.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('EingaengeCompanion(')
-          ..write('id: $id, ')
-          ..write('art: $art, ')
-          ..write('inhalt: $inhalt, ')
-          ..write('datei: $datei, ')
-          ..write('notiz: $notiz, ')
-          ..write('angaben: $angaben, ')
-          ..write('erstelltAm: $erstelltAm, ')
-          ..write('einsortiertAm: $einsortiertAm, ')
-          ..write('geloeschtAm: $geloeschtAm, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
 class $FelderTable extends Felder with TableInfo<$FelderTable, FeldZeile> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -6191,7 +6191,7 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
   late final $SeitenTexteTable seitenTexte = $SeitenTexteTable(this);
   late final $ElementeTable elemente = $ElementeTable(this);
   late final Trigger sucheSeiteNeu = Trigger(
-    'CREATE TRIGGER suche_seite_neu AFTER INSERT ON seiten BEGIN DELETE FROM suchindex WHERE art = \'seite\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'seite\', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte AS t WHERE t.id = new.id), \'\') || coalesce((SELECT \' \' || group_concat(e.inhalt, \' \') FROM elemente AS e WHERE e.seite_id = new.id AND e.geloescht_am IS NULL AND e.art <> \'form\' AND e.inhalt <> \'\'), \'\') WHERE new.geloescht_am IS NULL;END',
+    'CREATE TRIGGER suche_seite_neu AFTER INSERT ON seiten BEGIN DELETE FROM suchindex WHERE art = \'seite\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'seite\', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte AS t WHERE t.id = new.id), \'\') || coalesce((SELECT \' \' || group_concat(e.inhalt || coalesce(\' \' || nullif(json_extract(e.stil, \'\$.titel\'), \'\'), \'\'), \' \') FROM elemente AS e WHERE e.seite_id = new.id AND e.geloescht_am IS NULL AND e.art <> \'form\' AND e.inhalt <> \'\'), \'\') WHERE new.geloescht_am IS NULL;END',
     'suche_seite_neu',
   );
   late final $AufgabenTable aufgaben = $AufgabenTable(this);
@@ -6204,7 +6204,7 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
     'suche_projekt_geaendert',
   );
   late final Trigger sucheSeiteGeaendert = Trigger(
-    'CREATE TRIGGER suche_seite_geaendert AFTER UPDATE ON seiten BEGIN DELETE FROM suchindex WHERE art = \'seite\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'seite\', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte AS t WHERE t.id = new.id), \'\') || coalesce((SELECT \' \' || group_concat(e.inhalt, \' \') FROM elemente AS e WHERE e.seite_id = new.id AND e.geloescht_am IS NULL AND e.art <> \'form\' AND e.inhalt <> \'\'), \'\') WHERE new.geloescht_am IS NULL;END',
+    'CREATE TRIGGER suche_seite_geaendert AFTER UPDATE ON seiten BEGIN DELETE FROM suchindex WHERE art = \'seite\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'seite\', new.id, new.projekt_id, new.titel, coalesce((SELECT t.klartext FROM seiten_texte AS t WHERE t.id = new.id), \'\') || coalesce((SELECT \' \' || group_concat(e.inhalt || coalesce(\' \' || nullif(json_extract(e.stil, \'\$.titel\'), \'\'), \'\'), \' \') FROM elemente AS e WHERE e.seite_id = new.id AND e.geloescht_am IS NULL AND e.art <> \'form\' AND e.inhalt <> \'\'), \'\') WHERE new.geloescht_am IS NULL;END',
     'suche_seite_geaendert',
   );
   late final Trigger sucheAufgabeGeaendert = Trigger(
@@ -6219,19 +6219,27 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
     'CREATE TRIGGER suche_text_geaendert AFTER UPDATE ON seiten_texte BEGIN UPDATE suchindex SET inhalt = new.klartext WHERE art = \'seite\' AND eintrag = new.id;END',
     'suche_text_geaendert',
   );
+  late final $EingaengeTable eingaenge = $EingaengeTable(this);
+  late final Trigger sucheEingangNeu = Trigger(
+    'CREATE TRIGGER suche_eingang_neu AFTER INSERT ON eingaenge BEGIN DELETE FROM suchindex WHERE art = \'eingang\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'eingang\', new.id, \'\', coalesce(nullif(json_extract(new.angaben, \'\$.titel\'), \'\'), new.inhalt), new.notiz || \' \' || new.inhalt WHERE new.geloescht_am IS NULL AND new.einsortiert_am IS NULL;END',
+    'suche_eingang_neu',
+  );
+  late final Trigger sucheEingangGeaendert = Trigger(
+    'CREATE TRIGGER suche_eingang_geaendert AFTER UPDATE ON eingaenge BEGIN DELETE FROM suchindex WHERE art = \'eingang\' AND eintrag = new.id;INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) SELECT \'eingang\', new.id, \'\', coalesce(nullif(json_extract(new.angaben, \'\$.titel\'), \'\'), new.inhalt), new.notiz || \' \' || new.inhalt WHERE new.geloescht_am IS NULL AND new.einsortiert_am IS NULL;END',
+    'suche_eingang_geaendert',
+  );
   late final Trigger sucheElementNeu = Trigger(
-    'CREATE TRIGGER suche_element_neu AFTER INSERT ON elemente BEGIN UPDATE suchindex SET inhalt = (SELECT coalesce((SELECT t.klartext FROM seiten_texte AS t WHERE t.id = new.seite_id), \'\') || coalesce((SELECT \' \' || group_concat(e.inhalt, \' \') FROM elemente AS e WHERE e.seite_id = new.seite_id AND e.geloescht_am IS NULL AND e.art <> \'form\' AND e.inhalt <> \'\'), \'\')) WHERE art = \'seite\' AND eintrag = new.seite_id;END',
+    'CREATE TRIGGER suche_element_neu AFTER INSERT ON elemente BEGIN UPDATE suchindex SET inhalt = (SELECT coalesce((SELECT t.klartext FROM seiten_texte AS t WHERE t.id = new.seite_id), \'\') || coalesce((SELECT \' \' || group_concat(e.inhalt || coalesce(\' \' || nullif(json_extract(e.stil, \'\$.titel\'), \'\'), \'\'), \' \') FROM elemente AS e WHERE e.seite_id = new.seite_id AND e.geloescht_am IS NULL AND e.art <> \'form\' AND e.inhalt <> \'\'), \'\')) WHERE art = \'seite\' AND eintrag = new.seite_id;END',
     'suche_element_neu',
   );
   late final Trigger sucheElementGeaendert = Trigger(
-    'CREATE TRIGGER suche_element_geaendert AFTER UPDATE OF inhalt, geloescht_am, seite_id ON elemente BEGIN UPDATE suchindex SET inhalt = (SELECT coalesce((SELECT t.klartext FROM seiten_texte AS t WHERE t.id = new.seite_id), \'\') || coalesce((SELECT \' \' || group_concat(e.inhalt, \' \') FROM elemente AS e WHERE e.seite_id = new.seite_id AND e.geloescht_am IS NULL AND e.art <> \'form\' AND e.inhalt <> \'\'), \'\')) WHERE art = \'seite\' AND eintrag = new.seite_id;END',
+    'CREATE TRIGGER suche_element_geaendert AFTER UPDATE OF inhalt, stil, geloescht_am, seite_id ON elemente BEGIN UPDATE suchindex SET inhalt = (SELECT coalesce((SELECT t.klartext FROM seiten_texte AS t WHERE t.id = new.seite_id), \'\') || coalesce((SELECT \' \' || group_concat(e.inhalt || coalesce(\' \' || nullif(json_extract(e.stil, \'\$.titel\'), \'\'), \'\'), \' \') FROM elemente AS e WHERE e.seite_id = new.seite_id AND e.geloescht_am IS NULL AND e.art <> \'form\' AND e.inhalt <> \'\'), \'\')) WHERE art = \'seite\' AND eintrag = new.seite_id;END',
     'suche_element_geaendert',
   );
   late final $BereicheTable bereiche = $BereicheTable(this);
   late final $KalenderRegelnTable kalenderRegeln = $KalenderRegelnTable(this);
   late final $TermineTable termine = $TermineTable(this);
   late final $StandardsTable standards = $StandardsTable(this);
-  late final $EingaengeTable eingaenge = $EingaengeTable(this);
   late final $FelderTable felder = $FelderTable(this);
   late final $AusgangTable ausgang = $AusgangTable(this);
   late final $SyncWerteTable syncWerte = $SyncWerteTable(this);
@@ -6307,13 +6315,15 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
     sucheAufgabeGeaendert,
     sucheTextNeu,
     sucheTextGeaendert,
+    eingaenge,
+    sucheEingangNeu,
+    sucheEingangGeaendert,
     sucheElementNeu,
     sucheElementGeaendert,
     bereiche,
     kalenderRegeln,
     termine,
     standards,
-    eingaenge,
     felder,
     ausgang,
     syncWerte,
@@ -6403,6 +6413,26 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.update,
       ),
       result: [TableUpdate('suchindex', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'eingaenge',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [
+        TableUpdate('suchindex', kind: UpdateKind.delete),
+        TableUpdate('suchindex', kind: UpdateKind.insert),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'eingaenge',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [
+        TableUpdate('suchindex', kind: UpdateKind.delete),
+        TableUpdate('suchindex', kind: UpdateKind.insert),
+      ],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -7955,6 +7985,300 @@ typedef $$AufgabenTableProcessedTableManager =
       AufgabeZeile,
       PrefetchHooks Function()
     >;
+typedef $$EingaengeTableCreateCompanionBuilder = EingaengeCompanion Function({
+  required String id,
+  required String art,
+  required String inhalt,
+  Value<String?> datei,
+  Value<String> notiz,
+  Value<Map<String, Object?>> angaben,
+  required DateTime erstelltAm,
+  Value<DateTime?> einsortiertAm,
+  Value<DateTime?> geloeschtAm,
+  Value<int> rowid,
+});
+typedef $$EingaengeTableUpdateCompanionBuilder = EingaengeCompanion Function({
+  Value<String> id,
+  Value<String> art,
+  Value<String> inhalt,
+  Value<String?> datei,
+  Value<String> notiz,
+  Value<Map<String, Object?>> angaben,
+  Value<DateTime> erstelltAm,
+  Value<DateTime?> einsortiertAm,
+  Value<DateTime?> geloeschtAm,
+  Value<int> rowid,
+});
+
+class $$EingaengeTableFilterComposer
+    extends Composer<_$ErryDatenbank, $EingaengeTable> {
+  $$EingaengeTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get art => $composableBuilder(
+    column: $table.art,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get inhalt => $composableBuilder(
+    column: $table.inhalt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get datei => $composableBuilder(
+    column: $table.datei,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notiz => $composableBuilder(
+    column: $table.notiz,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    Map<String, Object?>,
+    Map<String, Object>,
+    String
+  >
+  get angaben => $composableBuilder(
+    column: $table.angaben,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get erstelltAm => $composableBuilder(
+    column: $table.erstelltAm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get einsortiertAm => $composableBuilder(
+    column: $table.einsortiertAm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get geloeschtAm => $composableBuilder(
+    column: $table.geloeschtAm,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$EingaengeTableOrderingComposer
+    extends Composer<_$ErryDatenbank, $EingaengeTable> {
+  $$EingaengeTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get art => $composableBuilder(
+    column: $table.art,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get inhalt => $composableBuilder(
+    column: $table.inhalt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get datei => $composableBuilder(
+    column: $table.datei,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notiz => $composableBuilder(
+    column: $table.notiz,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get angaben => $composableBuilder(
+    column: $table.angaben,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get erstelltAm => $composableBuilder(
+    column: $table.erstelltAm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get einsortiertAm => $composableBuilder(
+    column: $table.einsortiertAm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get geloeschtAm => $composableBuilder(
+    column: $table.geloeschtAm,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$EingaengeTableAnnotationComposer
+    extends Composer<_$ErryDatenbank, $EingaengeTable> {
+  $$EingaengeTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get art =>
+      $composableBuilder(column: $table.art, builder: (column) => column);
+
+  GeneratedColumn<String> get inhalt =>
+      $composableBuilder(column: $table.inhalt, builder: (column) => column);
+
+  GeneratedColumn<String> get datei =>
+      $composableBuilder(column: $table.datei, builder: (column) => column);
+
+  GeneratedColumn<String> get notiz =>
+      $composableBuilder(column: $table.notiz, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Map<String, Object?>, String> get angaben =>
+      $composableBuilder(column: $table.angaben, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get erstelltAm => $composableBuilder(
+    column: $table.erstelltAm,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get einsortiertAm => $composableBuilder(
+    column: $table.einsortiertAm,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get geloeschtAm => $composableBuilder(
+    column: $table.geloeschtAm,
+    builder: (column) => column,
+  );
+}
+
+class $$EingaengeTableTableManager
+    extends
+        RootTableManager<
+          _$ErryDatenbank,
+          $EingaengeTable,
+          EingangZeile,
+          $$EingaengeTableFilterComposer,
+          $$EingaengeTableOrderingComposer,
+          $$EingaengeTableAnnotationComposer,
+          $$EingaengeTableCreateCompanionBuilder,
+          $$EingaengeTableUpdateCompanionBuilder,
+          (
+            EingangZeile,
+            BaseReferences<_$ErryDatenbank, $EingaengeTable, EingangZeile>,
+          ),
+          EingangZeile,
+          PrefetchHooks Function()
+        > {
+  $$EingaengeTableTableManager(_$ErryDatenbank db, $EingaengeTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EingaengeTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EingaengeTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EingaengeTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> art = const Value.absent(),
+                Value<String> inhalt = const Value.absent(),
+                Value<String?> datei = const Value.absent(),
+                Value<String> notiz = const Value.absent(),
+                Value<Map<String, Object?>> angaben = const Value.absent(),
+                Value<DateTime> erstelltAm = const Value.absent(),
+                Value<DateTime?> einsortiertAm = const Value.absent(),
+                Value<DateTime?> geloeschtAm = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EingaengeCompanion(
+                id: id,
+                art: art,
+                inhalt: inhalt,
+                datei: datei,
+                notiz: notiz,
+                angaben: angaben,
+                erstelltAm: erstelltAm,
+                einsortiertAm: einsortiertAm,
+                geloeschtAm: geloeschtAm,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String art,
+                required String inhalt,
+                Value<String?> datei = const Value.absent(),
+                Value<String> notiz = const Value.absent(),
+                Value<Map<String, Object?>> angaben = const Value.absent(),
+                required DateTime erstelltAm,
+                Value<DateTime?> einsortiertAm = const Value.absent(),
+                Value<DateTime?> geloeschtAm = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EingaengeCompanion.insert(
+                id: id,
+                art: art,
+                inhalt: inhalt,
+                datei: datei,
+                notiz: notiz,
+                angaben: angaben,
+                erstelltAm: erstelltAm,
+                einsortiertAm: einsortiertAm,
+                geloeschtAm: geloeschtAm,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EingaengeTable, EingangZeile>(table),
+                  BaseReferences<
+                    _$ErryDatenbank,
+                    $EingaengeTable,
+                    EingangZeile
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$EingaengeTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ErryDatenbank,
+      $EingaengeTable,
+      EingangZeile,
+      $$EingaengeTableFilterComposer,
+      $$EingaengeTableOrderingComposer,
+      $$EingaengeTableAnnotationComposer,
+      $$EingaengeTableCreateCompanionBuilder,
+      $$EingaengeTableUpdateCompanionBuilder,
+      (
+        EingangZeile,
+        BaseReferences<_$ErryDatenbank, $EingaengeTable, EingangZeile>,
+      ),
+      EingangZeile,
+      PrefetchHooks Function()
+    >;
 typedef $$BereicheTableCreateCompanionBuilder = BereicheCompanion Function({
   required String id,
   required String name,
@@ -8871,300 +9195,6 @@ typedef $$StandardsTableProcessedTableManager =
       StandardZeile,
       PrefetchHooks Function()
     >;
-typedef $$EingaengeTableCreateCompanionBuilder = EingaengeCompanion Function({
-  required String id,
-  required String art,
-  required String inhalt,
-  Value<String?> datei,
-  Value<String> notiz,
-  Value<Map<String, Object?>> angaben,
-  required DateTime erstelltAm,
-  Value<DateTime?> einsortiertAm,
-  Value<DateTime?> geloeschtAm,
-  Value<int> rowid,
-});
-typedef $$EingaengeTableUpdateCompanionBuilder = EingaengeCompanion Function({
-  Value<String> id,
-  Value<String> art,
-  Value<String> inhalt,
-  Value<String?> datei,
-  Value<String> notiz,
-  Value<Map<String, Object?>> angaben,
-  Value<DateTime> erstelltAm,
-  Value<DateTime?> einsortiertAm,
-  Value<DateTime?> geloeschtAm,
-  Value<int> rowid,
-});
-
-class $$EingaengeTableFilterComposer
-    extends Composer<_$ErryDatenbank, $EingaengeTable> {
-  $$EingaengeTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get art => $composableBuilder(
-    column: $table.art,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get inhalt => $composableBuilder(
-    column: $table.inhalt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get datei => $composableBuilder(
-    column: $table.datei,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get notiz => $composableBuilder(
-    column: $table.notiz,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnWithTypeConverterFilters<
-    Map<String, Object?>,
-    Map<String, Object>,
-    String
-  >
-  get angaben => $composableBuilder(
-    column: $table.angaben,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
-  );
-
-  ColumnFilters<DateTime> get erstelltAm => $composableBuilder(
-    column: $table.erstelltAm,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get einsortiertAm => $composableBuilder(
-    column: $table.einsortiertAm,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get geloeschtAm => $composableBuilder(
-    column: $table.geloeschtAm,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$EingaengeTableOrderingComposer
-    extends Composer<_$ErryDatenbank, $EingaengeTable> {
-  $$EingaengeTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get art => $composableBuilder(
-    column: $table.art,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get inhalt => $composableBuilder(
-    column: $table.inhalt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get datei => $composableBuilder(
-    column: $table.datei,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get notiz => $composableBuilder(
-    column: $table.notiz,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get angaben => $composableBuilder(
-    column: $table.angaben,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get erstelltAm => $composableBuilder(
-    column: $table.erstelltAm,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get einsortiertAm => $composableBuilder(
-    column: $table.einsortiertAm,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get geloeschtAm => $composableBuilder(
-    column: $table.geloeschtAm,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$EingaengeTableAnnotationComposer
-    extends Composer<_$ErryDatenbank, $EingaengeTable> {
-  $$EingaengeTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get art =>
-      $composableBuilder(column: $table.art, builder: (column) => column);
-
-  GeneratedColumn<String> get inhalt =>
-      $composableBuilder(column: $table.inhalt, builder: (column) => column);
-
-  GeneratedColumn<String> get datei =>
-      $composableBuilder(column: $table.datei, builder: (column) => column);
-
-  GeneratedColumn<String> get notiz =>
-      $composableBuilder(column: $table.notiz, builder: (column) => column);
-
-  GeneratedColumnWithTypeConverter<Map<String, Object?>, String> get angaben =>
-      $composableBuilder(column: $table.angaben, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get erstelltAm => $composableBuilder(
-    column: $table.erstelltAm,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<DateTime> get einsortiertAm => $composableBuilder(
-    column: $table.einsortiertAm,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<DateTime> get geloeschtAm => $composableBuilder(
-    column: $table.geloeschtAm,
-    builder: (column) => column,
-  );
-}
-
-class $$EingaengeTableTableManager
-    extends
-        RootTableManager<
-          _$ErryDatenbank,
-          $EingaengeTable,
-          EingangZeile,
-          $$EingaengeTableFilterComposer,
-          $$EingaengeTableOrderingComposer,
-          $$EingaengeTableAnnotationComposer,
-          $$EingaengeTableCreateCompanionBuilder,
-          $$EingaengeTableUpdateCompanionBuilder,
-          (
-            EingangZeile,
-            BaseReferences<_$ErryDatenbank, $EingaengeTable, EingangZeile>,
-          ),
-          EingangZeile,
-          PrefetchHooks Function()
-        > {
-  $$EingaengeTableTableManager(_$ErryDatenbank db, $EingaengeTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$EingaengeTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$EingaengeTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$EingaengeTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> art = const Value.absent(),
-                Value<String> inhalt = const Value.absent(),
-                Value<String?> datei = const Value.absent(),
-                Value<String> notiz = const Value.absent(),
-                Value<Map<String, Object?>> angaben = const Value.absent(),
-                Value<DateTime> erstelltAm = const Value.absent(),
-                Value<DateTime?> einsortiertAm = const Value.absent(),
-                Value<DateTime?> geloeschtAm = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => EingaengeCompanion(
-                id: id,
-                art: art,
-                inhalt: inhalt,
-                datei: datei,
-                notiz: notiz,
-                angaben: angaben,
-                erstelltAm: erstelltAm,
-                einsortiertAm: einsortiertAm,
-                geloeschtAm: geloeschtAm,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                required String art,
-                required String inhalt,
-                Value<String?> datei = const Value.absent(),
-                Value<String> notiz = const Value.absent(),
-                Value<Map<String, Object?>> angaben = const Value.absent(),
-                required DateTime erstelltAm,
-                Value<DateTime?> einsortiertAm = const Value.absent(),
-                Value<DateTime?> geloeschtAm = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => EingaengeCompanion.insert(
-                id: id,
-                art: art,
-                inhalt: inhalt,
-                datei: datei,
-                notiz: notiz,
-                angaben: angaben,
-                erstelltAm: erstelltAm,
-                einsortiertAm: einsortiertAm,
-                geloeschtAm: geloeschtAm,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$EingaengeTable, EingangZeile>(table),
-                  BaseReferences<
-                    _$ErryDatenbank,
-                    $EingaengeTable,
-                    EingangZeile
-                  >(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$EingaengeTableProcessedTableManager =
-    ProcessedTableManager<
-      _$ErryDatenbank,
-      $EingaengeTable,
-      EingangZeile,
-      $$EingaengeTableFilterComposer,
-      $$EingaengeTableOrderingComposer,
-      $$EingaengeTableAnnotationComposer,
-      $$EingaengeTableCreateCompanionBuilder,
-      $$EingaengeTableUpdateCompanionBuilder,
-      (
-        EingangZeile,
-        BaseReferences<_$ErryDatenbank, $EingaengeTable, EingangZeile>,
-      ),
-      EingangZeile,
-      PrefetchHooks Function()
-    >;
 typedef $$FelderTableCreateCompanionBuilder = FelderCompanion Function({
   required String tabelle,
   required String eintrag,
@@ -9877,6 +9907,8 @@ class $ErryDatenbankManager {
       $$ElementeTableTableManager(_db, _db.elemente);
   $$AufgabenTableTableManager get aufgaben =>
       $$AufgabenTableTableManager(_db, _db.aufgaben);
+  $$EingaengeTableTableManager get eingaenge =>
+      $$EingaengeTableTableManager(_db, _db.eingaenge);
   $$BereicheTableTableManager get bereiche =>
       $$BereicheTableTableManager(_db, _db.bereiche);
   $$KalenderRegelnTableTableManager get kalenderRegeln =>
@@ -9885,8 +9917,6 @@ class $ErryDatenbankManager {
       $$TermineTableTableManager(_db, _db.termine);
   $$StandardsTableTableManager get standards =>
       $$StandardsTableTableManager(_db, _db.standards);
-  $$EingaengeTableTableManager get eingaenge =>
-      $$EingaengeTableTableManager(_db, _db.eingaenge);
   $$FelderTableTableManager get felder =>
       $$FelderTableTableManager(_db, _db.felder);
   $$AusgangTableTableManager get ausgang =>

@@ -40,7 +40,7 @@ class ErryDatenbank extends _$ErryDatenbank {
   ErryDatenbank(super.e);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -107,7 +107,7 @@ class ErryDatenbank extends _$ErryDatenbank {
           await m.create(t);
         }
         // Board-Elemente gibt es erst ab Schema 5.
-        await suchindexNeuAufbauen(mitElementen: false);
+        await suchindexNeuAufbauen(mitElementen: false, mitEingang: false);
       },
       from4To5: (m, schema) async {
         // Board-Elemente (Phase 2).
@@ -132,18 +132,46 @@ class ErryDatenbank extends _$ErryDatenbank {
         ]) {
           await m.create(t);
         }
-        await suchindexNeuAufbauen();
+        await suchindexNeuAufbauen(mitEingang: false);
       },
       from7To8: (m, schema) async {
         // Eingang (Phase 3, Schritt 3).
         await m.createTable(schema.eingaenge);
       },
+      from8To9: (m, schema) async {
+        // Suche findet Eingang, Link-Titel und Dateinamen (Phase 3,
+        // Schritt 6): Seiten- und Element-Trigger neu, Eingang-Trigger
+        // dazu, Index (samt Seiten-Texten) neu aufbauen.
+        for (final alt in [
+          'suche_seite_neu',
+          'suche_seite_geaendert',
+          'suche_element_neu',
+          'suche_element_geaendert',
+        ]) {
+          await customStatement('DROP TRIGGER IF EXISTS $alt');
+        }
+        for (final t in [
+          schema.sucheSeiteNeu,
+          schema.sucheSeiteGeaendert,
+          schema.sucheElementNeu,
+          schema.sucheElementGeaendert,
+          schema.sucheEingangNeu,
+          schema.sucheEingangGeaendert,
+        ]) {
+          await m.create(t);
+        }
+        await suchindexNeuAufbauen();
+      },
     ),
   );
 
   /// Baut den Suchindex aus den Tabellen neu auf ([mitElementen]: Texte
-  /// und Dateinamen der Board-Elemente zählen zu ihrer Seite).
-  Future<void> suchindexNeuAufbauen({bool mitElementen = true}) async {
+  /// und Dateinamen der Board-Elemente zählen zu ihrer Seite;
+  /// [mitEingang]: offene Einträge im Eingang, ab Schema 9).
+  Future<void> suchindexNeuAufbauen({
+    bool mitElementen = true,
+    bool mitEingang = true,
+  }) async {
     final seitenMitText = await customSelect(
       "SELECT DISTINCT eintrag FROM fassungen WHERE tabelle = 'seite'",
     ).map((r) => r.read<String>('eintrag')).get();
@@ -168,10 +196,20 @@ class ErryDatenbank extends _$ErryDatenbank {
       '${mitElementen ? _elementText : ''}'
       'FROM seiten s WHERE s.geloescht_am IS NULL',
     );
+    if (!mitEingang) return;
+    await customStatement(
+      'INSERT INTO suchindex (art, eintrag, projekt, titel, inhalt) '
+      "SELECT 'eingang', id, '', "
+      "coalesce(nullif(json_extract(angaben, '\$.titel'), ''), inhalt), "
+      "notiz || ' ' || inhalt FROM eingaenge "
+      'WHERE geloescht_am IS NULL AND einsortiert_am IS NULL',
+    );
   }
 
   static const _elementText =
-      "|| coalesce((SELECT ' ' || group_concat(e.inhalt, ' ') FROM elemente e "
+      "|| coalesce((SELECT ' ' || group_concat(e.inhalt || "
+      "coalesce(' ' || nullif(json_extract(e.stil, '\$.titel'), ''), ''), "
+      "' ') FROM elemente e "
       'WHERE e.seite_id = s.id AND e.geloescht_am IS NULL '
       "AND e.art <> 'form' AND e.inhalt <> ''), '') ";
 }

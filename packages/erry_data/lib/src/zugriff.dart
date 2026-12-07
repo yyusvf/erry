@@ -29,7 +29,9 @@ class TextStand {
 }
 
 /// Was ein Suchtreffer ist.
-enum TrefferArt { projekt, seite, aufgabe }
+/// [eingang]: offener Eintrag im Eingang (PHASE-3.md, Schritt 6), ohne
+/// Projekt.
+enum TrefferArt { projekt, seite, aufgabe, eingang }
 
 /// Ein Treffer der Volltextsuche.
 class Treffer {

@@ -220,7 +220,7 @@ class _EingangSeiteState extends State<EingangSeite> {
                 final hinweis = Text(
                   'Hineinziehen, ${Platform.isMacOS ? '⌘V' : 'Strg+V'} '
                   'oder + fügt hinzu. Einsortieren: in einer Seite den '
-                  'Eingang einblenden und Karten aufs Board ziehen.',
+                  'Eingang einblenden und Karten aufs Board oder in den Text ziehen.',
                   style: ErryText.oberflaeche.copyWith(color: c.text3),
                 );
                 return DecoratedBox(

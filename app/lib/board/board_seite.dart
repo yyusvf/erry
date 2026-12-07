@@ -713,11 +713,23 @@ class _BoardSeiteState extends State<BoardSeite> {
     }
   }
 
+  /// Karten, die sich in einem anderen Programm öffnen lassen (⌘O,
+  /// Kontextmenü; Datei-, Link- und PDF-Karten auch per Doppelklick).
+  static bool _oeffenbar(BoardElement e) => const {
+    ElementArt.datei,
+    ElementArt.link,
+    ElementArt.pdf,
+    ElementArt.bild,
+  }.contains(e.art);
+
+  void _oeffnen(BoardElement e) =>
+      unawaited(e.art == ElementArt.link ? _linkOeffnen(e) : _dateiOeffnen(e));
+
   void _doppelTippen(Offset welt, BoardElement? treffer) {
-    if (treffer?.art == ElementArt.datei) {
-      unawaited(_dateiOeffnen(treffer!));
-    } else if (treffer?.art == ElementArt.link) {
-      unawaited(_linkOeffnen(treffer!));
+    if (treffer != null &&
+        treffer.art != ElementArt.bild &&
+        _oeffenbar(treffer)) {
+      _oeffnen(treffer);
     } else if (treffer != null &&
         ElementStil.hatText(treffer) &&
         !ElementStil.gesperrtVon(treffer)) {
@@ -848,17 +860,38 @@ class _BoardSeiteState extends State<BoardSeite> {
     final gesperrt = auswahl.every(ElementStil.gesperrtVon);
     final einzeln = auswahl.length == 1 ? auswahl.single : null;
     erryMenueZeigen(context, global, [
-      if (einzeln?.art == ElementArt.datei)
+      if (einzeln != null && _oeffenbar(einzeln))
         MenueEintrag(
-          'Öffnen',
-          () => unawaited(_dateiOeffnen(einzeln!)),
+          einzeln.art == ElementArt.link
+              ? 'Link öffnen'
+              : ElementStil.verknuepft(einzeln)
+              ? 'Im Drive öffnen'
+              : 'Öffnen',
+          () => _oeffnen(einzeln),
           icon: LucideIcons300.externalLink,
+          kuerzel: kuerzel('O'),
         ),
       if (einzeln?.art == ElementArt.link)
         MenueEintrag(
-          'Link öffnen',
-          () => unawaited(_linkOeffnen(einzeln!)),
-          icon: LucideIcons300.externalLink,
+          'Link kopieren',
+          () => unawaited(
+            Clipboard.setData(ClipboardData(text: einzeln!.inhalt.trim())),
+          ),
+          icon: LucideIcons300.link,
+        ),
+      if (einzeln != null && ElementStil.verknuepft(einzeln) && !gesperrt)
+        MenueEintrag(
+          'Verknüpfung lösen',
+          () => _panelAendern('Verknüpfung lösen', {
+            for (final k in const [
+              ElementStil.driveId,
+              ElementStil.driveStand,
+              ElementStil.drivePfad,
+              ElementStil.driveLink,
+            ])
+              's.$k': null,
+          }),
+          icon: LucideIcons300.unlink,
         ),
       if (einzeln != null && ElementStil.hatText(einzeln) && !gesperrt)
         MenueEintrag(
@@ -1071,6 +1104,10 @@ class _BoardSeiteState extends State<BoardSeite> {
       bindings: {
         if (_bearbeitet == null) ...{
           taste(LogicalKeyboardKey.keyZ): _zurueck,
+          taste(LogicalKeyboardKey.keyO): () {
+            final a = _ausgewaehlt;
+            if (a.length == 1 && _oeffenbar(a.single)) _oeffnen(a.single);
+          },
           taste(LogicalKeyboardKey.keyZ, shift: true): _vor,
           const SingleActivator(LogicalKeyboardKey.keyV): () =>
               werkzeug(Werkzeug.auswahl),

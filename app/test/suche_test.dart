@@ -95,4 +95,34 @@ void main() {
     expect(t.takeException(), isNull);
     await beenden(t, daten);
   });
+
+  testWidgets('⌘K findet Einträge im Eingang (PHASE-3.md, Schritt 6)', (
+    t,
+  ) async {
+    final (daten, nav) = await starten(t);
+    await t.runAsync(
+      () => daten.eingangHinzufuegen(
+        art: EingangArt.link,
+        inhalt: 'https://www.archdaily.com/1/haus',
+        angaben: {'titel': 'Haus am See'},
+      ),
+    );
+    await warten(t);
+    nav.suche();
+    await warten(t);
+    await warten(t);
+    await t.enterText(find.byKey(const ValueKey('feld:Suche')), 'haus see');
+    await t.pump(const Duration(milliseconds: 100));
+    await warten(t);
+    await warten(t);
+    await warten(t);
+    expect(find.byKey(const ValueKey('treffer:Haus am See')), findsOneWidget);
+    expect(find.text('Eingang'), findsWidgets);
+    await t.tap(find.byKey(const ValueKey('treffer:Haus am See')));
+    await warten(t);
+    await warten(t);
+    expect(nav.ziel, isA<ZielEingang>());
+    expect(t.takeException(), isNull);
+    await beenden(t, daten);
+  });
 }

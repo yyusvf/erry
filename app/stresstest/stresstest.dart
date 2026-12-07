@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:erry_board/erry_board.dart';
 import 'package:erry_core/erry_core.dart';
 import 'package:erry_data/erry_data.dart';
+import 'package:erry_ui/erry_ui.dart';
 import 'package:erry/dienste.dart';
 import 'package:erry/main.dart';
 import 'package:erry/navigation.dart';
@@ -69,7 +71,10 @@ Future<void> main() async {
   exit(0);
 }
 
-/// 1000 Elemente: 300 Fotos, 80 Planseiten, dazu Notizen, Texte, Formen.
+/// 1000 Elemente: 300 Fotos, 80 Planseiten, dazu Notizen, Texte, Formen;
+/// seit PHASE-3.md, Schritt 6 zusätzlich 100 Link- und 100 Datei-Karten.
+const _anzahl = 1200;
+
 Future<(String, String)> _boardAnlegen(
   ErryDaten daten,
   StressDaten quellen,
@@ -167,6 +172,47 @@ Future<(String, String)> _boardAnlegen(
     });
     i++;
   }
+  // Link-Karten mit Vorschaubild (Fotos aus dem Stress-Board) und
+  // Datei-Karten ohne Quick-Look-Vorschau (unbekannte Formate).
+  for (var l = 0; l < 100; l++, i++) {
+    final bild = await daten.dateiAblegen(
+      await quellen.foto(l % StressDaten.fotos).readAsBytes(),
+      'jpg',
+    );
+    elemente.add(
+      neu(
+        ElementArt.link,
+        zelle(i),
+        ErryBoard.linkGroesse,
+        inhalt: 'https://www.archdaily.com/$l/projekt',
+        datei: bild,
+        stil: {
+          ElementStil.titel: 'Referenzprojekt $l: Holzbau am See',
+          ElementStil.beschreibung:
+              'Wohnhaus mit Brettsperrholz, Lehmputz '
+              'und großen Öffnungen zum Wasser.',
+          ElementStil.linkStand: 'fertig',
+        },
+      ),
+    );
+  }
+  for (var d = 0; d < 100; d++, i++) {
+    final endung = const ['dwg', 'skp', '3dm', 'ifc'][d % 4];
+    final datei = await daten.dateiAblegen(
+      Uint8List.fromList(utf8.encode('Stress-Datei $d')),
+      endung,
+    );
+    elemente.add(
+      neu(
+        ElementArt.datei,
+        zelle(i),
+        ErryBoard.dateiGroesse,
+        inhalt: 'Plan_$d.$endung',
+        datei: datei,
+        stil: {ElementStil.bytes: 1000000 + d * 37000},
+      ),
+    );
+  }
   await daten.boardAnwenden(
     BoardOperation.anlegen(elemente, jetzt: DateTime.now()),
   );
@@ -210,7 +256,7 @@ Future<Map<String, Object?>> _messen(
   while (uhr.elapsed < const Duration(seconds: 20)) {
     await _bilder(1);
     a = _ansicht();
-    if (a != null && a.widget.szene.elemente.length == 1000) break;
+    if (a != null && a.widget.szene.elemente.length == _anzahl) break;
   }
   await _bilder(1);
   final steht = uhr.elapsedMilliseconds;

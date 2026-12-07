@@ -170,4 +170,83 @@ void main() {
     // ignore: avoid_print
     print('Suche in 2000 Seiten: ${uhr.elapsedMilliseconds} ms');
   });
+
+  test(
+    'findet Eingang, Link-Titel und Dateinamen (PHASE-3.md, Schritt 6)',
+    () async {
+      final b = await daten.neuerBereich('Uni');
+      final p = await daten.neuesProjekt(b.id, 'Entwerfen');
+      final board = await daten.neueSeite(p.id, SeitenArt.board, 'Moodboard');
+      final text = await daten.neueSeite(p.id, SeitenArt.text, 'Notizen');
+
+      // Eingang: Link mit Titel und Notiz, Datei mit Namen.
+      final link = await daten.eingangHinzufuegen(
+        art: EingangArt.link,
+        inhalt: 'https://www.archdaily.com/1/haus',
+        angaben: {'titel': 'Haus am See'},
+      );
+      await daten.eingangAendern(link.id, {'notiz': 'für die Fassade'});
+      await daten.eingangHinzufuegen(
+        art: EingangArt.datei,
+        inhalt: 'Grundriss.dwg',
+      );
+      var t = await daten.suchen('haus see');
+      expect(t.single.art, TrefferArt.eingang);
+      expect(t.single.titel, 'Haus am See');
+      expect((await daten.suchen('fassade')).single.id, link.id);
+      expect((await daten.suchen('grundriss')).single.art, TrefferArt.eingang);
+
+      // Einsortiert: nicht mehr im Eingang gefunden.
+      await daten.eingangAendern(link.id, {
+        'einsortiertAm': DateTime(2026, 12, 7).toIso8601String(),
+      });
+      expect(await daten.suchen('fassade'), isEmpty);
+
+      // Board: Link-Titel einer Link-Karte, auch wenn er später kommt.
+      final karte = BoardElement(
+        id: 'l',
+        seiteId: board.id,
+        art: ElementArt.link,
+        x: 0,
+        y: 0,
+        breite: 100,
+        hoehe: 100,
+        reihenfolge: 'a',
+        inhalt: 'https://example.com/x',
+      );
+      await daten.boardAnwenden(
+        BoardOperation.anlegen([karte], jetzt: DateTime.now()),
+      );
+      expect(await daten.suchen('holzpavillon'), isEmpty);
+      await daten.boardAnwenden(
+        BoardOperation.aendern('Link', [
+          karte,
+        ], (_) => {'s.titel': 'Holzpavillon'}),
+      );
+      t = await daten.suchen('holzpavillon');
+      expect(t.single.id, board.id);
+
+      // Text-Seite: Link-Titel und Dateiname einer Datei-Karte.
+      await daten.textSpeichern(
+        text.id,
+        const TextDokument([
+          TextBlock(
+            id: 'a',
+            art: BlockArt.link,
+            text: 'https://example.com/y',
+            angaben: {'titel': 'Lehmputz im Detail'},
+          ),
+          TextBlock(id: 'b', art: BlockArt.datei, text: 'Skript Statik.pdf'),
+        ]),
+        basis: null,
+      );
+      expect((await daten.suchen('lehmputz')).single.id, text.id);
+      expect((await daten.suchen('skript statik')).single.id, text.id);
+
+      // Neu aufbauen liefert dasselbe.
+      await db.suchindexNeuAufbauen();
+      expect((await daten.suchen('holzpavillon')).single.id, board.id);
+      expect((await daten.suchen('grundriss')).single.art, TrefferArt.eingang);
+    },
+  );
 }
