@@ -8,7 +8,7 @@ import QuickLookThumbnailing
 class MainFlutterWindow: NSWindow {
   /// Vergrößerung der ganzen Oberfläche (docs/STIL.md, „Skalierung“; in
   /// Dart `ErrySize.skalierung`). Beide Werte müssen gleich sein.
-  private let skalierung: CGFloat = 1.15
+  private let skalierung: CGFloat = 1
   /// Höhe der Erry-Topbar (docs/STIL.md, 2). Die Ampel-Knöpfe sitzen
   /// senkrecht mittig darin.
   private var topbarHoehe: CGFloat { 46 * skalierung }
