@@ -32,6 +32,10 @@ abstract final class ErrySpace {
 
 /// Feste Maße, docs/STIL.md, Abschnitt 6.
 abstract final class ErrySize {
+  /// Vergrößerung der ganzen Oberfläche samt Board am Mac und unter Windows
+  /// (STIL.md, „Skalierung“). Auch in MainFlutterWindow.swift eingetragen.
+  static const double skalierung = 1.15;
+
   static const double seitenleiste = 240;
   static const double seitenleisteMin = 200;
   static const double seitenleisteMax = 320;

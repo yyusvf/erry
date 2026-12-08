@@ -13,6 +13,7 @@ import 'dienste.dart';
 import 'mobil/mobil_rahmen.dart';
 import 'navigation.dart';
 import 'rahmen/fenster.dart';
+import 'skalierung.dart';
 import 'suche/schnellsuche.dart';
 import 'umgebung.dart';
 
@@ -25,7 +26,13 @@ Future<void> erryStarten({
   bool google = true,
   Brightness? modus,
 }) async {
-  WidgetsFlutterBinding.ensureInitialized();
+  // Am Rechner vergrößert (STIL.md, „Skalierung“); die Prüffassung hat
+  // ihre eigene Steuerung und bleibt bei 1.
+  if ((Platform.isMacOS || Platform.isWindows) && datenbank == 'erry') {
+    ErryBinding.starten(ErrySize.skalierung);
+  } else {
+    WidgetsFlutterBinding.ensureInitialized();
+  }
   if (Platform.isMacOS || Platform.isWindows) {
     final f = WindowManager.instance.getCurrent();
     if (f != null) {
@@ -153,27 +160,30 @@ class ErryApp extends StatelessWidget {
         DefaultWidgetsLocalizations.delegate,
         DefaultCupertinoLocalizations.delegate,
       ],
-      builder: (context, _) => ErryThemeScope(
-        brightnessOverride: modus,
-        child: Builder(
-          builder: (context) => DefaultTextStyle(
-            style: ErryText.oberflaeche.copyWith(
-              color: ErryTheme.of(context).text1,
-            ),
-            child: Umgebung(
-              dienste: dienste,
-              navigation: navigation,
-              // Textfelder, Menüs und Dialoge brauchen ein Overlay.
-              child: Overlay(
-                initialEntries: [
-                  OverlayEntry(
-                    // iPhone: Tab-Leiste; Mac und Windows: Fenster mit
-                    // Seitenleiste.
-                    builder: (_) => defaultTargetPlatform == TargetPlatform.iOS
-                        ? const MobilRahmen()
-                        : const _Kuerzel(child: Fenster()),
-                  ),
-                ],
+      builder: (context, _) => ErrySkaliert(
+        child: ErryThemeScope(
+          brightnessOverride: modus,
+          child: Builder(
+            builder: (context) => DefaultTextStyle(
+              style: ErryText.oberflaeche.copyWith(
+                color: ErryTheme.of(context).text1,
+              ),
+              child: Umgebung(
+                dienste: dienste,
+                navigation: navigation,
+                // Textfelder, Menüs und Dialoge brauchen ein Overlay.
+                child: Overlay(
+                  initialEntries: [
+                    OverlayEntry(
+                      // iPhone: Tab-Leiste; Mac und Windows: Fenster mit
+                      // Seitenleiste.
+                      builder: (_) =>
+                          defaultTargetPlatform == TargetPlatform.iOS
+                          ? const MobilRahmen()
+                          : const _Kuerzel(child: Fenster()),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

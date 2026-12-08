@@ -6,10 +6,13 @@ import Quartz
 import QuickLookThumbnailing
 
 class MainFlutterWindow: NSWindow {
+  /// Vergrößerung der ganzen Oberfläche (docs/STIL.md, „Skalierung“; in
+  /// Dart `ErrySize.skalierung`). Beide Werte müssen gleich sein.
+  private let skalierung: CGFloat = 1.15
   /// Höhe der Erry-Topbar (docs/STIL.md, 2). Die Ampel-Knöpfe sitzen
   /// senkrecht mittig darin.
-  private let topbarHoehe: CGFloat = 46
-  private let ampelLinks: CGFloat = 16
+  private var topbarHoehe: CGFloat { 46 * skalierung }
+  private var ampelLinks: CGFloat { 16 * skalierung }
   private var kalender: ErryKalender?
   private var bilder: ErryBilder?
 

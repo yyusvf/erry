@@ -433,3 +433,4 @@ Ausführlicher Plan: [PHASE-2.md](PHASE-2.md).
 | 08.12.2026 | Zurück/Vor-Verlauf nur für die laufende Sitzung | nach dem Neustart öffnet Erry ohnehin am letzten Ort |
 | 08.12.2026 | Rechte Leiste mit Reitern (Feedback-Runde 1, Punkt 11) zurückgenommen: rechts bleibt nur das Einstellungs-Panel, Aufgaben und Termine bleiben schwebende Panels | nach dem Ausprobieren auf Wunsch |
 | 08.12.2026 | Zurück/Vor-Pfeile in der Seitenleiste neben der Ampel statt in der Topbar | gehören zur Navigation, die Topbar bleibt fürs Projekt frei |
+| 08.12.2026 | Oberfläche samt Board am Rechner um 1,15 vergrößert (STIL.md, Skalierung), fest statt einstellbar | Vergleich mit Freeform; wenige Optionen beim Organisieren |

@@ -26,3 +26,7 @@ dev_dependencies:
 dependency_overrides:
   mockito:
     path: tools/platzhalter/mockito
+  # Kopie mit Umrechnung für Errys Vergrößerung (STIL.md, Skalierung), siehe
+  # tools/fremd/super_drag_and_drop/lib/src/skala.dart.
+  super_drag_and_drop:
+    path: tools/fremd/super_drag_and_drop

@@ -128,6 +128,8 @@ Board-Elemente folgen nicht diesen Radien, sondern den Board-Standards (KONZEPT.
 
 **Abstände:** 4er-Raster mit 4, 8, 12, 16, 24 und 32.
 
+**Skalierung:** Am Mac und unter Windows erscheint die ganze Oberfläche samt Board um den Faktor **1,15** vergrößert (festgelegt 08.12.2026, Vorbild Freeform). Alle Maße in diesem Dokument sind Erry-Einheiten; auf dem Bildschirm ist eine Einheit 1,15 Punkte groß (die Topbar mit 46 also etwa 53 Punkte). Die Vergrößerung sitzt ganz unten in der App (Zeichnen, Maus, Texteingabe, Drag & Drop), damit alles scharf bleibt und nichts einzeln angepasst werden muss. Auf dem iPhone gilt 1.
+
 **Maße**
 
 | Element | Maß |
