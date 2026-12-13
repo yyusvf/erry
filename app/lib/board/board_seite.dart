@@ -25,6 +25,7 @@ import 'link_laden.dart';
 import 'einstellungen_panel.dart';
 import 'export.dart';
 import 'export_dialog.dart';
+import 'stil_dialog.dart';
 import 'pdf_quelle.dart';
 
 /// Eine Board-Seite im Arbeitsmodus (PHASE-2.md): Elemente aus der
@@ -121,6 +122,105 @@ class _BoardSeiteState extends State<BoardSeite> {
         unawaited(_ausfuehren(BoardBefehle.ebenenSortieren(_szene, ids))),
   );
 
+  // Benannte Stile (PHASE-4.md, Schritt 6) ---------------------------------
+
+  /// Stile für dieses Projekt und die ganze App (ohne Papierkorb).
+  List<BenannterStil> get _verfuegbareStile => [
+    for (final s in _stile)
+      if (s.geloeschtAm == null &&
+          (s.projektId == null || s.projektId == widget.projektId))
+        s,
+  ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+
+  String? get _auswahlStil {
+    final a = _ausgewaehlt;
+    if (a.isEmpty) return null;
+    final id = a.first.stilId;
+    return a.every((e) => e.stilId == id) ? id : null;
+  }
+
+  int get _abweichend =>
+      {for (final e in _ausgewaehlt) ..._szene.abweichungen(e.id).keys}.length;
+
+  Future<void> _stilSpeichern() async {
+    final e = _ausgewaehlt.firstOrNull;
+    if (e == null) return;
+    final wahl = await stilNameFragen(context);
+    if (wahl == null) return;
+    final stil = BenannterStil(
+      id: neueId(),
+      name: wahl.name,
+      projektId: wahl.projekt ? widget.projektId : null,
+      stil: BoardBefehle.stilWerte(e),
+    );
+    await _daten.stilSetzen(stil);
+    await _ausfuehren(BoardBefehle.stilZuweisen(_szene, _auswahl.ids, stil));
+  }
+
+  /// Werte des ersten ausgewählten Elements in den Stil übernehmen: Alle
+  /// Elemente mit diesem Stil ändern sich mit.
+  Future<void> _stilUebernehmen() async {
+    final e = _ausgewaehlt.firstOrNull;
+    final alt = _szene.stile[_auswahlStil];
+    if (e == null || alt == null) return;
+    final werte = BoardBefehle.stilWerte(e);
+    await _daten.stilSetzen(
+      BenannterStil(
+        id: alt.id,
+        name: alt.name,
+        projektId: alt.projektId,
+        stil: werte,
+      ),
+    );
+    await _ausfuehren(
+      BoardOperation.aendern(
+        'In Stil übernehmen',
+        [for (final id in _szene.teile(_auswahl.ids)) ?_szene.gespeichert(id)],
+        (x) => {
+          for (final k in werte.keys)
+            if (x.stil.containsKey(k)) 's.$k': null,
+        },
+      ),
+    );
+  }
+
+  Future<void> _stilLoeschen() async {
+    final st = _szene.stile[_auswahlStil];
+    if (st == null) return;
+    final ok = await erryDialogZeigen<bool>(
+      context,
+      titel: 'Stil „${st.name}“ löschen?',
+      inhalt: (ctx, schliessen) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Elemente mit diesem Stil behalten ihr Aussehen.',
+            style: ErryText.oberflaeche.copyWith(
+              color: ErryTheme.of(ctx).text1,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: ErrySpace.x6),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                ErryKnopf(label: 'Abbrechen', onTap: schliessen),
+                const SizedBox(width: ErrySpace.x2),
+                ErryKnopf(
+                  label: 'Löschen',
+                  aktiv: true,
+                  onTap: () => schliessen(true),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    if (ok ?? false) await _daten.stilLoeschen(st.id);
+  }
+
   String? get _auswahlEbene {
     final a = _ausgewaehlt;
     if (a.isEmpty) return null;
@@ -155,6 +255,11 @@ class _BoardSeiteState extends State<BoardSeite> {
   late final _linkLader = LinkLader(_daten);
 
   StreamSubscription<List<BoardElement>>? _abo;
+  StreamSubscription<List<BenannterStil>>? _stilAbo;
+
+  /// Alle benannten Stile (auch gelöschte, damit Elemente ihr Aussehen
+  /// behalten).
+  List<BenannterStil> _stile = const [];
   bool _geladen = false;
   Werkzeug _werkzeug = Werkzeug.auswahl;
 
@@ -213,6 +318,13 @@ class _BoardSeiteState extends State<BoardSeite> {
   @override
   void initState() {
     super.initState();
+    _stilAbo = _daten.stile().listen((liste) {
+      if (!mounted) return;
+      setState(() {
+        _stile = liste;
+        _szene.stile = {for (final s in liste) s.id: s};
+      });
+    });
     _abo = _daten.elemente(widget.seiteId).listen((liste) {
       if (!mounted) return;
       setState(() {
@@ -345,6 +457,7 @@ class _BoardSeiteState extends State<BoardSeite> {
   @override
   void dispose() {
     _abo?.cancel();
+    _stilAbo?.cancel();
     if (_ansichtMerken?.isActive ?? false) {
       _ansichtMerken!.cancel();
       _ansichtSpeichern();
@@ -1180,10 +1293,16 @@ class _BoardSeiteState extends State<BoardSeite> {
   void _panelAendern(String name, Map<String, Object?> neu) {
     const nurLage = {'x', 'y', 'drehung'};
     final sperren = neu.keys.every((k) => k == 's.${ElementStil.gesperrt}');
+    // Gespeicherte Fassung ändern: Werte aus einem benannten Stil sollen
+    // nicht als eigene Werte festgeschrieben werden (PHASE-4.md, 6).
     final op = BoardOperation.aendern(
       name,
-      sperren ? _mitGruppen : _ausgewaehlt,
-      (e) {
+      [
+        for (final e in sperren ? _mitGruppen : _ausgewaehlt)
+          _szene.gespeichert(e.id) ?? e,
+      ],
+      (gespeichert) {
+        final e = _szene.element(gespeichert.id) ?? gespeichert;
         if (ElementStil.gesperrtVon(e) && !sperren) return const {};
         final f = e.felder;
         final n = <String, Object?>{
@@ -1253,6 +1372,25 @@ class _BoardSeiteState extends State<BoardSeite> {
                       titel: _panelTitel,
                       teile: _auswahl.ids.length,
                       ohneAuswahl: _ebenenListe(),
+                      stile: _verfuegbareStile,
+                      stilId: _auswahlStil,
+                      abweichend: _abweichend,
+                      onStil: (st) => unawaited(
+                        _ausfuehren(
+                          BoardBefehle.stilZuweisen(_szene, _auswahl.ids, st),
+                        ),
+                      ),
+                      onStilSpeichern: () => unawaited(_stilSpeichern()),
+                      onStilZuruecksetzen: () => unawaited(
+                        _ausfuehren(
+                          BoardBefehle.aufStilZuruecksetzen(
+                            _szene,
+                            _auswahl.ids,
+                          ),
+                        ),
+                      ),
+                      onStilUebernehmen: () => unawaited(_stilUebernehmen()),
+                      onStilLoeschen: () => unawaited(_stilLoeschen()),
                       ebenen: _szene.ebenen,
                       auswahlEbene: _auswahlEbene,
                       onInEbene: (id) => unawaited(

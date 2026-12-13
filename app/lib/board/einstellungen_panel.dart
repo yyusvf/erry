@@ -21,6 +21,14 @@ class EinstellungsPanel extends StatefulWidget {
     this.ebenen = const [],
     this.auswahlEbene,
     this.onInEbene,
+    this.stile = const [],
+    this.stilId,
+    this.abweichend = 0,
+    this.onStil,
+    this.onStilSpeichern,
+    this.onStilZuruecksetzen,
+    this.onStilUebernehmen,
+    this.onStilLoeschen,
     super.key,
   });
 
@@ -30,6 +38,18 @@ class EinstellungsPanel extends StatefulWidget {
   /// Ausgewählte Elemente (leer: nichts ausgewählt). Bei Gruppen ihr
   /// Inhalt, damit sich der Stil aller Teile auf einmal einstellen lässt.
   final List<BoardElement> auswahl;
+
+  /// Benannte Stile (PHASE-4.md, 6): verfügbare Stile, der gemeinsame
+  /// Stil der Auswahl (null: keiner oder gemischt) und wie viele Werte
+  /// davon abweichen.
+  final List<BenannterStil> stile;
+  final String? stilId;
+  final int abweichend;
+  final ValueChanged<BenannterStil?>? onStil;
+  final VoidCallback? onStilSpeichern;
+  final VoidCallback? onStilZuruecksetzen;
+  final VoidCallback? onStilUebernehmen;
+  final VoidCallback? onStilLoeschen;
 
   /// Inhalt, solange nichts ausgewählt ist (die Ebenen-Liste).
   final Widget? ohneAuswahl;
@@ -202,6 +222,7 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
   List<Widget> _alles(ErryColors c) => [
     if ((widget.teile ?? _a.length) > 1 && widget.onAnordnen != null)
       _anordnen(),
+    if (widget.onStil != null && !_a.any((e) => e.istRahmen)) _stil_(c),
     if (_alle((e) => e.istRahmen)) _blatt(),
     if (widget.ebenen.length > 1 && widget.onInEbene != null) _ebene(),
     if (_alle(ElementStil.hatText)) _text(c),
@@ -595,6 +616,89 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
             });
           },
         ),
+      ),
+    ]);
+  }
+
+  /// Stil-Auswahl: „Ohne“ und die Stile von Projekt und App; bei
+  /// Abweichungen zurücksetzen oder in den Stil übernehmen.
+  Widget _stil_(ErryColors c) {
+    Widget zeile(String text, bool aktiv, VoidCallback tap, String hinweis) =>
+        Padding(
+          padding: const EdgeInsets.only(bottom: ErrySpace.x1),
+          child: ErryKnopf(
+            label: text,
+            aktiv: aktiv,
+            linksbuendig: true,
+            hoehe: ErryPanel.zeile,
+            hinweis: hinweis,
+            onTap: tap,
+          ),
+        );
+    final ohne = _alle((e) => e.stilId == null);
+    return _abschnitt('Stil', [
+      zeile('Ohne Stil', ohne, () => widget.onStil!(null), 'stil:ohne'),
+      for (final st in widget.stile)
+        zeile(
+          st.projektId == null ? st.name : '${st.name} (Projekt)',
+          st.id == widget.stilId,
+          () => widget.onStil!(st),
+          'stil:${st.name}',
+        ),
+      if (widget.stilId != null && widget.abweichend > 0) ...[
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: ErrySpace.x1),
+          child: Text(
+            widget.abweichend == 1
+                ? '1 Wert weicht vom Stil ab.'
+                : '${widget.abweichend} Werte weichen vom Stil ab.',
+            style: ErryText.beschriftung.copyWith(color: c.text2),
+          ),
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: ErryKnopf(
+                label: 'Zurücksetzen',
+                hoehe: ErryPanel.zeile,
+                hinweis: 'stil-zuruecksetzen',
+                onTap: widget.onStilZuruecksetzen,
+              ),
+            ),
+            const SizedBox(width: ErrySpace.x2),
+            Expanded(
+              child: ErryKnopf(
+                label: 'In Stil übernehmen',
+                hoehe: ErryPanel.zeile,
+                hinweis: 'stil-uebernehmen',
+                onTap: widget.onStilUebernehmen,
+              ),
+            ),
+          ],
+        ),
+      ],
+      const SizedBox(height: ErrySpace.x1),
+      Row(
+        children: [
+          Expanded(
+            child: ErryKnopf(
+              icon: LucideIcons300.plus,
+              label: 'Als Stil speichern …',
+              hoehe: ErryPanel.zeile,
+              hinweis: 'stil-speichern',
+              onTap: widget.onStilSpeichern,
+            ),
+          ),
+          if (widget.stilId != null) ...[
+            const SizedBox(width: ErrySpace.x2),
+            ErryKnopf(
+              icon: LucideIcons300.trash2,
+              hoehe: ErryPanel.zeile,
+              hinweis: 'stil-loeschen',
+              onTap: widget.onStilLoeschen,
+            ),
+          ],
+        ],
       ),
     ]);
   }

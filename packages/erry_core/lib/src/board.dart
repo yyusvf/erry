@@ -305,3 +305,48 @@ class BoardStandard {
     for (final e in stil.entries) 's.${e.key}': e.value,
   };
 }
+
+/// Benannter Stil (PHASE-4.md, Schritt 6): Werte für Board-Elemente unter
+/// einem Namen, für ein Projekt oder ([projektId] leer) die ganze App.
+/// Elemente verweisen über `stilId` darauf; ihr eigener Stil zählt nur
+/// noch als Abweichung.
+class BenannterStil {
+  const BenannterStil({
+    required this.id,
+    required this.name,
+    this.projektId,
+    this.stil = const {},
+    this.geloeschtAm,
+  });
+
+  factory BenannterStil.ausFeldern(String id, Map<String, Object?> f) {
+    final g = f['geloeschtAm'];
+    return BenannterStil(
+      id: id,
+      name: f['name'] as String? ?? '',
+      projektId: f['projektId'] as String?,
+      stil: {
+        for (final e in f.entries)
+          if (e.key.startsWith('s.') && e.value != null)
+            e.key.substring(2): e.value,
+      },
+      geloeschtAm: g == null ? null : DateTime.parse(g as String),
+    );
+  }
+
+  /// Tabellenname im Sync.
+  static const tabelle = 'stil';
+
+  final String id;
+  final String name;
+  final String? projektId;
+  final Map<String, Object?> stil;
+  final DateTime? geloeschtAm;
+
+  Map<String, Object?> get felder => {
+    'name': name,
+    'projektId': projektId,
+    for (final e in stil.entries) 's.${e.key}': e.value,
+    'geloeschtAm': geloeschtAm?.toIso8601String(),
+  };
+}

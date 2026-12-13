@@ -235,6 +235,18 @@ void main() {
     await warten(t);
     await bild(t, k, 'board_auswahl');
 
+    // Benannter Stil (PHASE-4.md, 6): speichern und zuweisen.
+    await t.tap(find.byKey(const ValueKey('knopf:stil-speichern')));
+    await warten(t);
+    await t.enterText(find.byType(EditableText).last, 'Pinnwand-Notiz');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await warten(t);
+    await bild(t, k, 'board_stil_dialog');
+    await t.tap(find.text('Speichern'));
+    await warten(t);
+    await warten(t);
+    await bild(t, k, 'board_stil');
+
     // Ziehen mit Einrasten: Hilfslinien und Abstände (PHASE-4.md, 1).
     final start =
         t.getTopLeft(ansicht) + kam.weltZuBild(const Offset(350, 535));

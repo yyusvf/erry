@@ -27,6 +27,7 @@ part 'datenbank.g.dart';
     Termine,
     Elemente,
     Standards,
+    Stile,
     Eingaenge,
     Felder,
     Ausgang,
@@ -40,7 +41,7 @@ class ErryDatenbank extends _$ErryDatenbank {
   ErryDatenbank(super.e);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -167,6 +168,10 @@ class ErryDatenbank extends _$ErryDatenbank {
         await m.addColumn(schema.elemente, schema.elemente.elternId);
         await m.addColumn(schema.elemente, schema.elemente.ebeneId);
         await m.addColumn(schema.elemente, schema.elemente.stilId);
+      },
+      from10To11: (m, schema) async {
+        // Benannte Stile (Phase 4, Schritt 6).
+        await m.createTable(schema.stile);
       },
     ),
   );

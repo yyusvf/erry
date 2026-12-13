@@ -119,6 +119,37 @@ class Szene with ChangeNotifier {
   final Set<String> _ausgeblendet = {};
   final Set<String> _unerreichbar = {};
 
+  /// Benannte Stile (PHASE-4.md, 6): Elemente mit `stilId` zeigen die
+  /// Werte des Stils, ihr eigener Stil gilt als Abweichung darüber.
+  Map<String, BenannterStil> _stile = const {};
+  Map<String, BenannterStil> get stile => _stile;
+  set stile(Map<String, BenannterStil> neu) {
+    _stile = neu;
+    _anwenden();
+  }
+
+  /// Eigene Werte von [id], die vom benannten Stil abweichen.
+  Map<String, Object?> abweichungen(String id) {
+    final e = gespeichert(id);
+    final st = _stile[e?.stilId];
+    if (e == null || st == null) return const {};
+    return {
+      for (final x in e.stil.entries)
+        if (st.stil.containsKey(x.key) && st.stil[x.key] != x.value)
+          x.key: x.value,
+    };
+  }
+
+  BoardElement _mitStil(BoardElement e) {
+    final st = _stile[e.stilId];
+    if (st == null) return e;
+    return BoardElement.ausFeldern(e.id, {
+      ...e.felder,
+      for (final x in st.stil.entries)
+        if (!e.stil.containsKey(x.key)) 's.${x.key}': x.value,
+    });
+  }
+
   /// Seite dieser Szene (für die Kennung der Grundebene).
   String? _seite;
 
@@ -194,6 +225,9 @@ class Szene with ChangeNotifier {
     var liste = _vorschau.isEmpty
         ? _basis
         : [for (final e in _basis) _vorschau[e.id] ?? e];
+    if (_stile.isNotEmpty) {
+      liste = [for (final e in liste) e.stilId == null ? e : _mitStil(e)];
+    }
     liste = _ebenenOrdnen(liste);
     _kinder.clear();
     for (final e in liste) {

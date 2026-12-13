@@ -148,6 +148,20 @@ class Standards extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Benannte Stile (ab Schema 11, PHASE-4.md, Schritt 6).
+@DataClassName('StilZeile')
+class Stile extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get projektId => text().nullable()();
+  TextColumn get stil =>
+      text().map(const KarteAlsJson()).withDefault(const Constant('{}'))();
+  DateTimeColumn get geloeschtAm => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Eingang (ab Schema 8, PHASE-3.md, Schritt 3): gesammelte Dateien und
 /// Links. Angaben als JSON; im Sync steht jede einzeln (`a.<name>`).
 @DataClassName('EingangZeile')

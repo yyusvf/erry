@@ -128,6 +128,19 @@ Future<void> zeileSchreiben(
               geloeschtAm: Value(e.geloeschtAm),
             ),
           );
+    case Kodierung.stil:
+      final st = BenannterStil.ausFeldern(id, f);
+      await db
+          .into(db.stile)
+          .insertOnConflictUpdate(
+            StileCompanion.insert(
+              id: id,
+              name: st.name,
+              projektId: Value(st.projektId),
+              stil: Value(st.stil),
+              geloeschtAm: Value(st.geloeschtAm),
+            ),
+          );
     case Kodierung.standard:
       final st = BoardStandard.ausFeldern(f);
       await db

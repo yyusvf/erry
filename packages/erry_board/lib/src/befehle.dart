@@ -416,4 +416,65 @@ abstract final class BoardBefehle {
       (e) => e.ebene == wert ? const {} : {'ebene': wert},
     );
   }
+
+  // ---- Benannte Stile (PHASE-4.md, Schritt 6) ----
+
+  /// Werte eines Elements, die ein Stil aufnehmen kann (ohne Inhalt und
+  /// Sperre).
+  static Map<String, Object?> stilWerte(BoardElement e) => {
+    for (final x in e.stil.entries)
+      if (!ElementStil.nurInhalt.contains(x.key) &&
+          x.key != ElementStil.gesperrt)
+        x.key: x.value,
+  };
+
+  /// Weist [stil] zu (null: kein Stil). Eigene Werte, die der Stil hat,
+  /// fallen weg, damit sie ihm folgen; ohne Stil bleiben die bisher
+  /// gezeigten Werte als eigene stehen.
+  static BoardOperation stilZuweisen(
+    Szene s,
+    Set<String> ids,
+    BenannterStil? stil,
+  ) {
+    final teile = [
+      for (final id in s.teile(ids))
+        if (s.gespeichert(id) case final e? when !e.istRahmen) e,
+    ];
+    return BoardOperation.aendern(
+      stil == null ? 'Stil entfernen' : 'Stil „${stil.name}“',
+      teile,
+      (e) {
+        if (stil == null) {
+          final alt = s.stile[e.stilId];
+          return {
+            if (e.stilId != null) 'stilId': null,
+            if (alt != null)
+              for (final x in alt.stil.entries)
+                if (!e.stil.containsKey(x.key)) 's.${x.key}': x.value,
+          };
+        }
+        return {
+          if (e.stilId != stil.id) 'stilId': stil.id,
+          for (final k in stil.stil.keys)
+            if (e.stil.containsKey(k)) 's.$k': null,
+        };
+      },
+    );
+  }
+
+  /// Abweichende Werte verwerfen: Die Elemente folgen wieder ganz ihrem
+  /// Stil.
+  static BoardOperation aufStilZuruecksetzen(Szene s, Set<String> ids) =>
+      BoardOperation.aendern(
+        'Auf Stil zurücksetzen',
+        [for (final id in s.teile(ids)) ?s.gespeichert(id)],
+        (e) {
+          final st = s.stile[e.stilId];
+          if (st == null) return const {};
+          return {
+            for (final k in st.stil.keys)
+              if (e.stil.containsKey(k)) 's.$k': null,
+          };
+        },
+      );
 }

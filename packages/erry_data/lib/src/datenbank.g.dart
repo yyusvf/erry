@@ -5202,6 +5202,371 @@ class StandardsCompanion extends UpdateCompanion<StandardZeile> {
   }
 }
 
+class $StileTable extends Stile with TableInfo<$StileTable, StilZeile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StileTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _projektIdMeta = const VerificationMeta(
+    'projektId',
+  );
+  @override
+  late final GeneratedColumn<String> projektId = GeneratedColumn<String>(
+    'projekt_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Map<String, Object?>, String>
+  stil = GeneratedColumn<String>(
+    'stil',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  ).withConverter<Map<String, Object?>>($StileTable.$converterstil);
+  static const VerificationMeta _geloeschtAmMeta = const VerificationMeta(
+    'geloeschtAm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> geloeschtAm = GeneratedColumn<DateTime>(
+    'geloescht_am',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    projektId,
+    stil,
+    geloeschtAm,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stile';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StilZeile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('projekt_id')) {
+      context.handle(
+        _projektIdMeta,
+        projektId.isAcceptableOrUnknown(data['projekt_id']!, _projektIdMeta),
+      );
+    }
+    if (data.containsKey('geloescht_am')) {
+      context.handle(
+        _geloeschtAmMeta,
+        geloeschtAm.isAcceptableOrUnknown(
+          data['geloescht_am']!,
+          _geloeschtAmMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StilZeile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StilZeile(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      projektId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}projekt_id'],
+      ),
+      stil: $StileTable.$converterstil.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}stil'],
+        )!,
+      ),
+      geloeschtAm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}geloescht_am'],
+      ),
+    );
+  }
+
+  @override
+  $StileTable createAlias(String alias) {
+    return $StileTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<Map<String, Object?>, String> $converterstil =
+      const KarteAlsJson();
+}
+
+class StilZeile extends DataClass implements Insertable<StilZeile> {
+  final String id;
+  final String name;
+  final String? projektId;
+  final Map<String, Object?> stil;
+  final DateTime? geloeschtAm;
+  const StilZeile({
+    required this.id,
+    required this.name,
+    this.projektId,
+    required this.stil,
+    this.geloeschtAm,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || projektId != null) {
+      map['projekt_id'] = Variable<String>(projektId);
+    }
+    {
+      map['stil'] = Variable<String>($StileTable.$converterstil.toSql(stil));
+    }
+    if (!nullToAbsent || geloeschtAm != null) {
+      map['geloescht_am'] = Variable<DateTime>(geloeschtAm);
+    }
+    return map;
+  }
+
+  StileCompanion toCompanion(bool nullToAbsent) {
+    return StileCompanion(
+      id: Value(id),
+      name: Value(name),
+      projektId: projektId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(projektId),
+      stil: Value(stil),
+      geloeschtAm: geloeschtAm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(geloeschtAm),
+    );
+  }
+
+  factory StilZeile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StilZeile(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      projektId: serializer.fromJson<String?>(json['projektId']),
+      stil: serializer.fromJson<Map<String, Object?>>(json['stil']),
+      geloeschtAm: serializer.fromJson<DateTime?>(json['geloeschtAm']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'projektId': serializer.toJson<String?>(projektId),
+      'stil': serializer.toJson<Map<String, Object?>>(stil),
+      'geloeschtAm': serializer.toJson<DateTime?>(geloeschtAm),
+    };
+  }
+
+  StilZeile copyWith({
+    String? id,
+    String? name,
+    Value<String?> projektId = const Value.absent(),
+    Map<String, Object?>? stil,
+    Value<DateTime?> geloeschtAm = const Value.absent(),
+  }) => StilZeile(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    projektId: projektId.present ? projektId.value : this.projektId,
+    stil: stil ?? this.stil,
+    geloeschtAm: geloeschtAm.present ? geloeschtAm.value : this.geloeschtAm,
+  );
+  StilZeile copyWithCompanion(StileCompanion data) {
+    return StilZeile(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      projektId: data.projektId.present ? data.projektId.value : this.projektId,
+      stil: data.stil.present ? data.stil.value : this.stil,
+      geloeschtAm: data.geloeschtAm.present
+          ? data.geloeschtAm.value
+          : this.geloeschtAm,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StilZeile(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('projektId: $projektId, ')
+          ..write('stil: $stil, ')
+          ..write('geloeschtAm: $geloeschtAm')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, projektId, stil, geloeschtAm);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StilZeile &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.projektId == this.projektId &&
+          other.stil == this.stil &&
+          other.geloeschtAm == this.geloeschtAm);
+}
+
+class StileCompanion extends UpdateCompanion<StilZeile> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String?> projektId;
+  final Value<Map<String, Object?>> stil;
+  final Value<DateTime?> geloeschtAm;
+  final Value<int> rowid;
+  const StileCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.projektId = const Value.absent(),
+    this.stil = const Value.absent(),
+    this.geloeschtAm = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StileCompanion.insert({
+    required String id,
+    required String name,
+    this.projektId = const Value.absent(),
+    this.stil = const Value.absent(),
+    this.geloeschtAm = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name);
+  static Insertable<StilZeile> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? projektId,
+    Expression<String>? stil,
+    Expression<DateTime>? geloeschtAm,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (projektId != null) 'projekt_id': projektId,
+      if (stil != null) 'stil': stil,
+      if (geloeschtAm != null) 'geloescht_am': geloeschtAm,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StileCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String?>? projektId,
+    Value<Map<String, Object?>>? stil,
+    Value<DateTime?>? geloeschtAm,
+    Value<int>? rowid,
+  }) {
+    return StileCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      projektId: projektId ?? this.projektId,
+      stil: stil ?? this.stil,
+      geloeschtAm: geloeschtAm ?? this.geloeschtAm,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (projektId.present) {
+      map['projekt_id'] = Variable<String>(projektId.value);
+    }
+    if (stil.present) {
+      map['stil'] = Variable<String>(
+        $StileTable.$converterstil.toSql(stil.value),
+      );
+    }
+    if (geloeschtAm.present) {
+      map['geloescht_am'] = Variable<DateTime>(geloeschtAm.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StileCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('projektId: $projektId, ')
+          ..write('stil: $stil, ')
+          ..write('geloeschtAm: $geloeschtAm, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $FelderTable extends Felder with TableInfo<$FelderTable, FeldZeile> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -6387,6 +6752,7 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
   late final $KalenderRegelnTable kalenderRegeln = $KalenderRegelnTable(this);
   late final $TermineTable termine = $TermineTable(this);
   late final $StandardsTable standards = $StandardsTable(this);
+  late final $StileTable stile = $StileTable(this);
   late final $FelderTable felder = $FelderTable(this);
   late final $AusgangTable ausgang = $AusgangTable(this);
   late final $SyncWerteTable syncWerte = $SyncWerteTable(this);
@@ -6471,6 +6837,7 @@ abstract class _$ErryDatenbank extends GeneratedDatabase {
     kalenderRegeln,
     termine,
     standards,
+    stile,
     felder,
     ausgang,
     syncWerte,
@@ -9399,6 +9766,214 @@ typedef $$StandardsTableProcessedTableManager =
       StandardZeile,
       PrefetchHooks Function()
     >;
+typedef $$StileTableCreateCompanionBuilder = StileCompanion Function({
+  required String id,
+  required String name,
+  Value<String?> projektId,
+  Value<Map<String, Object?>> stil,
+  Value<DateTime?> geloeschtAm,
+  Value<int> rowid,
+});
+typedef $$StileTableUpdateCompanionBuilder = StileCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String?> projektId,
+  Value<Map<String, Object?>> stil,
+  Value<DateTime?> geloeschtAm,
+  Value<int> rowid,
+});
+
+class $$StileTableFilterComposer
+    extends Composer<_$ErryDatenbank, $StileTable> {
+  $$StileTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get projektId => $composableBuilder(
+    column: $table.projektId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    Map<String, Object?>,
+    Map<String, Object>,
+    String
+  >
+  get stil => $composableBuilder(
+    column: $table.stil,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get geloeschtAm => $composableBuilder(
+    column: $table.geloeschtAm,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StileTableOrderingComposer
+    extends Composer<_$ErryDatenbank, $StileTable> {
+  $$StileTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get projektId => $composableBuilder(
+    column: $table.projektId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stil => $composableBuilder(
+    column: $table.stil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get geloeschtAm => $composableBuilder(
+    column: $table.geloeschtAm,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StileTableAnnotationComposer
+    extends Composer<_$ErryDatenbank, $StileTable> {
+  $$StileTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get projektId =>
+      $composableBuilder(column: $table.projektId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Map<String, Object?>, String> get stil =>
+      $composableBuilder(column: $table.stil, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get geloeschtAm => $composableBuilder(
+    column: $table.geloeschtAm,
+    builder: (column) => column,
+  );
+}
+
+class $$StileTableTableManager
+    extends
+        RootTableManager<
+          _$ErryDatenbank,
+          $StileTable,
+          StilZeile,
+          $$StileTableFilterComposer,
+          $$StileTableOrderingComposer,
+          $$StileTableAnnotationComposer,
+          $$StileTableCreateCompanionBuilder,
+          $$StileTableUpdateCompanionBuilder,
+          (StilZeile, BaseReferences<_$ErryDatenbank, $StileTable, StilZeile>),
+          StilZeile,
+          PrefetchHooks Function()
+        > {
+  $$StileTableTableManager(_$ErryDatenbank db, $StileTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StileTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StileTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StileTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> projektId = const Value.absent(),
+                Value<Map<String, Object?>> stil = const Value.absent(),
+                Value<DateTime?> geloeschtAm = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StileCompanion(
+                id: id,
+                name: name,
+                projektId: projektId,
+                stil: stil,
+                geloeschtAm: geloeschtAm,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<String?> projektId = const Value.absent(),
+                Value<Map<String, Object?>> stil = const Value.absent(),
+                Value<DateTime?> geloeschtAm = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StileCompanion.insert(
+                id: id,
+                name: name,
+                projektId: projektId,
+                stil: stil,
+                geloeschtAm: geloeschtAm,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StileTable, StilZeile>(table),
+                  BaseReferences<_$ErryDatenbank, $StileTable, StilZeile>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StileTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ErryDatenbank,
+      $StileTable,
+      StilZeile,
+      $$StileTableFilterComposer,
+      $$StileTableOrderingComposer,
+      $$StileTableAnnotationComposer,
+      $$StileTableCreateCompanionBuilder,
+      $$StileTableUpdateCompanionBuilder,
+      (StilZeile, BaseReferences<_$ErryDatenbank, $StileTable, StilZeile>),
+      StilZeile,
+      PrefetchHooks Function()
+    >;
 typedef $$FelderTableCreateCompanionBuilder = FelderCompanion Function({
   required String tabelle,
   required String eintrag,
@@ -10121,6 +10696,8 @@ class $ErryDatenbankManager {
       $$TermineTableTableManager(_db, _db.termine);
   $$StandardsTableTableManager get standards =>
       $$StandardsTableTableManager(_db, _db.standards);
+  $$StileTableTableManager get stile =>
+      $$StileTableTableManager(_db, _db.stile);
   $$FelderTableTableManager get felder =>
       $$FelderTableTableManager(_db, _db.felder);
   $$AusgangTableTableManager get ausgang =>

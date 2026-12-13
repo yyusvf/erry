@@ -286,6 +286,42 @@ class ErryDaten {
     });
   });
 
+  /// Alle benannten Stile, auch gelöschte: Elemente, die einen gelöschten
+  /// Stil nutzen, behalten so ihr Aussehen (PHASE-4.md, Schritt 6).
+  Stream<List<BenannterStil>> stile() => db
+      .select(db.stile)
+      .watch()
+      .map(
+        (z) => [
+          for (final x in z)
+            BenannterStil(
+              id: x.id,
+              name: x.name,
+              projektId: x.projektId,
+              stil: x.stil,
+              geloeschtAm: x.geloeschtAm,
+            ),
+        ],
+      );
+
+  /// Speichert [neu] und ersetzt die Werte des Stils ganz (wie bei den
+  /// Standards).
+  Future<void> stilSetzen(BenannterStil neu) => db.transaction(() async {
+    final alt = await (db.select(
+      db.stile,
+    )..where((t) => t.id.equals(neu.id))).getSingleOrNull();
+    await sync.setzen(Kodierung.stil, neu.id, {
+      ...neu.felder,
+      for (final k in alt?.stil.keys ?? const <String>[])
+        if (!neu.stil.containsKey(k)) 's.$k': null,
+    });
+  });
+
+  /// Stil in den Papierkorb (Elemente behalten ihr Aussehen).
+  Future<void> stilLoeschen(String id) => sync.setzen(Kodierung.stil, id, {
+    'geloeschtAm': DateTime.now().toIso8601String(),
+  });
+
   /// Alle Aufgaben aller Projekte (ohne Papierkorb), für „Heute“.
   Stream<List<Aufgabe>> alleAufgaben() =>
       (db.select(db.aufgaben)

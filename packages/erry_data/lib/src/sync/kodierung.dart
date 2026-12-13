@@ -14,6 +14,7 @@ abstract final class Kodierung {
   static const element = 'element';
   static const standard = 'standard';
   static const eingang = EingangEintrag.tabelle;
+  static const stil = BenannterStil.tabelle;
 
   static const tabellen = [
     bereich,
@@ -25,6 +26,7 @@ abstract final class Kodierung {
     element,
     standard,
     eingang,
+    stil,
   ];
 
   static String? _datum(DateTime? d) => d?.toIso8601String();
@@ -97,6 +99,7 @@ abstract final class Kodierung {
     regel: ['projektId'],
     termin: ['titel', 'start', 'ende'],
     standard: ['art'],
+    stil: ['name'],
   };
 
   /// Unbekannte Tabellen (von einer neueren App) bleiben unsichtbar.
