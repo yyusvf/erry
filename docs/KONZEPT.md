@@ -1,7 +1,7 @@
 # Erry – Konzept
 
-**Stand:** 30. November 2026
-**Status:** Phase 0 abgeschlossen, Flutter ist entschieden. Phase 1 umgesetzt, Alltagstest läuft (PHASE-1.md). Phase 2 begonnen (PHASE-2.md).
+**Stand:** 13. Dezember 2026
+**Status:** Phasen 0 bis 3 umgesetzt (PHASE-0.md bis PHASE-3.md). Phase 4 „Board v2“ ist am Mac gebaut (PHASE-4.md): Einrasten, Gruppen, Rahmen, Export, Ebenen, benannte Stile, Verbinder, Freihand. Offen sind Windows-Test, Alltagstest und eine echte gedruckte Abgabe.
 
 Dieses Dokument ist die verbindliche Grundlage für Erry. Ändert sich eine Entscheidung, wird sie hier geändert und im Entscheidungsprotokoll (Abschnitt 14) vermerkt, nicht nur im Chat.
 

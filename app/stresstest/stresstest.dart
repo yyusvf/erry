@@ -10,6 +10,7 @@ import 'package:erry_board/erry_board.dart';
 import 'package:erry_core/erry_core.dart';
 import 'package:erry_data/erry_data.dart';
 import 'package:erry_ui/erry_ui.dart';
+import 'package:erry/board/export.dart';
 import 'package:erry/dienste.dart';
 import 'package:erry/main.dart';
 import 'package:erry/navigation.dart';
@@ -48,6 +49,7 @@ Future<void> main() async {
     dateiOrdner: Directory('${basis.path}/dateien'),
   );
   final (projekt, seite) = await _boardAnlegen(daten, quellen);
+  _dateiLesen = daten.dateiLesen;
   final dienste = Dienste.messung(daten);
   final nav = Navigation(dienste);
   runApp(ErryApp(dienste: dienste, navigation: nav));
@@ -72,8 +74,10 @@ Future<void> main() async {
 }
 
 /// 1000 Elemente: 300 Fotos, 80 Planseiten, dazu Notizen, Texte, Formen;
-/// seit PHASE-3.md, Schritt 6 zusätzlich 100 Link- und 100 Datei-Karten.
-const _anzahl = 1200;
+/// seit PHASE-3.md, Schritt 6 zusätzlich 100 Link- und 100 Datei-Karten;
+/// seit PHASE-4.md, Schritt 9 Rahmen, Gruppen, Ebenen, 300 Freihand-Striche
+/// und 100 Verbinder. Ebenen zählen nicht (die Szene nimmt sie heraus).
+var _anzahl = 0;
 
 Future<(String, String)> _boardAnlegen(
   ErryDaten daten,
@@ -213,11 +217,166 @@ Future<(String, String)> _boardAnlegen(
       ),
     );
   }
+  _phase4(elemente, s.id, zelle, i, neu);
+  _anzahl = elemente.where((e) => !e.istEbene).length;
   await daten.boardAnwenden(
     BoardOperation.anlegen(elemente, jetzt: DateTime.now()),
   );
   return (p.id, s.id);
 }
+
+/// Phase 4 (PHASE-4.md, Schritt 9): drei Ebenen (eine halb deckend, also
+/// mit eigener Zeichenschicht), ein A0-Rahmen über Fotos und Planseiten,
+/// neun A1-Rahmen, 50 Gruppen aus je zwei Notizen, 300 Freihand-Striche
+/// und 100 Verbinder zwischen Notizen (die Hälfte rechtwinklig).
+void _phase4(
+  List<BoardElement> elemente,
+  String seite,
+  Offset Function(int) zelle,
+  int i,
+  BoardElement Function(
+    ElementArt art,
+    Offset ort,
+    Size groesse, {
+    String inhalt,
+    String? datei,
+    Map<String, Object?> stil,
+  })
+  neu,
+) {
+  BoardElement mit(BoardElement e, Map<String, Object?> f) =>
+      BoardElement.ausFeldern(e.id, {...e.felder, ...f});
+
+  // Ebenen über der Grundebene.
+  final ebenen = [
+    neu(ElementArt.ebene, Offset.zero, Size.zero, inhalt: 'Notizen'),
+    neu(
+      ElementArt.ebene,
+      Offset.zero,
+      Size.zero,
+      inhalt: 'Skizzen',
+      stil: {ElementStil.deckkraft: 0.8},
+    ),
+    neu(ElementArt.ebene, Offset.zero, Size.zero, inhalt: 'Verbinder'),
+  ];
+  elemente.addAll(ebenen);
+  for (var k = 0; k < elemente.length; k++) {
+    if (elemente[k].art == ElementArt.notiz) {
+      elemente[k] = mit(elemente[k], {'ebene': ebenen[0].id});
+    }
+  }
+
+  // Rahmen unter allem: A0 quer über die ersten Zeilen (Fotos), A1 weiter
+  // unten. Alles mit seiner Mitte darin gehört dazu.
+  var unten = elemente
+      .map((e) => e.reihenfolge)
+      .reduce((a, b) => a.compareTo(b) < 0 ? a : b);
+  final rahmen = <BoardElement>[];
+  void rahmenUm(Rect r, String name) {
+    unten = zwischen(null, unten);
+    rahmen.add(
+      BoardElement(
+        id: neueId(),
+        seiteId: seite,
+        art: ElementArt.rahmen,
+        x: r.left,
+        y: r.top,
+        breite: r.width,
+        hoehe: r.height,
+        reihenfolge: unten,
+        inhalt: name,
+      ),
+    );
+  }
+
+  final a0 = ErryBoard.papierFormate['A0']!;
+  final a1 = ErryBoard.papierFormate['A1']!;
+  rahmenUm(Offset.zero & Size(a0.height, a0.width), 'Plakat A0');
+  for (var r = 0; r < 9; r++) {
+    rahmenUm(
+      Offset(r * (a1.height + 200), 8 * 440.0) & Size(a1.height, a1.width),
+      'Blatt ${r + 1}',
+    );
+  }
+  for (var k = 0; k < elemente.length; k++) {
+    final m = elemente[k].umriss.center;
+    for (final r in rahmen) {
+      if (r.rechteck.contains(m) && !elemente[k].istEbene) {
+        elemente[k] = mit(elemente[k], {'eltern': r.id});
+        break;
+      }
+    }
+  }
+  elemente.addAll(rahmen);
+
+  // Gruppen aus je zwei freien Notizen.
+  final notizen = [
+    for (final (k, e) in elemente.indexed)
+      if (e.art == ElementArt.notiz && e.eltern == null) k,
+  ];
+  for (var g = 0; g + 1 < notizen.length && g < 100; g += 2) {
+    final gruppe = neu(ElementArt.gruppe, Offset.zero, Size.zero);
+    elemente.add(mit(gruppe, {'ebene': ebenen[0].id}));
+    for (final k in [notizen[g], notizen[g + 1]]) {
+      elemente[k] = mit(elemente[k], {'eltern': gruppe.id});
+    }
+  }
+
+  // 300 Freihand-Striche in eigenen Zeilen unter dem Rest.
+  final z = math.Random(11);
+  final start = (i ~/ 30 + 1) * 30;
+  for (var f = 0; f < 300; f++) {
+    final o = zelle(start + f);
+    final welt = [
+      for (var p = 0; p < 80; p++)
+        o +
+            Offset(
+              p * 4.0,
+              120 + 80 * math.sin(p / 7 + f) + z.nextDouble() * 6,
+            ),
+    ];
+    final (r, werte) = Freihand.aus(welt, ErryBoard.stiftGlaettung);
+    elemente.add(
+      mit(neu(ElementArt.freihand, r.topLeft, r.size), {
+        's.${ElementStil.punkte}': werte,
+        's.${ElementStil.rahmenStaerke}': 2 + z.nextInt(6).toDouble(),
+        'ebene': ebenen[1].id,
+      }),
+    );
+  }
+
+  // 100 Verbinder von Notiz zu Notiz.
+  final ziele = [
+    for (final e in elemente)
+      if (e.art == ElementArt.notiz) e,
+  ];
+  for (var v = 0; v < 100 && v + 1 < ziele.length; v++) {
+    final a = ziele[v];
+    final b = ziele[v + 1];
+    elemente.add(
+      mit(
+        neu(
+          ElementArt.form,
+          a.umriss.center,
+          Size(
+            b.umriss.center.dx - a.umriss.center.dx,
+            b.umriss.center.dy - a.umriss.center.dy,
+          ),
+          inhalt: 'linie',
+        ),
+        {
+          's.${ElementStil.von}': a.id,
+          's.${ElementStil.bis}': b.id,
+          's.${ElementStil.ende}': 'pfeil',
+          if (v.isOdd) 's.${ElementStil.verlauf}': 'winkel',
+          'ebene': ebenen[2].id,
+        },
+      ),
+    );
+  }
+}
+
+Future<Uint8List?> Function(String)? _dateiLesen;
 
 Future<void> _bilder(int n) async {
   for (var i = 0; i < n; i++) {
@@ -343,6 +502,27 @@ Future<Map<String, Object?>> _messen(
   }
   final pdfScharf = pdfUhr.elapsedMilliseconds;
 
+  // PDF-Export des A0-Rahmens (PHASE-4.md, 9): Zeit, Größe, Speicher.
+  final szene = a.widget.szene;
+  final plakat = szene.elemente.firstWhere(
+    (e) => e.istRahmen && e.inhalt == 'Plakat A0',
+  );
+  final export = RahmenExport(
+    bilder: a.widget.bilder!,
+    pdfs: pdfs,
+    vorschauen: a.widget.vorschauen!,
+    dateiLesen: _dateiLesen!,
+  );
+  final rssVorher = ProcessInfo.currentRss;
+  final exportUhr = Stopwatch()..start();
+  final bytes = await export.pdf(szene, [plakat]);
+  final exportMs = exportUhr.elapsedMilliseconds;
+  final teile = RahmenExport.inhalt(szene, plakat).length;
+  stdout.writeln(
+    'Export A0: $teile Teile, $exportMs ms, '
+    '${(bytes.length / (1 << 20)).toStringAsFixed(1)} MB',
+  );
+
   return {
     'datum': DateTime.now().toIso8601String(),
     'bildschirmHz': hz,
@@ -352,6 +532,12 @@ Future<Map<String, Object?>> _messen(
     'verschieben': verschieben,
     'zoomen': zoomen,
     'pdfScharfMs': pdfScharf,
+    'exportA0': {
+      'teile': teile,
+      'ms': exportMs,
+      'groesseMB': (bytes.length / (1 << 20)).toStringAsFixed(1),
+      'speicherDazuMB': ((ProcessInfo.maxRss - rssVorher) / (1 << 20)).round(),
+    },
     'speicherMB': (ProcessInfo.currentRss / (1 << 20)).round(),
     'speicherHoechstMB': (ProcessInfo.maxRss / (1 << 20)).round(),
     'bilderBelegtMB': (a.widget.bilder!.belegt / (1 << 20)).round(),
