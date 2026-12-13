@@ -1,0 +1,178 @@
+# Erry – Plan für Phase 4: Board v2
+
+**Stand:** 13.12.2026
+**Status:** Freigegeben am 13.12.2026
+**Grundlage:** [KONZEPT.md](KONZEPT.md) (Abschnitte 5, 6 und 11), [STIL.md](STIL.md)
+
+## Ziel
+
+Das Board wird vom Sammel- zum Arbeitswerkzeug: Plakate und Abgaben direkt in Erry layouten und als druckfertiges PDF ausgeben, sauber ausrichten, Varianten auf Ebenen ein- und ausblenden, Skizzen und Pfeile ergänzen. Am Ende gestaltest du eine echte Uni-Abgabe (z. B. ein A1-Plakat) komplett in Erry und druckst sie.
+
+**Drin:**
+- **Hilfslinien und Einrasten:** Elemente rasten beim Ziehen an Kanten und Mitten anderer Elemente ein, Abstände werden angezeigt; Ausrichten und gleichmäßig Verteilen
+- **Rahmen in Papierformaten** (A4 bis A0, hoch und quer) und **Export** als PDF in Druckqualität sowie PNG/JPG
+- **Gruppen** (⌘G): mehrere Elemente als eins bewegen
+- **Ebenen pro Board:** benannt, sichtbar, gesperrt, eigene Deckkraft
+- **Benannte Stile** wie „Überschrift“ oder „Beschriftung“
+- **Pfeile und Verbinder:** Linien mit Pfeilspitzen; Verbinder hängen an zwei Elementen und wandern mit
+- **Freihand:** Stift-Werkzeug für Skizzen mit Maus oder Trackpad
+
+**Bewusst noch nicht drin:** Maßstab einstellen und messen (Phase 5), iPad und Pencil (KONZEPT.md, 14), Bearbeiten dieser neuen Dinge auf dem iPhone (dort nur ansehen), Vektor-Bearbeitung von Freihand-Strichen (nur löschen, verschieben, Farbe und Stärke).
+
+## So sieht es aus
+
+**Einrasten beim Ziehen** (rote Hilfslinien, nur solange du ziehst):
+
+```
+        ┊
+  ┌─────┊─────┐      ┌───────────┐
+  │  A  ┊     │      │     B     │
+  └─────┊─────┘      └───────────┘
+        ┊   ◂── 24 ──▸
+  ┌─────┊─────┐
+  │  C (wird gezogen)│   ← rastet an der Mitte von A ein,
+  └─────┊─────┘          Abstand zu B wie zwischen A und B
+```
+
+**Rahmen in Papierformat mit Export:**
+
+```
+  A1 hoch · Plakat Entwerfen 3              ⤓ PDF
+  ┌───────────────────────────────────────────┐
+  │  LOBBY HOTEL                              │
+  │  ┌──────────┐ ┌──────────┐                │
+  │  │  Foto    │ │ Grundriss│  Text …        │
+  │  └──────────┘ └──────────┘                │
+  │                                           │
+  └───────────────────────────────────────────┘
+   Alles, was im Rahmen liegt, gehört zu ihm und wandert mit.
+   Mehrere Rahmen = mehrseitiges PDF (Reihenfolge wie in der Liste).
+```
+
+**Ebenen** (eigener Abschnitt „Ebenen“ im Einstellungs-Panel, solange nichts ausgewählt ist):
+
+```
+  Ebenen                         +
+  ─────────────────────────────────
+  👁 🔒  Grundriss            100 %
+  👁     Möblierung Variante A
+  ◌      Möblierung Variante B      ← ausgeblendet
+  👁     Beschriftung
+```
+
+**Werkzeugpalette** (unten, bekommt Pfeil, Stift und Rahmen):
+
+```
+  ( ↖ │ T  ▢ │ ▭  ◯  ─  → │ ✎ │ ⬚ │ 🖼  ☁ │ 39 % )
+     Auswahl Text Notiz Formen Pfeil Stift Rahmen Bild Drive
+```
+
+## Ablauf
+
+```
+1 Hilfslinien, Einrasten, Ausrichten und Verteilen
+2 Gruppen
+3 Rahmen in Papierformaten
+4 PDF-Export
+5 Ebenen
+6 Benannte Stile
+7 Pfeile und Verbinder
+8 Freihand
+9 Stresstest, Windows, Alltagstest
+```
+
+Die Reihenfolge folgt dem Nutzen für Abgaben: Ausrichten und Rahmen mit Export zuerst, dann Ordnung (Ebenen, Stile), zuletzt neue Zeichen-Werkzeuge. Gruppen kommen vor die Rahmen, weil beide dieselbe Grundlage brauchen („gehört zu“).
+
+### Schritt 1: Hilfslinien, Einrasten, Ausrichten und Verteilen
+
+- Beim Verschieben und Größe-Ändern rasten Kanten und Mitten an sichtbaren Nachbarn ein (Abstand ein paar Punkte auf dem Bildschirm, unabhängig vom Zoom). Hilfslinien in einer Signalfarbe, nur während des Ziehens.
+- Gleiche Abstände: Liegt ein Element zwischen zweien, rastet es bei gleichem Abstand ein; Abstands-Chips zeigen die Zahl.
+- ⌘ gedrückt halten schaltet das Einrasten beim Ziehen kurz aus.
+- Ausrichten (links, Mitte, rechts, oben, Mitte, unten) und gleichmäßig verteilen (waagrecht, senkrecht) im Einstellungs-Panel und im Kontextmenü, ab zwei ausgewählten Elementen.
+
+**Fertig, wenn:** du ein Raster aus sechs Bildern ohne Zahlen eintippen sauber ausgerichtet hast.
+
+### Schritt 2: Gruppen
+
+- ⌘G gruppiert die Auswahl, ⇧⌘G löst die Gruppe. Klick wählt die ganze Gruppe, Doppelklick geht hinein und wählt ein einzelnes Element.
+- Gruppen lassen sich verschieben, skalieren, drehen und sperren wie ein Element.
+- Technisch: ein unsichtbares Element „Gruppe“ und das Feld „gehört zu“ an jedem Element (KONZEPT.md, 5). Schema-Änderung mit geprüfter Migration.
+
+**Fertig, wenn:** du eine beschriftete Bildreihe als Gruppe verschiebst und wieder auflöst, auch mit ⌘Z.
+
+### Schritt 3: Rahmen in Papierformaten
+
+- Werkzeug „Rahmen“: Aufziehen oder Format wählen (A4, A3, A2, A1, A0, hoch oder quer, dazu „frei“). Weiße Fläche mit Namen darüber.
+- Was du in einen Rahmen legst, gehört zu ihm: Es wandert mit und wird an seinen Kanten abgeschnitten. Herausziehen löst es wieder.
+- Im Einstellungs-Panel: Format, Ausrichtung, Hintergrundfarbe, Name.
+- Bei großen Formaten ist der Rahmen in Board-Punkten so groß wie das Papier in Druckpunkten (A1 = 1684 × 2384), damit Schriftgrößen im Druck stimmen.
+
+**Fertig, wenn:** ein A1-Plakat mit Bildern, Text und einem PDF-Plan im Rahmen liegt und mitwandert.
+
+### Schritt 4: PDF-Export
+
+- Rechtsklick auf einen Rahmen oder Knopf „PDF“ über dem Rahmen: Export dieses Rahmens. Im Menü „Ablage“: alle Rahmen des Boards als ein mehrseitiges PDF.
+- **Text und Formen als Vektoren** (scharf in jeder Größe, durchsuchbar), **Bilder in Originalauflösung** eingebettet, **PDF-Pläne** in hoher Auflösung gerastert (300 dpi). Schriften werden eingebettet.
+- Außerdem **PNG oder JPG** pro Rahmen (Auflösung wählbar, z. B. für Präsentationen oder Instagram).
+- Speichern über den normalen Sichern-Dialog; danach „Im Finder zeigen“.
+- Dafür kommt das Paket `pdf` (frei, Apache-Lizenz) dazu. Es schreibt PDFs in reinem Dart, also gleich auf Mac und Windows.
+
+**Fertig, wenn:** dein A1-Plakat als PDF in Vorschau/Acrobat genauso aussieht wie in Erry und der Copyshop es drucken kann.
+
+### Schritt 5: Ebenen
+
+- Jedes Board hat mindestens eine Ebene. Neue Elemente landen in der gerade gewählten Ebene.
+- Ebenen-Liste im Einstellungs-Panel (wenn nichts ausgewählt ist): umbenennen, per Ziehen umsortieren, ein-/ausblenden, sperren, Deckkraft.
+- Bei einer Auswahl zeigt der Abschnitt „Ebene“ im Panel, wo sie liegt, und verschiebt sie in eine andere Ebene.
+- Gesperrte Ebenen lassen sich nicht anklicken (gut für einen Grundriss als Unterlage). Ausgeblendete Ebenen fehlen auch im PDF-Export.
+- Schema-Änderung: Tabelle „Ebenen“, Feld „Ebene“ am Element, synchronisiert wie alles andere.
+
+**Fertig, wenn:** du zwei Möblierungsvarianten über einem gesperrten Grundriss umschaltest.
+
+### Schritt 6: Benannte Stile
+
+- „Als Stil speichern …“ im Einstellungs-Panel nimmt die Werte des gewählten Elements (z. B. Schrift, Größe, Farbe) unter einem Namen auf.
+- Stil-Auswahl oben im Panel; ein geänderter Stil ändert alle Elemente, die ihn nutzen. Einzelne Werte lassen sich weiter abweichend setzen (sichtbar markiert, „auf Stil zurücksetzen“).
+- Stile gelten pro Projekt oder für die ganze App, wie die Board-Standards.
+
+**Fertig, wenn:** du die Größe aller Bildunterschriften eines Plakats mit einer Änderung anpasst.
+
+### Schritt 7: Pfeile und Verbinder
+
+- Linien bekommen Enden: keins, Pfeil, Punkt, Strich (je Ende einstellbar). Werkzeug „Pfeil“ legt direkt eine Linie mit Pfeilspitze an.
+- **Verbinder:** Ziehst du ein Linienende auf ein Element, hängt es dort an (Kante oder Mitte) und wandert mit, wenn du das Element verschiebst. Gerade oder rechtwinklig geknickt.
+
+**Fertig, wenn:** ein kleines Ablauf-Diagramm beim Umsortieren der Kästen zusammenhängt.
+
+### Schritt 8: Freihand
+
+- Werkzeug „Stift“: zeichnen mit Maus oder Trackpad, Striche werden geglättet. Farbe, Stärke, Deckkraft (für Textmarker-Effekt).
+- Ein Strich ist ein Element: auswählen, verschieben, skalieren, löschen.
+- Radierer: Klick auf einen Strich löscht ihn ganz (kein Teil-Radieren).
+
+**Fertig, wenn:** du einen Grundriss-Ausschnitt mit Skizzen und Markierungen kommentiert hast.
+
+### Schritt 9: Stresstest, Windows, Alltagstest
+
+- Stress-Board um Rahmen, Ebenen, Gruppen, 300 Freihand-Striche und 100 Verbinder erweitern; die Grenzen aus Phase 0 müssen halten.
+- PDF-Export des Stress-Boards (A0) mit Zeit- und Speicher-Messung.
+- Windows-Build über GitHub, alle Schritte am PC.
+
+**Fertig, wenn:** du eine echte Abgabe in Erry gestaltet, exportiert und gedruckt hast.
+
+## Was du in Phase 4 tun musst
+
+- Für Schritt 4 eine echte Abgabe oder ein Plakat als Testfall, idealerweise einmal wirklich drucken
+- Nebenher: die offenen Tests aus Phase 3 und der Feedback-Runde 1 (PHASE-3.md)
+
+## Entschieden (13.12.2026)
+
+1. **Reihenfolge** wie oben: Ausrichten → Gruppen → Rahmen → PDF-Export → Ebenen → Stile → Pfeile → Freihand.
+2. **Ebenen-Liste** im Einstellungs-Panel, solange nichts ausgewählt ist.
+3. **Rahmen schneiden ab**, was über den Rand ragt (wie Freeform und Figma).
+4. **Export** als PDF und zusätzlich als PNG/JPG (pro Rahmen ein Bild).
+
+## Ergebnisse
+
+| Schritt | Ergebnis | Datum |
+|---|---|---|
