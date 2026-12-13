@@ -30,7 +30,9 @@ List<(Griff, Offset)> griffeAufBild(List<BoardElement> elemente, Kamera k) {
     final richtung = Offset(math.sin(e.drehung), -math.cos(e.drehung));
     return [
       for (final g in Griff.values.take(8)) (g, k.weltZuBild(griffPunkt(e, g))),
-      (Griff.drehen, oben + richtung * ErryBoard.drehgriffAbstand),
+      // Rahmen sind Papier und drehen sich nicht.
+      if (!e.istRahmen)
+        (Griff.drehen, oben + richtung * ErryBoard.drehgriffAbstand),
     ];
   }
   final u = umrissVon(elemente)!;

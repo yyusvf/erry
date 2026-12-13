@@ -111,8 +111,18 @@ class BoardMaler extends CustomPainter {
       ..save()
       ..translate(kamera.pan.dx, kamera.pan.dy)
       ..scale(z);
+    final rahmen = <BoardElement>[];
     for (final e in sichtbar) {
       if (e.istGruppe) continue;
+      if (e.istRahmen) rahmen.add(e);
+      // Inhalt eines Rahmens wird an seinen Kanten abgeschnitten.
+      final r = szene.rahmenVon(e.id);
+      final schnitt = r == null ? null : szene.element(r)?.rechteck;
+      if (schnitt != null) {
+        canvas
+          ..save()
+          ..clipRect(schnitt);
+      }
       if (e.drehung != 0) {
         final m = e.mitte;
         canvas
@@ -123,8 +133,38 @@ class BoardMaler extends CustomPainter {
       }
       _element(canvas, e, z, welt);
       if (e.drehung != 0) canvas.restore();
+      if (schnitt != null) canvas.restore();
     }
     canvas.restore();
+    // Namen der Rahmen in fester Bildschirmgröße darüber.
+    for (final r in rahmen) {
+      _rahmenName(canvas, r);
+    }
+  }
+
+  /// Name über dem Rahmen (STIL.md, 9): Beschriftung in `text-2`, so breit
+  /// wie der Rahmen, sonst mit „…“.
+  void _rahmenName(Canvas canvas, BoardElement r) {
+    final links = kamera.weltZuBild(r.rechteck.topLeft);
+    final breite = r.breite * kamera.zoom;
+    if (breite < ErryBoard.rahmenNameAbstand * 4) return;
+    final name = r.inhalt.trim().isNotEmpty
+        ? r.inhalt.trim()
+        : (r.papierFormat ?? 'Rahmen');
+    final tp = TextPainter(
+      text: TextSpan(
+        text: name,
+        style: ErryText.beschriftung.copyWith(color: farben.text2),
+      ),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+      ellipsis: '…',
+    )..layout(maxWidth: breite);
+    tp.paint(
+      canvas,
+      links - Offset(0, tp.height + ErryBoard.rahmenNameAbstand),
+    );
+    tp.dispose();
   }
 
   /// Punkt-Raster (STIL.md, 9): feste Punktgröße, ausgedünnt beim
@@ -201,6 +241,17 @@ class BoardMaler extends CustomPainter {
         _link(c, e, z, umriss);
       case ElementArt.form || ElementArt.gruppe:
         break;
+      case ElementArt.rahmen:
+        // Haarlinie, damit das weiße Blatt sich vom Board abhebt.
+        if (rahmen <= 0) {
+          c.drawRect(
+            e.rechteck,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1 / z
+              ..color = farben.linie,
+          );
+        }
     }
 
     if (rahmen > 0) {

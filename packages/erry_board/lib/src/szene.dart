@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:erry_core/erry_core.dart';
+import 'package:erry_ui/erry_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
@@ -17,6 +18,23 @@ extension ElementGeometrie on BoardElement {
 
   /// Unsichtbare Gruppe: hält ihre Elemente zusammen (PHASE-4.md, 2).
   bool get istGruppe => art == ElementArt.gruppe;
+
+  /// Rahmen in Papierformat (PHASE-4.md, 3).
+  bool get istRahmen => art == ElementArt.rahmen;
+
+  /// Papierformat aus der Größe („A4“ … „A0“), sonst null (frei).
+  String? get papierFormat {
+    for (final MapEntry(:key, :value) in ErryBoard.papierFormate.entries) {
+      final b = breite.abs();
+      final h = hoehe.abs();
+      bool gleich(double a, double b) => (a - b).abs() < 0.5;
+      if ((gleich(b, value.width) && gleich(h, value.height)) ||
+          (gleich(b, value.height) && gleich(h, value.width))) {
+        return key;
+      }
+    }
+    return null;
+  }
 
   /// Umriss, der auch das gedrehte Element umschließt.
   Rect get umriss {
@@ -69,6 +87,9 @@ class Szene with ChangeNotifier {
 
   /// Elemente je Gruppe (über das Feld „gehört zu“).
   final Map<String, List<String>> _kinder = {};
+
+  /// Rahmen, in dem ein Element (auch über Gruppen) liegt.
+  final Map<String, String> _imRahmen = {};
   List<BoardElement> _reihe = const [];
 
   /// Stand aus der Datenbank.
@@ -123,6 +144,7 @@ class Szene with ChangeNotifier {
       if (g != null) (_kinder[g] ??= []).add(e.id);
     }
     if (_kinder.isNotEmpty) liste = _gruppenUmriss(liste);
+    liste = _rahmenOrdnen(liste);
     final neu = {for (final e in liste) e.id: e};
     for (final id in _elemente.keys.toList()) {
       if (!neu.containsKey(id)) {
@@ -176,6 +198,54 @@ class Szene with ChangeNotifier {
     return [for (final e in liste) e.istGruppe ? messen(e, {}) : e];
   }
 
+  /// Rahmen zuerst, ihr Inhalt direkt darüber (sonst läge ein Teil mit
+  /// älterem Schlüssel unter seinem Rahmen und wäre nicht zu sehen und
+  /// nicht zu treffen).
+  List<BoardElement> _rahmenOrdnen(List<BoardElement> liste) {
+    _imRahmen.clear();
+    final nachId = {for (final e in liste) e.id: e};
+    for (final e in liste) {
+      var g = e.eltern;
+      final gesehen = <String>{};
+      while (g != null && gesehen.add(g)) {
+        final eltern = nachId[g];
+        if (eltern == null) break;
+        if (eltern.istRahmen) {
+          _imRahmen[e.id] = g;
+          break;
+        }
+        g = eltern.eltern;
+      }
+    }
+    if (_imRahmen.isEmpty) return liste;
+    final inhalt = <String, List<BoardElement>>{};
+    for (final e in liste) {
+      if (_imRahmen[e.id] case final r?) (inhalt[r] ??= []).add(e);
+    }
+    return [
+      for (final e in liste)
+        if (!_imRahmen.containsKey(e.id)) ...[e, ...?inhalt[e.id]],
+    ];
+  }
+
+  /// Rahmen, in dem [id] liegt (auch in einer Gruppe darin), oder null.
+  String? rahmenVon(String id) => _imRahmen[id];
+
+  /// Oberster Rahmen unter dem Board-Punkt [p], ohne [ohne].
+  BoardElement? rahmenAm(Offset p, {Set<String> ohne = const {}}) {
+    BoardElement? bester;
+    var rang = -1;
+    for (final id in _index.suchen(Rect.fromCircle(center: p, radius: 1))) {
+      final e = _elemente[id]!;
+      if (!e.istRahmen || ohne.contains(id)) continue;
+      if (_rang[id]! > rang && e.rechteck.contains(p)) {
+        bester = e;
+        rang = _rang[id]!;
+      }
+    }
+    return bester;
+  }
+
   /// Direkte Elemente einer Gruppe.
   List<String> kinderVon(String id) => _kinder[id] ?? const [];
 
@@ -193,6 +263,21 @@ class Szene with ChangeNotifier {
     return alle;
   }
 
+  /// [ids], Gruppen darin aufgelöst in ihre Teile (Rahmen bleiben ganz).
+  /// [mitGruppen]: die Gruppen selbst auch.
+  Set<String> teile(Iterable<String> ids, {bool mitGruppen = false}) {
+    final alle = <String>{};
+    void dazu(String id) {
+      final e = _elemente[id];
+      if (e == null || alle.contains(id)) return;
+      if (!e.istGruppe || mitGruppen) alle.add(id);
+      if (e.istGruppe) kinderVon(id).forEach(dazu);
+    }
+
+    ids.forEach(dazu);
+    return alle;
+  }
+
   /// Was ein Klick auf [id] auswählt: die äußerste Gruppe darüber, oder
   /// innerhalb der betretenen Gruppe [innen] deren direktes Element.
   String waehlbar(String id, {String? innen}) {
@@ -200,7 +285,10 @@ class Szene with ChangeNotifier {
     final gesehen = <String>{};
     while (gesehen.add(aktuell)) {
       final g = _elemente[aktuell]?.eltern;
-      if (g == null || g == innen || _elemente[g] == null) break;
+      // Nur Gruppen fassen zusammen; Rahmen-Inhalt bleibt einzeln wählbar.
+      if (g == null || g == innen || !(_elemente[g]?.istGruppe ?? false)) {
+        break;
+      }
       aktuell = g;
     }
     return aktuell;
@@ -267,8 +355,16 @@ class Szene with ChangeNotifier {
       a.bottom >= b.bottom;
 
   /// Oberster und unterster Reihenfolge-Schlüssel.
-  String? get obersterSchluessel => _reihe.lastOrNull?.reihenfolge;
-  String? get untersterSchluessel => _reihe.firstOrNull?.reihenfolge;
+  String? get obersterSchluessel => _reihe.isEmpty
+      ? null
+      : _reihe
+            .map((e) => e.reihenfolge)
+            .reduce((a, b) => a.compareTo(b) >= 0 ? a : b);
+  String? get untersterSchluessel => _reihe.isEmpty
+      ? null
+      : _reihe
+            .map((e) => e.reihenfolge)
+            .reduce((a, b) => a.compareTo(b) <= 0 ? a : b);
 
   /// Umriss aller Elemente (für „Alles zeigen“), oder null.
   Rect? get gesamt {

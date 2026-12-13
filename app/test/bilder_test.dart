@@ -269,6 +269,25 @@ void main() {
     await t.sendKeyUpEvent(LogicalKeyboardKey.shift);
     await t.sendKeyUpEvent(LogicalKeyboardKey.meta);
     await warten(t);
+
+    // Rahmen um die Notizen aufziehen (PHASE-4.md, 3).
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.sendKeyEvent(LogicalKeyboardKey.keyF);
+    await warten(t);
+    final von = t.getTopLeft(ansicht) + kam.weltZuBild(const Offset(280, 420));
+    final rahmenZug = await t.startGesture(von, kind: PointerDeviceKind.mouse);
+    for (var i = 1; i <= 8; i++) {
+      await rahmenZug.moveTo(von + Offset(40.0 * i, 30.0 * i));
+      await t.pump();
+    }
+    await rahmenZug.up();
+    await warten(t);
+    await warten(t);
+    await bild(t, k, 'board_rahmen');
+    await t.sendKeyDownEvent(LogicalKeyboardKey.meta);
+    await t.sendKeyEvent(LogicalKeyboardKey.keyZ);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.meta);
+    await warten(t);
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await warten(t);
 

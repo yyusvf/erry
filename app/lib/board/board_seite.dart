@@ -307,6 +307,19 @@ class _BoardSeiteState extends State<BoardSeite> {
     final w = _werkzeug;
     final art = w.art;
     if (art == null) return;
+    if (art == ElementArt.rahmen) {
+      // Rahmen: unter allem anderen, nimmt auf, was schon darin liegt.
+      final (op, id) = BoardBefehle.rahmenAnlegen(
+        _szene,
+        r,
+        seiteId: widget.seiteId,
+        stil: await _daten.standardStil(art, widget.projektId),
+      );
+      setState(() => _werkzeug = Werkzeug.auswahl);
+      await _ausfuehren(op);
+      _auswahl.setzen({id});
+      return;
+    }
     final e = BoardElement(
       id: neueId(),
       seiteId: widget.seiteId,
@@ -326,7 +339,12 @@ class _BoardSeiteState extends State<BoardSeite> {
         _bearbeitenSobaldDa = e.id;
       }
     });
-    await _ausfuehren(BoardOperation.anlegen([e], jetzt: DateTime.now()));
+    await _ausfuehren(
+      BoardOperation.anlegen(
+        BoardBefehle.rahmenZuordnen(_szene, [e]),
+        jetzt: DateTime.now(),
+      ),
+    );
     _auswahl.setzen({e.id});
   }
 
@@ -541,7 +559,7 @@ class _BoardSeiteState extends State<BoardSeite> {
     final nurLinks = neu.every((e) => e.art == ElementArt.link);
     final jetzt = DateTime.now();
     final anlegen = BoardOperation.anlegen(
-      neu,
+      BoardBefehle.rahmenZuordnen(_szene, neu),
       jetzt: jetzt,
       name: nurBilder
           ? (neu.length == 1 ? 'Bild hinzufügen' : 'Bilder hinzufügen')
@@ -1018,16 +1036,16 @@ class _BoardSeiteState extends State<BoardSeite> {
 
   /// Die ausgewählten Elemente; bei Gruppen ihr sichtbarer Inhalt.
   List<BoardElement> get _ausgewaehlt {
-    final ids = _szene.mitKindern(_auswahl.ids);
+    final ids = _szene.teile(_auswahl.ids);
     return [
       for (final e in _szene.elemente)
-        if (ids.contains(e.id) && !e.istGruppe) e,
+        if (ids.contains(e.id)) e,
     ];
   }
 
   /// Auswahl mit den Gruppen selbst (zum Sperren).
   List<BoardElement> get _mitGruppen {
-    final ids = _szene.mitKindern(_auswahl.ids);
+    final ids = _szene.teile(_auswahl.ids, mitGruppen: true);
     return [
       for (final e in _szene.elemente)
         if (ids.contains(e.id)) e,
@@ -1221,6 +1239,8 @@ class _BoardSeiteState extends State<BoardSeite> {
                 werkzeug(Werkzeug.ellipse),
             const SingleActivator(LogicalKeyboardKey.keyL): () =>
                 werkzeug(Werkzeug.linie),
+            const SingleActivator(LogicalKeyboardKey.keyF): () =>
+                werkzeug(Werkzeug.rahmen),
             const SingleActivator(LogicalKeyboardKey.keyB): () =>
                 unawaited(_bildAuswaehlen()),
           },
@@ -1330,6 +1350,7 @@ class _Palette extends StatelessWidget {
       (Werkzeug.ellipse, LucideIcons300.circle, 'Ellipse', 'O'),
       (Werkzeug.linie, LucideIcons300.minus, 'Linie', 'L'),
     ],
+    [(Werkzeug.rahmen, LucideIcons300.frame, 'Rahmen', 'F')],
   ];
 
   Widget _knopf(

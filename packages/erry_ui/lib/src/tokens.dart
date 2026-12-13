@@ -205,6 +205,18 @@ abstract final class ErryBoard {
   /// Abstands-Chip beim Einrasten: Innenabstand und Abstand zur Linie.
   static const double massChipInnen = 4;
 
+  /// Rahmen in Papierformaten (STIL.md, 9): Fläche, Name darüber
+  /// (Abstand auf dem Bildschirm), Formate in Druckpunkten (hoch).
+  static const Color rahmenFlaeche = Color(0xFFFFFFFF);
+  static const double rahmenNameAbstand = 6;
+  static const Map<String, Size> papierFormate = {
+    'A4': Size(595, 842),
+    'A3': Size(842, 1191),
+    'A2': Size(1191, 1684),
+    'A1': Size(1684, 2384),
+    'A0': Size(2384, 3370),
+  };
+
   /// Rand bei „Alles zeigen“.
   static const double einpassenRand = 48;
 

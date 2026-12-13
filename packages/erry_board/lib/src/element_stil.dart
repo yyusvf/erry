@@ -81,11 +81,13 @@ abstract final class ElementStil {
       e.art == ElementArt.form && e.inhalt == 'linie';
 
   static bool hatFuellung(BoardElement e) =>
-      hatText(e) || (e.art == ElementArt.form && !istLinie(e));
+      hatText(e) ||
+      e.art == ElementArt.rahmen ||
+      (e.art == ElementArt.form && !istLinie(e));
 
   static bool hatEcken(BoardElement e) => switch (e.art) {
     ElementArt.form => e.inhalt != 'ellipse' && e.inhalt != 'linie',
-    ElementArt.pdf => false,
+    ElementArt.pdf || ElementArt.rahmen || ElementArt.gruppe => false,
     _ => true,
   };
 
@@ -142,7 +144,11 @@ abstract final class ElementStil {
     final w = e.stil[fuellung];
     if (w == keine) return null;
     if (w is String && w.startsWith('#')) return farbe(w);
-    return e.art == ElementArt.notiz ? ErryBoard.notizFarben.first : null;
+    return switch (e.art) {
+      ElementArt.notiz => ErryBoard.notizFarben.first,
+      ElementArt.rahmen => ErryBoard.rahmenFlaeche,
+      _ => null,
+    };
   }
 
   static double rahmenStaerkeVon(BoardElement e) =>

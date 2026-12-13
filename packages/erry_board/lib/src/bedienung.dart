@@ -108,6 +108,13 @@ class AuswahlBedienung {
     ];
   }
 
+  /// Der einzelne ausgewählte Rahmen, oder null.
+  BoardElement? get _einzelnerRahmen {
+    if (auswahl.ids.length != 1) return null;
+    final e = _start.where((e) => e.id == auswahl.ids.single).firstOrNull;
+    return e != null && e.istRahmen ? e : null;
+  }
+
   /// Die einzelne ausgewählte Gruppe, die gerade bearbeitet wird.
   BoardElement? get _gruppe {
     if (auswahl.ids.length != 1) return null;
@@ -169,7 +176,16 @@ class AuswahlBedienung {
           welt += ein.versatz;
           auswahl.eingerastet = ein;
         }
-        if (_start.length == 1 && !_start.single.istGruppe) {
+        // Ein Rahmen ändert nur sich selbst, sein Inhalt bleibt, wie er ist.
+        final rahmen = _einzelnerRahmen;
+        if (rahmen != null) {
+          szene.vorschau([
+            _mit(
+              rahmen,
+              groesseAendern(rahmen, g, welt, proportional: umschalt),
+            ),
+          ]);
+        } else if (_start.length == 1 && !_start.single.istGruppe) {
           final e = _start.single;
           szene.vorschau([
             _mit(
@@ -229,11 +245,15 @@ class AuswahlBedienung {
       _Modus.drehen => 'Drehen',
       _ => 'Größe ändern',
     };
+    final zuordnung = modus == _Modus.verschieben
+        ? _rahmenZuordnung()
+        : const <String, String?>{};
     final op = BoardOperation.aendern(name, _start, (e) {
       final neu = szene.element(e.id)!.felder;
       return {
         for (final k in ['x', 'y', 'breite', 'hoehe', 'drehung'])
           if (neu[k] != e.felder[k]) k: neu[k],
+        if (zuordnung.containsKey(e.id)) 'eltern': zuordnung[e.id],
       };
     });
     if (op.leer) {
@@ -242,6 +262,25 @@ class AuswahlBedienung {
     }
     szene.vorschauBisZumNaechstenStand();
     return op;
+  }
+
+  /// Nach dem Verschieben: Was mit seiner Mitte in einem Rahmen landet,
+  /// gehört zu ihm; was herausgezogen wurde, nicht mehr (PHASE-4.md, 3).
+  /// Nur für Ausgewähltes, das frei oder direkt in einem Rahmen liegt.
+  Map<String, String?> _rahmenZuordnung() {
+    final bewegt = szene.mitKindern(auswahl.ids);
+    final neu = <String, String?>{};
+    for (final id in auswahl.ids) {
+      final e = szene.element(id);
+      if (e == null || e.istRahmen || !_start.any((s) => s.id == id)) {
+        continue;
+      }
+      final alt = e.eltern;
+      if (alt != null && !(szene.element(alt)?.istRahmen ?? false)) continue;
+      final ziel = szene.rahmenAm(e.umriss.center, ohne: bewegt)?.id;
+      if (ziel != alt) neu[id] = ziel;
+    }
+    return neu;
   }
 
   void abbrechen() {

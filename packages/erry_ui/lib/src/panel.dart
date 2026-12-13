@@ -119,6 +119,86 @@ class ErryPanelZeile extends StatelessWidget {
   );
 }
 
+/// Textfeld im Panel (z. B. Name eines Rahmens). Übernommen wird mit
+/// Enter oder beim Verlassen; [wert] null heißt „gemischt“.
+class ErryTextFeld extends StatefulWidget {
+  const ErryTextFeld({
+    required this.wert,
+    required this.onFertig,
+    this.platzhalter,
+    this.hinweis,
+    super.key,
+  });
+
+  final String? wert;
+  final ValueChanged<String> onFertig;
+  final String? platzhalter;
+  final String? hinweis;
+
+  @override
+  State<ErryTextFeld> createState() => _ErryTextFeldState();
+}
+
+class _ErryTextFeldState extends State<ErryTextFeld> {
+  late final _c = TextEditingController(text: widget.wert ?? '');
+  final _fokus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _fokus.addListener(() {
+      if (!_fokus.hasFocus) _uebernehmen();
+    });
+  }
+
+  @override
+  void didUpdateWidget(ErryTextFeld alt) {
+    super.didUpdateWidget(alt);
+    if (!_fokus.hasFocus && alt.wert != widget.wert) {
+      _c.text = widget.wert ?? '';
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    _fokus.dispose();
+    super.dispose();
+  }
+
+  void _uebernehmen() {
+    final t = _c.text.trim();
+    if (t != (widget.wert ?? '')) widget.onFertig(t);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ErryTheme.of(context);
+    return Semantics(
+      label: widget.hinweis,
+      textField: true,
+      child: SizedBox(
+        height: ErryPanel.zeile,
+        child: CupertinoTextField(
+          controller: _c,
+          focusNode: _fokus,
+          textAlignVertical: TextAlignVertical.center,
+          placeholder: widget.wert == null ? 'gemischt' : widget.platzhalter,
+          placeholderStyle: ErryText.oberflaeche.copyWith(color: c.text3),
+          style: ErryText.oberflaeche.copyWith(color: c.text1),
+          cursorColor: c.text1,
+          padding: const EdgeInsets.symmetric(horizontal: ErrySpace.x2),
+          decoration: BoxDecoration(
+            color: c.hover,
+            borderRadius: BorderRadius.circular(ErryRadius.s),
+          ),
+          onSubmitted: (_) => _uebernehmen(),
+        ),
+      ),
+    );
+  }
+}
+
 /// Zahlenfeld: rechtsbündig, Einheit dahinter, ↑/↓ ändern um [schritt]
 /// (mit ⇧ das Zehnfache). Übernommen wird mit Enter oder beim Verlassen.
 /// [wert] null heißt „gemischt“.
@@ -300,6 +380,9 @@ class ErryWahl<T> extends StatelessWidget {
               icon: o.icon,
               label: o.text,
               aktiv: o.wert == wert,
+              // Volle Breite ohne Innenabstand: Sonst passen kurze Texte
+              // wie „A4“ bei fünf Knöpfen nicht mehr hinein.
+              breite: double.infinity,
               hoehe: ErryPanel.zeile - 4,
               radius: ErryRadius.s - 2,
               hinweis: o.hinweis,

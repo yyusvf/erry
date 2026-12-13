@@ -68,7 +68,7 @@ abstract final class BoardBefehle {
       return s.element(g)?.seiteId == seiteId ? g : null;
     }
 
-    final neu = [
+    final neu = rahmenZuordnen(s, [
       for (final (i, e) in elemente.indexed)
         BoardElement.ausFeldern(ids[e.id]!, {
           ...e.felder,
@@ -79,7 +79,7 @@ abstract final class BoardBefehle {
           'geloeschtAm': null,
           'eltern': eltern(e),
         }),
-    ];
+    ]);
     // Ausgewählt werden nur die äußersten Kopien (Gruppen als Ganzes).
     final neueIds = ids.values.toSet();
     return (
@@ -249,5 +249,62 @@ abstract final class BoardBefehle {
         );
     }
     return (BoardOperation('Gruppierung aufheben', aenderungen), teile);
+  }
+
+  /// Neue Elemente, die frei liegen und mit ihrer Mitte in einem Rahmen
+  /// landen, gehören zu ihm (PHASE-4.md, 3).
+  static List<BoardElement> rahmenZuordnen(Szene s, List<BoardElement> neu) => [
+    for (final e in neu)
+      if (e.eltern == null && !e.istRahmen)
+        switch (s.rahmenAm(e.umriss.center)) {
+          final r? => BoardElement.ausFeldern(e.id, {
+            ...e.felder,
+            'eltern': r.id,
+          }),
+          null => e,
+        }
+      else
+        e,
+  ];
+
+  /// Legt einen Rahmen in [r] an, unter allem anderen; was frei liegt und
+  /// mit der Mitte darin liegt, gehört dann zu ihm.
+  static (BoardOperation, String) rahmenAnlegen(
+    Szene s,
+    Rect r, {
+    required String seiteId,
+    Map<String, Object?> stil = const {},
+  }) {
+    final rahmen = BoardElement(
+      id: neueId(),
+      seiteId: seiteId,
+      art: ElementArt.rahmen,
+      x: r.left,
+      y: r.top,
+      breite: r.width,
+      hoehe: r.height,
+      reihenfolge: zwischen(null, s.untersterSchluessel),
+      stil: stil,
+    );
+    final inhalt = [
+      for (final e in s.elemente)
+        if (e.eltern == null &&
+            !e.istRahmen &&
+            r.contains(e.umriss.center) &&
+            s.rahmenAm(e.umriss.center) == null)
+          ?s.gespeichert(e.id),
+    ];
+    final jetzt = DateTime.now();
+    return (
+      BoardOperation('Rahmen hinzufügen', [
+        ...BoardOperation.anlegen([rahmen], jetzt: jetzt).aenderungen,
+        ...BoardOperation.aendern(
+          'Rahmen hinzufügen',
+          inhalt,
+          (_) => {'eltern': rahmen.id},
+        ).aenderungen,
+      ]),
+      rahmen.id,
+    );
   }
 }

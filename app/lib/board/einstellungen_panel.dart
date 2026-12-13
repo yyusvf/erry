@@ -92,6 +92,8 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
     'pdf': 'PDF-Seite',
     'datei': 'Datei',
     'link': 'Link',
+    'rahmen': 'Rahmen',
+    'gruppe': 'Gruppe',
   };
 
   String get _titel {
@@ -163,11 +165,13 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
   List<Widget> _alles(ErryColors c) => [
     if ((widget.teile ?? _a.length) > 1 && widget.onAnordnen != null)
       _anordnen(),
+    if (_alle((e) => e.istRahmen)) _blatt(),
     if (_alle(ElementStil.hatText)) _text(c),
     if (_alle(ElementStil.hatFuellung)) _fuellung(),
-    _rahmen(c),
+    if (!_a.any((e) => e.istRahmen)) _rahmen(c),
     _schattenDeckkraft(),
-    _geometrie(),
+    // Bei Gruppen würden X und Y alle Teile aufeinanderlegen.
+    if (widget.teile == null || widget.teile == _a.length) _geometrie(),
     _sperren(),
     _standard(c),
   ];
@@ -431,6 +435,7 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
       ),
     );
     final linie = _a.any(ElementStil.istLinie);
+    final rahmen = _a.any((e) => e.istRahmen);
     return _abschnitt('Position, Größe und Drehung', [
       zahl('X', 'x', (e) => e.x),
       zahl('Y', 'y', (e) => e.y),
@@ -438,12 +443,13 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
         zahl('Breite', 'breite', (e) => e.breite, min: 1),
         zahl('Höhe', 'hoehe', (e) => e.hoehe, min: 1),
       ],
-      zahl(
-        'Drehung',
-        'drehung',
-        (e) => e.drehung * 180 / math.pi,
-        einheit: '°',
-      ),
+      if (!rahmen)
+        zahl(
+          'Drehung',
+          'drehung',
+          (e) => e.drehung * 180 / math.pi,
+          einheit: '°',
+        ),
     ]);
   }
 
@@ -488,6 +494,70 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
             ),
           ]),
         ),
+    ]);
+  }
+
+  /// Rahmen in Papierformat (PHASE-4.md, 3): Name, Format, Ausrichtung.
+  /// Das Format ergibt sich aus der Größe; eine andere Größe heißt „frei“.
+  Widget _blatt() {
+    final hoch = _gemeinsam((e) => e.hoehe >= e.breite);
+    final format = _gemeinsam((e) => e.papierFormat);
+    return _abschnitt('Rahmen', [
+      ErryPanelZeile(
+        'Name',
+        ErryTextFeld(
+          wert: _gemeinsam((e) => e.inhalt),
+          platzhalter: format ?? 'Rahmen',
+          hinweis: 'rahmenname',
+          onFertig: (t) => widget.onAendern('Name', {'inhalt': t}),
+        ),
+      ),
+      ErryPanelZeile(
+        'Format',
+        ErryWahl<String>(
+          wert: format,
+          optionen: [
+            for (final f in ErryBoard.papierFormate.keys)
+              ErryOption(f, text: f, hinweis: 'format:$f'),
+          ],
+          onWahl: (f) {
+            final g = ErryBoard.papierFormate[f]!;
+            final quer = hoch == false;
+            widget.onAendern('Format', {
+              'breite': quer ? g.height : g.width,
+              'hoehe': quer ? g.width : g.height,
+            });
+          },
+        ),
+      ),
+      ErryPanelZeile(
+        'Ausrichtung',
+        ErryWahl<bool>(
+          wert: hoch,
+          optionen: const [
+            ErryOption(
+              true,
+              icon: LucideIcons300.rectangleVertical,
+              hinweis: 'hoch',
+            ),
+            ErryOption(
+              false,
+              icon: LucideIcons300.rectangleHorizontal,
+              hinweis: 'quer',
+            ),
+          ],
+          onWahl: (neuHoch) {
+            if (neuHoch == hoch) return;
+            final e = _a.first;
+            final lang = math.max(e.breite, e.hoehe);
+            final kurz = math.min(e.breite, e.hoehe);
+            widget.onAendern('Ausrichtung', {
+              'breite': neuHoch ? kurz : lang,
+              'hoehe': neuHoch ? lang : kurz,
+            });
+          },
+        ),
+      ),
     ]);
   }
 

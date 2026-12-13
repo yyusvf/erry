@@ -14,7 +14,8 @@ enum Werkzeug {
   notiz,
   rechteck,
   ellipse,
-  linie;
+  linie,
+  rahmen;
 
   /// Welche Art Element das Werkzeug anlegt (Auswahl: keine).
   ElementArt? get art => switch (this) {
@@ -22,6 +23,7 @@ enum Werkzeug {
     text => ElementArt.text,
     notiz => ElementArt.notiz,
     rechteck || ellipse || linie => ElementArt.form,
+    rahmen => ElementArt.rahmen,
   };
 
   /// Inhalt neuer Formen.
@@ -49,6 +51,12 @@ enum Werkzeug {
       center: p,
       width: ErryBoard.ellipseGroesse.width,
       height: ErryBoard.ellipseGroesse.height,
+    ),
+    // Ein Klick legt ein A4-Blatt hoch an.
+    rahmen => Rect.fromCenter(
+      center: p,
+      width: ErryBoard.papierFormate['A4']!.width,
+      height: ErryBoard.papierFormate['A4']!.height,
     ),
     linie => Rect.fromLTWH(
       p.dx - ErryBoard.linieLaenge / 2,

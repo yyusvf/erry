@@ -2,8 +2,10 @@ import 'modelle.dart';
 
 /// Was ein Board-Element ist (KONZEPT.md, 6; PHASE-2.md).
 /// Arten von Board-Elementen. `gruppe` ist unsichtbar und hält nur ihre
-/// Elemente zusammen (PHASE-4.md, Schritt 2).
-enum ElementArt { text, notiz, form, bild, pdf, datei, link, gruppe }
+/// Elemente zusammen (PHASE-4.md, Schritt 2); `rahmen` ist ein Blatt in
+/// Papierformat, das seinen Inhalt an den Kanten abschneidet (Schritt 3),
+/// der Name steht in `inhalt`.
+enum ElementArt { text, notiz, form, bild, pdf, datei, link, gruppe, rahmen }
 
 /// Ein Element auf einem Board.
 ///
