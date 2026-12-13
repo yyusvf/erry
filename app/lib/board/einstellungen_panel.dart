@@ -14,8 +14,12 @@ class EinstellungsPanel extends StatefulWidget {
     required this.auswahl,
     required this.onAendern,
     required this.onStandard,
+    this.onAnordnen,
     super.key,
   });
+
+  /// Ausrichten und Verteilen der Auswahl (ab zwei Elementen).
+  final void Function(Anordnen wie)? onAnordnen;
 
   /// Ausgewählte Elemente (leer: nichts ausgewählt).
   final List<BoardElement> auswahl;
@@ -146,6 +150,7 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
   }
 
   List<Widget> _alles(ErryColors c) => [
+    if (_a.length > 1 && widget.onAnordnen != null) _anordnen(),
     if (_alle(ElementStil.hatText)) _text(c),
     if (_alle(ElementStil.hatFuellung)) _fuellung(),
     _rahmen(c),
@@ -427,6 +432,50 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
         (e) => e.drehung * 180 / math.pi,
         einheit: '°',
       ),
+    ]);
+  }
+
+  /// Ausrichten am gemeinsamen Umriss, Verteilen ab drei Elementen.
+  Widget _anordnen() {
+    Widget reihe(List<(Anordnen, IconData)> knoepfe) => ErryWahl<Anordnen>(
+      wert: null,
+      optionen: [
+        for (final (wie, icon) in knoepfe)
+          ErryOption(wie, icon: icon, hinweis: 'anordnen:${wie.name}'),
+      ],
+      onWahl: (wie) => widget.onAnordnen!(wie),
+    );
+    return _abschnitt('Anordnen', [
+      ErryPanelZeile(
+        'Waagrecht',
+        reihe(const [
+          (Anordnen.links, LucideIcons300.alignStartVertical),
+          (Anordnen.mitteWaagrecht, LucideIcons300.alignCenterVertical),
+          (Anordnen.rechts, LucideIcons300.alignEndVertical),
+        ]),
+      ),
+      ErryPanelZeile(
+        'Senkrecht',
+        reihe(const [
+          (Anordnen.oben, LucideIcons300.alignStartHorizontal),
+          (Anordnen.mitteSenkrecht, LucideIcons300.alignCenterHorizontal),
+          (Anordnen.unten, LucideIcons300.alignEndHorizontal),
+        ]),
+      ),
+      if (_a.length > 2)
+        ErryPanelZeile(
+          'Verteilen',
+          reihe(const [
+            (
+              Anordnen.verteilenWaagrecht,
+              LucideIcons300.alignHorizontalSpaceBetween,
+            ),
+            (
+              Anordnen.verteilenSenkrecht,
+              LucideIcons300.alignVerticalSpaceBetween,
+            ),
+          ]),
+        ),
     ]);
   }
 

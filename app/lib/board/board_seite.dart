@@ -1004,6 +1004,12 @@ class _BoardSeiteState extends State<BoardSeite> {
       if (_auswahl.enthaelt(e.id)) e,
   ];
 
+  /// Ausrichten oder Verteilen der Auswahl (PHASE-4.md, Schritt 1).
+  void _anordnen(Anordnen wie) {
+    final op = BoardBefehle.anordnen(_szene, _auswahl.ids, wie);
+    if (op != null) unawaited(_ausfuehren(op));
+  }
+
   /// Änderung aus dem Panel für alle ausgewählten Elemente. Gesperrtes
   /// lässt sich nur entsperren. Text-Elemente wachsen mit ihrem Text.
   void _panelAendern(String name, Map<String, Object?> neu) {
@@ -1074,6 +1080,7 @@ class _BoardSeiteState extends State<BoardSeite> {
                     builder: (context, _) => EinstellungsPanel(
                       auswahl: _ausgewaehlt,
                       onAendern: _panelAendern,
+                      onAnordnen: _anordnen,
                       onStandard: _alsStandard,
                     ),
                   ),

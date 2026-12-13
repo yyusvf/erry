@@ -355,7 +355,9 @@ class BoardAnsichtState extends State<BoardAnsicht>
     if (widget.werkzeug != Werkzeug.auswahl) {
       _vorschau.value = (_k.bildZuWelt(s), _k.bildZuWelt(e.localPosition));
     } else {
-      _b?.bewegung(e.localPosition, umschalt: _umschalt);
+      _b
+        ?..groesse = context.size ?? Size.zero
+        ..bewegung(e.localPosition, umschalt: _umschalt, einrasten: !_taste);
     }
   }
 

@@ -1,7 +1,28 @@
 import 'package:erry_core/erry_core.dart';
 import 'package:flutter/painting.dart';
 
+import 'bearbeiten.dart';
+import 'element_stil.dart';
 import 'szene.dart';
+
+/// Ausrichten und Verteilen mehrerer Elemente (PHASE-4.md, Schritt 1).
+enum Anordnen {
+  links('Links ausrichten'),
+  mitteWaagrecht('Mittig ausrichten'),
+  rechts('Rechts ausrichten'),
+  oben('Oben ausrichten'),
+  mitteSenkrecht('Auf Mitte ausrichten'),
+  unten('Unten ausrichten'),
+  verteilenWaagrecht('Waagrecht verteilen'),
+  verteilenSenkrecht('Senkrecht verteilen');
+
+  const Anordnen(this.name);
+
+  final String name;
+
+  bool get verteilen =>
+      this == verteilenWaagrecht || this == verteilenSenkrecht;
+}
 
 /// Befehle auf der Auswahl (PHASE-2.md, Schritt 4). Jeder liefert eine
 /// Operation, die gespeichert und rückgängig gemacht werden kann.
@@ -76,5 +97,60 @@ abstract final class BoardBefehle {
     return BoardOperation.aendern('Nach hinten', liste, (e) {
       return {'reihenfolge': k[liste.indexOf(e)]};
     });
+  }
+
+  /// Richtet die Auswahl an ihrem gemeinsamen Umriss aus oder verteilt sie
+  /// mit gleichen Abständen (Verteilen ab drei Elementen). Gesperrtes
+  /// bleibt liegen. Null, wenn sich nichts ändert.
+  static BoardOperation? anordnen(Szene s, Set<String> ids, Anordnen wie) {
+    final liste = [
+      for (final e in _sortiert(s, ids))
+        if (!ElementStil.gesperrtVon(e)) e,
+    ];
+    if (liste.length < (wie.verteilen ? 3 : 2)) return null;
+    final u = umrissVon(liste)!;
+    final versatz = <String, Offset>{};
+    if (wie.verteilen) {
+      final waagrecht = wie == Anordnen.verteilenWaagrecht;
+      final sortiert = [...liste]
+        ..sort(
+          (a, b) => waagrecht
+              ? a.umriss.left.compareTo(b.umriss.left)
+              : a.umriss.top.compareTo(b.umriss.top),
+        );
+      final summe = sortiert.fold<double>(
+        0,
+        (n, e) => n + (waagrecht ? e.umriss.width : e.umriss.height),
+      );
+      final luecke =
+          ((waagrecht ? u.width : u.height) - summe) / (sortiert.length - 1);
+      var pos = waagrecht ? u.left : u.top;
+      for (final e in sortiert) {
+        final r = e.umriss;
+        versatz[e.id] = waagrecht
+            ? Offset(pos - r.left, 0)
+            : Offset(0, pos - r.top);
+        pos += (waagrecht ? r.width : r.height) + luecke;
+      }
+    } else {
+      for (final e in liste) {
+        final r = e.umriss;
+        versatz[e.id] = switch (wie) {
+          Anordnen.links => Offset(u.left - r.left, 0),
+          Anordnen.mitteWaagrecht => Offset(u.center.dx - r.center.dx, 0),
+          Anordnen.rechts => Offset(u.right - r.right, 0),
+          Anordnen.oben => Offset(0, u.top - r.top),
+          Anordnen.mitteSenkrecht => Offset(0, u.center.dy - r.center.dy),
+          Anordnen.unten => Offset(0, u.bottom - r.bottom),
+          _ => Offset.zero,
+        };
+      }
+    }
+    final op = BoardOperation.aendern(wie.name, liste, (e) {
+      final d = versatz[e.id]!;
+      if (d.distanceSquared < 1e-6) return {};
+      return {'x': e.x + d.dx, 'y': e.y + d.dy};
+    });
+    return op.leer ? null : op;
   }
 }

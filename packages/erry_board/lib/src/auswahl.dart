@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+import 'einrasten.dart';
+
 /// Was auf dem Board ausgewählt ist (PHASE-2.md, Schritt 4). Wird später
 /// auch vom Einstellungs-Panel gelesen.
 class Auswahl extends ChangeNotifier {
@@ -29,6 +31,21 @@ class Auswahl extends ChangeNotifier {
   set lasso(Rect? r) {
     if (r == _lasso) return;
     _lasso = r;
+    notifyListeners();
+  }
+
+  /// Hilfslinien und Abstandsmaße beim Einrasten (nur während des Ziehens).
+  Eingerastet _eingerastet = Eingerastet.keins;
+  Eingerastet get eingerastet => _eingerastet;
+  set eingerastet(Eingerastet e) {
+    if (identical(e, _eingerastet)) return;
+    if (e.linien.isEmpty &&
+        e.masse.isEmpty &&
+        _eingerastet.linien.isEmpty &&
+        _eingerastet.masse.isEmpty) {
+      return;
+    }
+    _eingerastet = e;
     notifyListeners();
   }
 

@@ -91,6 +91,64 @@ class AuswahlMaler extends CustomPainter {
     }
     final l = auswahl.lasso;
     if (l != null) _lasso(canvas, l);
+    _hilfslinien(canvas);
+  }
+
+  /// Hilfslinien und Abstandsmaße beim Einrasten (STIL.md, 9).
+  void _hilfslinien(Canvas canvas) {
+    final ein = auswahl.eingerastet;
+    for (final (a, b) in ein.linien) {
+      final p = kamera.weltZuBild(a);
+      final q = kamera.weltZuBild(b);
+      canvas
+        ..drawLine(p, q, _saum(1))
+        ..drawLine(p, q, _linie(1));
+    }
+    for (final m in ein.masse) {
+      final p = kamera.weltZuBild(m.a);
+      final q = kamera.weltZuBild(m.b);
+      canvas
+        ..drawLine(p, q, _saum(1))
+        ..drawLine(p, q, _linie(1));
+      // Enden als kurze Querstriche.
+      final d = q - p;
+      final n = d.distance == 0
+          ? Offset.zero
+          : Offset(-d.dy, d.dx) / d.distance * (ErryBoard.griff / 2);
+      for (final e in [p, q]) {
+        canvas.drawLine(e - n, e + n, _linie(1));
+      }
+      _chip(canvas, (p + q) / 2, m.wert.round().toString());
+    }
+  }
+
+  void _chip(Canvas canvas, Offset mitte, String text) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: ErryText.beschriftung.copyWith(color: farben.text1),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    const innen = ErryBoard.massChipInnen;
+    final r = RRect.fromRectAndRadius(
+      Rect.fromCenter(
+        center: mitte,
+        width: tp.width + 2 * innen,
+        height: tp.height + innen,
+      ),
+      const Radius.circular(ErryRadius.s),
+    );
+    canvas.drawRRect(r, Paint()..color = farben.glasDeckend);
+    canvas.drawRRect(
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.5
+        ..color = farben.linie,
+    );
+    tp.paint(canvas, mitte - Offset(tp.width / 2, tp.height / 2));
+    tp.dispose();
   }
 
   void _rahmen(Canvas canvas, BoardElement e, {required bool saum}) {
@@ -123,9 +181,9 @@ class AuswahlMaler extends CustomPainter {
     ..strokeWidth = staerke
     ..color = farben.auswahl;
 
-  Paint _saum() => Paint()
+  Paint _saum([double staerke = ErryBoard.auswahlRahmen]) => Paint()
     ..style = PaintingStyle.stroke
-    ..strokeWidth = ErryBoard.auswahlRahmen + 2 * ErryBoard.auswahlSaum
+    ..strokeWidth = staerke + 2 * ErryBoard.auswahlSaum
     ..color = farben.halo;
 
   void _griff(Canvas canvas, Offset p, {required bool rund}) {

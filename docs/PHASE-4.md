@@ -88,7 +88,7 @@ Die Reihenfolge folgt dem Nutzen für Abgaben: Ausrichten und Rahmen mit Export 
 - Beim Verschieben und Größe-Ändern rasten Kanten und Mitten an sichtbaren Nachbarn ein (Abstand ein paar Punkte auf dem Bildschirm, unabhängig vom Zoom). Hilfslinien in einer Signalfarbe, nur während des Ziehens.
 - Gleiche Abstände: Liegt ein Element zwischen zweien, rastet es bei gleichem Abstand ein; Abstands-Chips zeigen die Zahl.
 - ⌘ gedrückt halten schaltet das Einrasten beim Ziehen kurz aus.
-- Ausrichten (links, Mitte, rechts, oben, Mitte, unten) und gleichmäßig verteilen (waagrecht, senkrecht) im Einstellungs-Panel und im Kontextmenü, ab zwei ausgewählten Elementen.
+- Ausrichten (links, Mitte, rechts, oben, Mitte, unten) und gleichmäßig verteilen (waagrecht, senkrecht) im Einstellungs-Panel, ab zwei ausgewählten Elementen.
 
 **Fertig, wenn:** du ein Raster aus sechs Bildern ohne Zahlen eintippen sauber ausgerichtet hast.
 
@@ -176,3 +176,4 @@ Die Reihenfolge folgt dem Nutzen für Abgaben: Ausrichten und Rahmen mit Export 
 
 | Schritt | Ergebnis | Datum |
 |---|---|---|
+| 1 Einrasten, Anordnen | Beim Verschieben rasten Kanten und Mitten der Auswahl (gemeinsamer Umriss) an den sichtbaren Nachbarn ein, Fangbereich 6 Bildschirmpunkte; liegt sie zwischen zwei Nachbarn, rastet sie bei gleichen Abständen ein und zeigt beide Maße als Chips. Beim Größe ändern rastet die gezogene Kante ein (nicht bei gedrehten Elementen). Hilfslinien über alle bündigen Elemente, nur während des Ziehens. ⌘ (Windows: Strg) hält das Einrasten an. Panel-Abschnitt „Anordnen“ ab zwei Elementen: sechs Ausrichtungen, ab drei zwei Verteilungen, gesperrtes bleibt liegen, ein ⌘Z-Schritt. Kein Eintrag im Kontextmenü (es hat keine Untermenüs, acht Einträge wären zu viel). Tests: Kante, Fangbereich, gleiche Abstände, Ausrichten, Verteilen, Ziehen mit und ohne ⌘ | 13.12.2026 |

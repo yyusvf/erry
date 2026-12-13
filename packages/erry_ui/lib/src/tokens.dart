@@ -199,6 +199,12 @@ abstract final class ErryBoard {
     0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 4, 8, //
   ];
 
+  /// Fangbereich beim Einrasten auf dem Bildschirm (STIL.md, 9).
+  static const double einrastFang = 6;
+
+  /// Abstands-Chip beim Einrasten: Innenabstand und Abstand zur Linie.
+  static const double massChipInnen = 4;
+
   /// Rand bei „Alles zeigen“.
   static const double einpassenRand = 48;
 

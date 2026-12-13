@@ -234,6 +234,29 @@ void main() {
     await warten(t);
     await warten(t);
     await bild(t, k, 'board_auswahl');
+
+    // Ziehen mit Einrasten: Hilfslinien und Abstände (PHASE-4.md, 1).
+    final start =
+        t.getTopLeft(ansicht) + kam.weltZuBild(const Offset(350, 535));
+    final zug = await t.startGesture(start, kind: PointerDeviceKind.mouse);
+    for (var i = 0; i < 6; i++) {
+      await zug.moveBy(const Offset(1, 5));
+      await t.pump();
+    }
+    await warten(t);
+    await bild(t, k, 'board_einrasten');
+    await zug.up();
+    await warten(t);
+    // Zwei Notizen: Abschnitt „Anordnen“ im Panel.
+    await t.tapAt(
+      t.getTopLeft(ansicht) + kam.weltZuBild(const Offset(660, 535)),
+      kind: PointerDeviceKind.mouse,
+    );
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shift);
+    await t.tapAt(start, kind: PointerDeviceKind.mouse);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shift);
+    await warten(t);
+    await bild(t, k, 'board_anordnen');
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await warten(t);
 
