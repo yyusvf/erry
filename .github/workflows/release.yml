@@ -1,0 +1,71 @@
+# Veröffentlicht eine neue Version für Windows (Updater in der App,
+# app/lib/aktualisierung.dart). Auslöser: ein Tag wie „v0.4.0“.
+#   git tag v0.4.0 && git push origin v0.4.0
+# Die Version im Tag muss zu „version:“ in app/pubspec.yaml passen.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: "3.50.1"
+
+jobs:
+  windows:
+    name: Windows-Release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Version prüfen
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}".TrimStart('v')
+          $pub = (Select-String -Path app/pubspec.yaml -Pattern '^version: (\S+?)(\+|$)').Matches[0].Groups[1].Value
+          if ($tag -ne $pub) { throw "Tag $tag passt nicht zu pubspec $pub" }
+          "VERSION=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter config --no-enable-android --no-enable-web
+      - run: flutter pub get
+      - name: Google-Zugangsdaten bereitstellen
+        working-directory: app
+        shell: bash
+        env:
+          GOOGLE_OAUTH_JSON: ${{ secrets.GOOGLE_OAUTH_JSON }}
+        run: printf '%s' "$GOOGLE_OAUTH_JSON" > google_oauth.json
+      - name: Bauen
+        working-directory: app
+        run: flutter build windows --release --dart-define-from-file=google_oauth.json --dart-define=ERRY_VERSION=${{ env.VERSION }}
+      - name: Visual-C++-Laufzeit beilegen
+        working-directory: app
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
+          Copy-Item "$($crt.FullName)\*.dll" build/windows/x64/runner/Release/
+          foreach ($d in 'msvcp140.dll','vcruntime140.dll','vcruntime140_1.dll') {
+            if (-not (Test-Path "build/windows/x64/runner/Release/$d")) { throw "$d fehlt" }
+          }
+      - name: Installationsprogramm bauen (Inno Setup)
+        working-directory: app/windows/installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DVersion=${{ env.VERSION }}" erry.iss
+      - name: Release veröffentlichen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            "app/build/windows/installer/Erry-Setup-${VERSION}.exe" \
+            --title "Erry ${VERSION}" \
+            --notes "Windows: Erry-Setup-${VERSION}.exe herunterladen und öffnen. Ist Erry schon installiert, erscheint das Update von selbst unten in der Seitenleiste."

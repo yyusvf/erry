@@ -200,3 +200,7 @@ Profil-Build, 60 Hz (Budget 16,7 ms), Board-Fläche 1279 × 769. Starten im Ordn
 | Speicher | unter 1,5 GB | 252 MB | 585 MB nach dem Export (höchstens 646 MB; der Export braucht kurz rund 360 MB) |
 
 Ebenen mit eigener Deckkraft, Verbinder und Freihand kosten beim Zeichnen kaum etwas. Den Speicher treibt vor allem der Export, er bleibt aber weit unter der Grenze.
+
+### Updater für Windows (13.12.2026)
+
+Erry fragt auf Windows 20 Sekunden nach dem Start und dann alle 6 Stunden bei GitHub nach der neuesten Version (`app/lib/aktualisierung.dart`). Gibt es eine neuere, erscheint über dem Papierkorb „Update auf …“. Ein Klick lädt den Installer, prüft die Prüfsumme, die GitHub zu jeder Datei angibt, startet ihn unsichtbar und schließt Erry sauber; der Installer startet Erry danach neu. Angenommen werden nur Downloads von github.com. Neue Version veröffentlichen: Version in `app/pubspec.yaml` erhöhen, committen, dann Tag `vX.Y.Z` pushen; `release.yml` baut den Installer und legt das Release an. Builds ohne Tag (Mac, CI-Testbuild) haben keinen Updater. Tests: Versionsvergleich, Laden und Prüfen, falsche Prüfsumme, fremde Adresse.

@@ -1,7 +1,7 @@
 name: erry
 description: Erry – persönliche App für Uni, Projekte und Alltag.
 publish_to: none
-version: 0.1.0+1
+version: 0.4.0+1
 resolution: workspace
 
 environment:
@@ -35,10 +35,11 @@ dependencies:
   pdfrx: ^3.2.0
   pdf: ^3.13.1
   image: ^4.13.1
+  http: ^1.6.0
+  crypto: ^3.0.6
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   googleapis: ^19.0.0
-  http: ^1.6.0
   test: ^1.32.0

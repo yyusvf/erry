@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:erry_core/erry_core.dart';
 import 'package:erry_ui/erry_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -10,6 +12,7 @@ import '../eingang/eingang_seite.dart';
 import '../navigation.dart';
 import '../umgebung.dart';
 import 'fenster.dart';
+import '../aktualisierung.dart';
 
 /// Seitenleiste (KONZEPT.md, 4): Heute, Suchen, Bereiche mit Projekten,
 /// Papierkorb und unten der Zustand des Syncs.
@@ -121,6 +124,7 @@ class Seitenleiste extends StatelessWidget {
               ),
             ),
           ),
+          const UpdateZeile(),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: ErrySpace.x2),
             child: _Eintrag(
@@ -443,6 +447,46 @@ class _ProjektEintrag extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Update-Knopf über dem Papierkorb, nur wenn es eine neue Version gibt
+/// (Windows). Ein Klick lädt und installiert sie, Erry startet neu.
+class UpdateZeile extends StatelessWidget {
+  const UpdateZeile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final a = Umgebung.dienste_(context).aktualisierung;
+    return ListenableBuilder(
+      listenable: a,
+      builder: (context, _) {
+        final z = a.zustand;
+        final angebot = z.angebot;
+        if (z.phase == UpdatePhase.keins || angebot == null) {
+          return const SizedBox.shrink();
+        }
+        final text = switch (z.phase) {
+          UpdatePhase.laedt when z.anteil >= 1 => 'Update wird installiert …',
+          UpdatePhase.laedt => 'Update lädt … ${(z.anteil * 100).round()} %',
+          UpdatePhase.fehler => 'Update erneut versuchen',
+          _ => 'Update auf ${angebot.version}',
+        };
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: ErrySpace.x2),
+          child: _Eintrag(
+            icon: LucideIcons300.download,
+            text: text,
+            aktiv: z.phase != UpdatePhase.fehler,
+            onTap: () {
+              if (z.phase != UpdatePhase.laedt) {
+                unawaited(a.aktualisieren());
+              }
+            },
+          ),
+        );
+      },
     );
   }
 }

@@ -39,4 +39,6 @@ Name: "{group}\{#Name}"; Filename: "{app}\Erry.exe"
 Name: "{userdesktop}\{#Name}"; Filename: "{app}\Erry.exe"; Tasks: desktop
 
 [Run]
-Filename: "{app}\Erry.exe"; Description: "Erry jetzt öffnen"; Flags: nowait postinstall skipifsilent
+; Ohne „skipifsilent“: Nach einem Update aus der App (unsichtbar,
+; /VERYSILENT) startet Erry von selbst wieder.
+Filename: "{app}\Erry.exe"; Description: "Erry jetzt öffnen"; Flags: nowait postinstall

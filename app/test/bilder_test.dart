@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:erry/aktualisierung.dart';
 import 'package:erry/beispiel.dart';
 import 'package:erry_board/erry_board.dart';
 import 'package:erry/dienste.dart';
@@ -187,6 +188,19 @@ void main() {
     await warten(t);
     await warten(t);
     await bild(t, k, 'heute');
+
+    // Update verfügbar (Windows): Knopf über dem Papierkorb.
+    dienste.aktualisierung.zustandFuerTest = UpdateZustand.verfuegbar(
+      UpdateAngebot(
+        version: '0.5.0',
+        adresse: Uri.https('github.com', '/x.exe'),
+        groesse: 1,
+      ),
+    );
+    await warten(t);
+    await bild(t, k, 'update');
+    dienste.aktualisierung.zustandFuerTest = const UpdateZustand.keins();
+    await warten(t);
 
     nav.uebersicht(e3.id);
     await warten(t);

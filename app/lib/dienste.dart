@@ -8,6 +8,7 @@ import 'package:erry_data/erry_data.dart';
 import 'package:erry_drive/erry_drive.dart';
 import 'package:flutter/foundation.dart';
 
+import 'aktualisierung.dart';
 import 'beispiel.dart';
 import 'kalender/kalender_dienst.dart';
 import 'sicherung.dart';
@@ -49,6 +50,16 @@ class Dienste {
 
   /// Apple Kalender (Mac, iPhone); auf Windows nur gespiegelt.
   final KalenderDienst kalender;
+
+  /// Updates mit einem Klick (Windows, nur Builds von GitHub).
+  late final aktualisierung = Aktualisierung(
+    installieren: (installer) async {
+      await Aktualisierung.installerStarten(installer);
+      // Sauber schließen; der Installer startet Erry danach neu.
+      await beenden();
+      exit(0);
+    },
+  );
 
   /// Tägliche Sicherung; nur mit deiner echten Datenbank.
   Sicherung? sicherung;
@@ -95,6 +106,7 @@ class Dienste {
     );
     unawaited(d.kalender.starten());
     if (datenbank == 'erry') {
+      d.aktualisierung.starten();
       d.sicherung = Sicherung(daten);
       unawaited(d.sicherung!.beiBedarf());
     }
