@@ -216,13 +216,15 @@ class BoardAnsichtState extends State<BoardAnsicht>
 
   void kopieren({bool ausschneiden = false}) {
     if (_ids.isEmpty) return;
+    final mitInhalt = widget.szene.mitKindern(_ids);
     _ablage = [
       for (final e in widget.szene.elemente)
-        if (_ids.contains(e.id)) e,
+        if (mitInhalt.contains(e.id)) e,
     ];
     _eingefuegt = 0;
     // Texte zusätzlich als normaler Text, z. B. für andere Programme.
     final text = _ablage
+        .where((e) => !e.istGruppe)
         .map((e) => e.inhalt)
         .where(
           (t) =>
@@ -255,8 +257,38 @@ class BoardAnsichtState extends State<BoardAnsicht>
     widget.auswahl?.setzen(neu);
   }
 
-  void allesAuswaehlen() =>
-      widget.auswahl?.setzen([for (final e in widget.szene.elemente) e.id]);
+  /// Alles auswählen: Gruppen als Ganzes, in einer betretenen Gruppe nur
+  /// ihr Inhalt.
+  void allesAuswaehlen() {
+    final a = widget.auswahl;
+    if (a == null) return;
+    final innen = a.innen;
+    a.setzen(
+      innen != null
+          ? widget.szene.kinderVon(innen)
+          : {
+              for (final e in widget.szene.elemente)
+                if (e.eltern == null) e.id,
+            },
+    );
+  }
+
+  /// ⌘G: Auswahl gruppieren.
+  void gruppieren() {
+    final frei = _frei;
+    final ergebnis = BoardBefehle.gruppieren(widget.szene, frei);
+    if (ergebnis == null) return;
+    _op(ergebnis.$1);
+    widget.auswahl!.setzen({ergebnis.$2});
+  }
+
+  /// ⇧⌘G: ausgewählte Gruppen auflösen, ihre Teile bleiben ausgewählt.
+  void aufloesen() {
+    final ergebnis = BoardBefehle.aufloesen(widget.szene, _frei);
+    if (ergebnis == null) return;
+    _op(ergebnis.$1);
+    widget.auswahl!.setzen(ergebnis.$2);
+  }
 
   void schubsen(Offset richtung) {
     final frei = _frei;
@@ -266,7 +298,14 @@ class BoardAnsichtState extends State<BoardAnsicht>
   }
 
   void escape() {
-    if (_ids.isNotEmpty) {
+    final a = widget.auswahl;
+    final innen = a?.innen;
+    if (a != null && innen != null) {
+      // Aus der Gruppe heraus: wieder die ganze Gruppe auswählen.
+      a
+        ..innen = null
+        ..setzen({innen});
+    } else if (_ids.isNotEmpty) {
       widget.auswahl!.leeren();
     } else {
       widget.onEscape?.call();
@@ -330,8 +369,13 @@ class BoardAnsichtState extends State<BoardAnsicht>
     if (a != null) {
       if (treffer == null) {
         a.leeren();
-      } else if (!a.enthaelt(treffer.id)) {
-        a.setzen({treffer.id});
+      } else {
+        final innen = a.innen;
+        if (innen != null && !widget.szene.liegtIn(treffer.id, innen)) {
+          a.innen = null;
+        }
+        final id = widget.szene.waehlbar(treffer.id, innen: a.innen);
+        if (!a.enthaelt(id)) a.setzen({id});
       }
     }
     melden(e.position, treffer);
@@ -384,6 +428,17 @@ class BoardAnsichtState extends State<BoardAnsicht>
         (e.localPosition - _letzterTippOrt).distance < 8;
     _letzterTipp = doppelt ? DateTime(0) : jetzt;
     _letzterTippOrt = e.localPosition;
+    final a = widget.auswahl;
+    if (doppelt && treffer != null && a != null) {
+      // Doppelklick auf eine Gruppe geht hinein und wählt das Teil darin.
+      final id = widget.szene.waehlbar(treffer.id, innen: a.innen);
+      if (id != treffer.id && widget.szene.element(id)!.istGruppe) {
+        a
+          ..innen = id
+          ..setzen({widget.szene.waehlbar(treffer.id, innen: id)});
+        return;
+      }
+    }
     if (doppelt) {
       widget.onDoppelTippen?.call(welt, treffer);
     } else {
@@ -567,6 +622,8 @@ class BoardAnsichtState extends State<BoardAnsicht>
           taste(LogicalKeyboardKey.keyX): () => kopieren(ausschneiden: true),
           taste(LogicalKeyboardKey.keyV): einfuegen,
           taste(LogicalKeyboardKey.keyA): allesAuswaehlen,
+          taste(LogicalKeyboardKey.keyG): gruppieren,
+          taste(LogicalKeyboardKey.keyG, shift: true): aufloesen,
           taste(LogicalKeyboardKey.keyF, shift: true): nachVorne,
           taste(LogicalKeyboardKey.keyB, shift: true): nachHinten,
           const SingleActivator(LogicalKeyboardKey.escape): escape,

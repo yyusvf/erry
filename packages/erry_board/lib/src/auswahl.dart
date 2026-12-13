@@ -26,7 +26,14 @@ class Auswahl extends ChangeNotifier {
   void umschalten(String id) =>
       setzen(_ids.contains(id) ? (_ids.toSet()..remove(id)) : {..._ids, id});
 
-  void leeren() => setzen(const {});
+  void leeren() {
+    innen = null;
+    setzen(const {});
+  }
+
+  /// Betretene Gruppe (Doppelklick): Klicks wählen dann ihre Elemente
+  /// einzeln (PHASE-4.md, Schritt 2).
+  String? innen;
 
   set lasso(Rect? r) {
     if (r == _lasso) return;

@@ -106,6 +106,9 @@ Future<void> zeileSchreiben(
               datei: Value(e.datei),
               stil: Value(e.stil),
               geloeschtAm: Value(e.geloeschtAm),
+              elternId: Value(e.eltern),
+              ebeneId: Value(e.ebene),
+              stilId: Value(e.stilId),
             ),
           );
     case Kodierung.eingang:

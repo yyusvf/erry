@@ -40,11 +40,11 @@ class AuswahlBedienung {
 
   void _andereMerken() {
     final bereich = groesse.isEmpty ? null : kamera.sichtbar(groesse);
-    final ids = auswahl.ids;
+    final ids = szene.mitKindern(auswahl.ids);
     _andere = [
       for (final e
           in bereich == null ? szene.elemente : szene.sichtbar(bereich))
-        if (!ids.contains(e.id)) e.umriss,
+        if (!ids.contains(e.id) && !e.istGruppe) e.umriss,
     ];
   }
 
@@ -69,19 +69,19 @@ class AuswahlBedienung {
       _andereMerken();
       return;
     }
-    final treffer = szene.amPunkt(welt, toleranz: 4 / kamera.zoom);
-    if (treffer != null) {
+    final roh = szene.amPunkt(welt, toleranz: 4 / kamera.zoom);
+    if (roh != null) {
+      // Klick außerhalb der betretenen Gruppe verlässt sie.
+      final innen = auswahl.innen;
+      if (innen != null && !szene.liegtIn(roh.id, innen)) auswahl.innen = null;
+      final id = szene.waehlbar(roh.id, innen: auswahl.innen);
       if (umschalt) {
-        auswahl.umschalten(treffer.id);
-      } else if (!auswahl.enthaelt(treffer.id)) {
-        auswahl.setzen({treffer.id});
+        auswahl.umschalten(id);
+      } else if (!auswahl.enthaelt(id)) {
+        auswahl.setzen({id});
       }
-      // Gesperrtes bleibt liegen; der Rest der Auswahl bewegt sich.
-      _start = [
-        for (final e in _ausgewaehlt())
-          if (!ElementStil.gesperrtVon(e)) e,
-      ];
-      _modus = auswahl.enthaelt(treffer.id) && _start.isNotEmpty
+      _start = _ausgewaehlt();
+      _modus = auswahl.enthaelt(id) && _start.isNotEmpty
           ? _Modus.verschieben
           : _Modus.keiner;
       if (_modus == _Modus.verschieben) _andereMerken();
@@ -92,10 +92,28 @@ class AuswahlBedienung {
     _modus = _Modus.lasso;
   }
 
-  List<BoardElement> _ausgewaehlt() => [
-    for (final e in szene.elemente)
-      if (auswahl.enthaelt(e.id)) ?szene.gespeichert(e.id),
-  ];
+  /// Was sich bewegt: die Auswahl samt allem in ihren Gruppen. Gesperrtes
+  /// (auch eine gesperrte Gruppe mit ihrem Inhalt) bleibt liegen.
+  List<BoardElement> _ausgewaehlt() {
+    final frei = [
+      for (final id in auswahl.ids)
+        if (szene.element(id) case final e? when !ElementStil.gesperrtVon(e))
+          id,
+    ];
+    final ids = szene.mitKindern(frei);
+    return [
+      for (final e in szene.elemente)
+        if (ids.contains(e.id) && !ElementStil.gesperrtVon(e))
+          ?szene.gespeichert(e.id),
+    ];
+  }
+
+  /// Die einzelne ausgewählte Gruppe, die gerade bearbeitet wird.
+  BoardElement? get _gruppe {
+    if (auswahl.ids.length != 1) return null;
+    final e = _start.where((e) => e.id == auswahl.ids.single).firstOrNull;
+    return e != null && e.istGruppe ? e : null;
+  }
 
   /// Zeiger bewegt, nachdem er sich weit genug vom Startpunkt entfernt hat.
   /// Mit [einrasten] (Standard; ⌘ hält es kurz an) rasten Kanten und Mitten
@@ -110,7 +128,10 @@ class AuswahlBedienung {
         final r = Rect.fromPoints(_startWelt, welt);
         auswahl
           ..lasso = r
-          ..setzen({..._vorLasso, for (final e in szene.innerhalb(r)) e.id});
+          ..setzen({
+            ..._vorLasso,
+            for (final e in szene.innerhalb(r, innen: auswahl.innen)) e.id,
+          });
       case _Modus.verschieben:
         var d = welt - _startWelt;
         if (einrasten) {
@@ -148,7 +169,7 @@ class AuswahlBedienung {
           welt += ein.versatz;
           auswahl.eingerastet = ein;
         }
-        if (_start.length == 1) {
+        if (_start.length == 1 && !_start.single.istGruppe) {
           final e = _start.single;
           szene.vorschau([
             _mit(
@@ -166,10 +187,23 @@ class AuswahlBedienung {
             ),
           ]);
         } else {
-          final neu = gruppeSkalieren(_start, g, welt, proportional: umschalt);
-          szene.vorschau([for (final e in _start) _mit(e, neu[e.id]!)]);
+          final teile = [
+            for (final e in _start)
+              if (!e.istGruppe) e,
+          ];
+          final neu = gruppeSkalieren(teile, g, welt, proportional: umschalt);
+          szene.vorschau([for (final e in teile) _mit(e, neu[e.id]!)]);
         }
       case _Modus.drehen:
+        final gruppe = _gruppe;
+        if (gruppe != null) {
+          final w = neueDrehung(gruppe, _startWelt, welt, einrasten: umschalt);
+          szene.vorschau([
+            for (final e in _start)
+              if (!e.istGruppe) _mit(e, umPunktDrehen(e, gruppe.mitte, w)),
+          ]);
+          return;
+        }
         final e = _start.single;
         szene.vorschau([
           _mit(e, {

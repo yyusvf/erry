@@ -40,7 +40,7 @@ class ErryDatenbank extends _$ErryDatenbank {
   ErryDatenbank(super.e);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -161,6 +161,12 @@ class ErryDatenbank extends _$ErryDatenbank {
           await m.create(t);
         }
         await suchindexNeuAufbauen();
+      },
+      from9To10: (m, schema) async {
+        // Board v2 (Phase 4): Gruppen und Rahmen, Ebenen, benannte Stile.
+        await m.addColumn(schema.elemente, schema.elemente.elternId);
+        await m.addColumn(schema.elemente, schema.elemente.ebeneId);
+        await m.addColumn(schema.elemente, schema.elemente.stilId);
       },
     ),
   );

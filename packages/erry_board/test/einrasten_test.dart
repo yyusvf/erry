@@ -1,5 +1,4 @@
 import 'package:erry_board/erry_board.dart';
-import 'package:erry_core/erry_core.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -66,11 +65,11 @@ void main() {
     );
     final unten = BoardBefehle.anordnen(s, {'a', 'b'}, Anordnen.unten)!;
     expect(unten.aenderungen.single.nachher['y'], 40.0);
-    final verteilt = BoardBefehle.anordnen(
-      s,
-      {'a', 'b', 'c'},
-      Anordnen.verteilenWaagrecht,
-    )!;
+    final verteilt = BoardBefehle.anordnen(s, {
+      'a',
+      'b',
+      'c',
+    }, Anordnen.verteilenWaagrecht)!;
     // Umriss 0–450, Breiten 150 → Lücke 150: b landet bei 200.
     expect(verteilt.aenderungen.single.id, 'b');
     expect(verteilt.aenderungen.single.nachher['x'], 200.0);

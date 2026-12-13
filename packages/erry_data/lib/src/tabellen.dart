@@ -125,6 +125,11 @@ class Elemente extends Table {
       text().map(const KarteAlsJson()).withDefault(const Constant('{}'))();
   DateTimeColumn get geloeschtAm => dateTime().nullable()();
 
+  /// Gruppe oder Rahmen, Ebene und benannter Stil (ab Schema 10, Phase 4).
+  TextColumn get elternId => text().nullable()();
+  TextColumn get ebeneId => text().nullable()();
+  TextColumn get stilId => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

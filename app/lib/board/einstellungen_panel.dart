@@ -15,14 +15,24 @@ class EinstellungsPanel extends StatefulWidget {
     required this.onAendern,
     required this.onStandard,
     this.onAnordnen,
+    this.titel,
+    this.teile,
     super.key,
   });
 
   /// Ausrichten und Verteilen der Auswahl (ab zwei Elementen).
   final void Function(Anordnen wie)? onAnordnen;
 
-  /// Ausgewählte Elemente (leer: nichts ausgewählt).
+  /// Ausgewählte Elemente (leer: nichts ausgewählt). Bei Gruppen ihr
+  /// Inhalt, damit sich der Stil aller Teile auf einmal einstellen lässt.
   final List<BoardElement> auswahl;
+
+  /// Überschrift statt der Elementart (z. B. „Gruppe“).
+  final String? titel;
+
+  /// Wie viele Dinge ausgewählt sind (eine Gruppe zählt einmal); ab zwei
+  /// gibt es „Anordnen“.
+  final int? teile;
 
   /// Felder aller ausgewählten Elemente ändern (ein Schritt fürs
   /// Rückgängigmachen); Stil-Werte als `s.<name>`.
@@ -85,6 +95,7 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
   };
 
   String get _titel {
+    if (widget.titel case final t?) return t;
     if (_a.length > 1) return '${_a.length} Elemente';
     final e = _a.single;
     if (e.art == ElementArt.form) {
@@ -150,7 +161,8 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
   }
 
   List<Widget> _alles(ErryColors c) => [
-    if (_a.length > 1 && widget.onAnordnen != null) _anordnen(),
+    if ((widget.teile ?? _a.length) > 1 && widget.onAnordnen != null)
+      _anordnen(),
     if (_alle(ElementStil.hatText)) _text(c),
     if (_alle(ElementStil.hatFuellung)) _fuellung(),
     _rahmen(c),
@@ -462,7 +474,7 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
           (Anordnen.unten, LucideIcons300.alignEndHorizontal),
         ]),
       ),
-      if (_a.length > 2)
+      if ((widget.teile ?? _a.length) > 2)
         ErryPanelZeile(
           'Verteilen',
           reihe(const [

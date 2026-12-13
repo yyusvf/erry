@@ -962,6 +962,23 @@ class _BoardSeiteState extends State<BoardSeite> {
         icon: LucideIcons300.copyPlus,
         kuerzel: kuerzel('D'),
       ),
+      if (_auswahl.ids.length > 1 && !gesperrt)
+        MenueEintrag(
+          'Gruppieren',
+          a.gruppieren,
+          icon: LucideIcons300.group,
+          kuerzel: kuerzel('G'),
+          trennerDavor: true,
+        ),
+      if (_auswahl.ids.any((id) => _szene.element(id)?.istGruppe ?? false) &&
+          !gesperrt)
+        MenueEintrag(
+          'Gruppierung aufheben',
+          a.aufloesen,
+          icon: LucideIcons300.ungroup,
+          kuerzel: kuerzel('G', shift: true),
+          trennerDavor: _auswahl.ids.length < 2,
+        ),
       MenueEintrag(
         'Nach vorne',
         a.nachVorne,
@@ -999,10 +1016,34 @@ class _BoardSeiteState extends State<BoardSeite> {
   // Einstellungs-Panel
   // -------------------------------------------------------------------------
 
-  List<BoardElement> get _ausgewaehlt => [
-    for (final e in _szene.elemente)
-      if (_auswahl.enthaelt(e.id)) e,
-  ];
+  /// Die ausgewählten Elemente; bei Gruppen ihr sichtbarer Inhalt.
+  List<BoardElement> get _ausgewaehlt {
+    final ids = _szene.mitKindern(_auswahl.ids);
+    return [
+      for (final e in _szene.elemente)
+        if (ids.contains(e.id) && !e.istGruppe) e,
+    ];
+  }
+
+  /// Auswahl mit den Gruppen selbst (zum Sperren).
+  List<BoardElement> get _mitGruppen {
+    final ids = _szene.mitKindern(_auswahl.ids);
+    return [
+      for (final e in _szene.elemente)
+        if (ids.contains(e.id)) e,
+    ];
+  }
+
+  /// „Gruppe“, wenn genau eine Gruppe ausgewählt ist; mehrere Dinge zählen
+  /// Gruppen einmal.
+  String? get _panelTitel {
+    final ids = _auswahl.ids;
+    if (ids.length > 1) return '${ids.length} Elemente';
+    if (ids.length == 1 && (_szene.element(ids.single)?.istGruppe ?? false)) {
+      return 'Gruppe';
+    }
+    return null;
+  }
 
   /// Ausrichten oder Verteilen der Auswahl (PHASE-4.md, Schritt 1).
   void _anordnen(Anordnen wie) {
@@ -1015,22 +1056,26 @@ class _BoardSeiteState extends State<BoardSeite> {
   void _panelAendern(String name, Map<String, Object?> neu) {
     const nurLage = {'x', 'y', 'drehung'};
     final sperren = neu.keys.every((k) => k == 's.${ElementStil.gesperrt}');
-    final op = BoardOperation.aendern(name, _ausgewaehlt, (e) {
-      if (ElementStil.gesperrtVon(e) && !sperren) return const {};
-      final f = e.felder;
-      final n = <String, Object?>{
-        for (final x in neu.entries)
-          if (f[x.key] != x.value) x.key: x.value,
-      };
-      if (n.isEmpty) return n;
-      if (e.art == ElementArt.text &&
-          !n.containsKey('hoehe') &&
-          !n.keys.every(nurLage.contains)) {
-        final h = textHoehe(BoardElement.ausFeldern(e.id, {...f, ...n}));
-        if ((h - e.hoehe).abs() > 0.5) n['hoehe'] = h;
-      }
-      return n;
-    });
+    final op = BoardOperation.aendern(
+      name,
+      sperren ? _mitGruppen : _ausgewaehlt,
+      (e) {
+        if (ElementStil.gesperrtVon(e) && !sperren) return const {};
+        final f = e.felder;
+        final n = <String, Object?>{
+          for (final x in neu.entries)
+            if (f[x.key] != x.value) x.key: x.value,
+        };
+        if (n.isEmpty) return n;
+        if (e.art == ElementArt.text &&
+            !n.containsKey('hoehe') &&
+            !n.keys.every(nurLage.contains)) {
+          final h = textHoehe(BoardElement.ausFeldern(e.id, {...f, ...n}));
+          if ((h - e.hoehe).abs() > 0.5) n['hoehe'] = h;
+        }
+        return n;
+      },
+    );
     unawaited(_ausfuehren(op));
   }
 
@@ -1081,6 +1126,8 @@ class _BoardSeiteState extends State<BoardSeite> {
                       auswahl: _ausgewaehlt,
                       onAendern: _panelAendern,
                       onAnordnen: _anordnen,
+                      titel: _panelTitel,
+                      teile: _auswahl.ids.length,
                       onStandard: _alsStandard,
                     ),
                   ),

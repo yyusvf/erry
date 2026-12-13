@@ -15,6 +15,9 @@ extension ElementGeometrie on BoardElement {
   /// dort negativ sein.
   bool get istLinie => art == ElementArt.form && inhalt == 'linie';
 
+  /// Unsichtbare Gruppe: hält ihre Elemente zusammen (PHASE-4.md, 2).
+  bool get istGruppe => art == ElementArt.gruppe;
+
   /// Umriss, der auch das gedrehte Element umschließt.
   Rect get umriss {
     final r = Rect.fromPoints(rechteck.topLeft, rechteck.bottomRight);
@@ -63,6 +66,9 @@ class Szene with ChangeNotifier {
   final RasterIndex _index = RasterIndex();
   final Map<String, BoardElement> _elemente = {};
   final Map<String, int> _rang = {};
+
+  /// Elemente je Gruppe (über das Feld „gehört zu“).
+  final Map<String, List<String>> _kinder = {};
   List<BoardElement> _reihe = const [];
 
   /// Stand aus der Datenbank.
@@ -108,9 +114,15 @@ class Szene with ChangeNotifier {
   bool _halten = false;
 
   void _anwenden() {
-    final liste = _vorschau.isEmpty
+    var liste = _vorschau.isEmpty
         ? _basis
         : [for (final e in _basis) _vorschau[e.id] ?? e];
+    _kinder.clear();
+    for (final e in liste) {
+      final g = e.eltern;
+      if (g != null) (_kinder[g] ??= []).add(e.id);
+    }
+    if (_kinder.isNotEmpty) liste = _gruppenUmriss(liste);
     final neu = {for (final e in liste) e.id: e};
     for (final id in _elemente.keys.toList()) {
       if (!neu.containsKey(id)) {
@@ -131,6 +143,80 @@ class Szene with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Gruppen messen sich an ihren Elementen: Ihr Rechteck ist immer der
+  /// gemeinsame Umriss (ungedreht), auch wenn ein Element darin bewegt wurde.
+  List<BoardElement> _gruppenUmriss(List<BoardElement> liste) {
+    final nachId = {for (final e in liste) e.id: e};
+    final fertig = <String, BoardElement>{};
+    BoardElement messen(BoardElement g, Set<String> unterwegs) {
+      final schon = fertig[g.id];
+      if (schon != null) return schon;
+      final kinder = _kinder[g.id];
+      if (!g.istGruppe || kinder == null || !unterwegs.add(g.id)) return g;
+      Rect? r;
+      for (final id in kinder) {
+        final k = nachId[id];
+        if (k == null) continue;
+        final u = messen(k, unterwegs).umriss;
+        r = r == null ? u : r.expandToInclude(u);
+      }
+      final neu = r == null
+          ? g
+          : BoardElement.ausFeldern(g.id, {
+              ...g.felder,
+              'x': r.left,
+              'y': r.top,
+              'breite': r.width,
+              'hoehe': r.height,
+              'drehung': 0.0,
+            });
+      return fertig[g.id] = neu;
+    }
+
+    return [for (final e in liste) e.istGruppe ? messen(e, {}) : e];
+  }
+
+  /// Direkte Elemente einer Gruppe.
+  List<String> kinderVon(String id) => _kinder[id] ?? const [];
+
+  /// [ids] samt allem, was (auch verschachtelt) in ihren Gruppen liegt.
+  Set<String> mitKindern(Iterable<String> ids) {
+    final alle = <String>{};
+    void dazu(String id) {
+      if (!alle.add(id)) return;
+      for (final k in kinderVon(id)) {
+        dazu(k);
+      }
+    }
+
+    ids.forEach(dazu);
+    return alle;
+  }
+
+  /// Was ein Klick auf [id] auswählt: die äußerste Gruppe darüber, oder
+  /// innerhalb der betretenen Gruppe [innen] deren direktes Element.
+  String waehlbar(String id, {String? innen}) {
+    var aktuell = id;
+    final gesehen = <String>{};
+    while (gesehen.add(aktuell)) {
+      final g = _elemente[aktuell]?.eltern;
+      if (g == null || g == innen || _elemente[g] == null) break;
+      aktuell = g;
+    }
+    return aktuell;
+  }
+
+  /// Liegt [id] (auch verschachtelt) in der Gruppe [gruppe]?
+  bool liegtIn(String id, String gruppe) {
+    var g = _elemente[id]?.eltern;
+    final gesehen = <String>{};
+    while (g != null && gesehen.add(g)) {
+      if (g == gruppe) return true;
+      g = _elemente[g]?.eltern;
+    }
+    return false;
+  }
+
   /// Sichtbare Elemente in Zeichenreihenfolge.
   List<BoardElement> sichtbar(Rect bereich) {
     final ids = _index.suchen(bereich).toList()
@@ -146,6 +232,7 @@ class Szene with ChangeNotifier {
       Rect.fromCircle(center: p, radius: toleranz + 1),
     )) {
       final e = _elemente[id]!;
+      if (e.istGruppe) continue;
       if (_rang[id]! > rang && e.enthaelt(p, toleranz: toleranz)) {
         bestes = e;
         rang = _rang[id]!;
@@ -158,11 +245,20 @@ class Szene with ChangeNotifier {
   BoardElement? gespeichert(String id) =>
       _basis.where((e) => e.id == id).firstOrNull;
 
-  /// Elemente, deren Umriss ganz in [bereich] liegt (Lasso).
-  List<BoardElement> innerhalb(Rect bereich) => [
-    for (final id in _index.suchen(bereich))
-      if (_rechteckEnthaelt(bereich, _elemente[id]!.umriss)) _elemente[id]!,
-  ];
+  /// Elemente, deren Umriss ganz in [bereich] liegt (Lasso). Gruppen
+  /// zählen als Ganzes; in der betretenen Gruppe [innen] ihre Elemente.
+  List<BoardElement> innerhalb(Rect bereich, {String? innen}) {
+    final ids = <String>{
+      for (final id in _index.suchen(bereich))
+        if (!_elemente[id]!.istGruppe) waehlbar(id, innen: innen),
+    };
+    return [
+      for (final id in ids)
+        if (_elemente[id] case final e?
+            when _rechteckEnthaelt(bereich, e.umriss))
+          e,
+    ];
+  }
 
   static bool _rechteckEnthaelt(Rect a, Rect b) =>
       a.left <= b.left &&

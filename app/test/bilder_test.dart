@@ -257,6 +257,18 @@ void main() {
     await t.sendKeyUpEvent(LogicalKeyboardKey.shift);
     await warten(t);
     await bild(t, k, 'board_anordnen');
+    // ⌘G: die beiden Notizen als Gruppe (PHASE-4.md, 2).
+    await t.sendKeyDownEvent(LogicalKeyboardKey.meta);
+    await t.sendKeyEvent(LogicalKeyboardKey.keyG);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.meta);
+    await warten(t);
+    await bild(t, k, 'board_gruppe');
+    await t.sendKeyDownEvent(LogicalKeyboardKey.meta);
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shift);
+    await t.sendKeyEvent(LogicalKeyboardKey.keyG);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shift);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.meta);
+    await warten(t);
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await warten(t);
 

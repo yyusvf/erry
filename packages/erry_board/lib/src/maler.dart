@@ -112,6 +112,7 @@ class BoardMaler extends CustomPainter {
       ..translate(kamera.pan.dx, kamera.pan.dy)
       ..scale(z);
     for (final e in sichtbar) {
+      if (e.istGruppe) continue;
       if (e.drehung != 0) {
         final m = e.mitte;
         canvas
@@ -198,7 +199,7 @@ class BoardMaler extends CustomPainter {
         _datei(c, e, z, umriss);
       case ElementArt.link:
         _link(c, e, z, umriss);
-      case ElementArt.form:
+      case ElementArt.form || ElementArt.gruppe:
         break;
     }
 

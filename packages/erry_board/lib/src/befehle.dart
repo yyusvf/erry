@@ -27,10 +27,15 @@ enum Anordnen {
 /// Befehle auf der Auswahl (PHASE-2.md, Schritt 4). Jeder liefert eine
 /// Operation, die gespeichert und rückgängig gemacht werden kann.
 abstract final class BoardBefehle {
-  static List<BoardElement> _sortiert(Szene s, Set<String> ids) => [
-    for (final e in s.elemente)
-      if (ids.contains(e.id)) ?s.gespeichert(e.id),
-  ];
+  /// Die Elemente zu [ids] samt dem Inhalt ihrer Gruppen, von unten nach
+  /// oben.
+  static List<BoardElement> _sortiert(Szene s, Set<String> ids) {
+    final alle = s.mitKindern(ids);
+    return [
+      for (final e in s.elemente)
+        if (alle.contains(e.id)) ?s.gespeichert(e.id),
+    ];
+  }
 
   static BoardOperation loeschen(Szene s, Set<String> ids) =>
       BoardOperation.loeschen(_sortiert(s, ids), jetzt: DateTime.now());
@@ -52,20 +57,37 @@ abstract final class BoardBefehle {
     String name = 'Duplizieren',
   }) {
     final schluessel = amEnde(s.obersterSchluessel, elemente.length);
+    // Gruppen mitkopieren: „gehört zu“ zeigt auf die neue Gruppe. Liegt
+    // die Gruppe nicht mit drin, bleibt die Kopie in ihr (wenn es sie auf
+    // dieser Seite gibt).
+    final ids = {for (final e in elemente) e.id: neueId()};
+    String? eltern(BoardElement e) {
+      final g = e.eltern;
+      if (g == null) return null;
+      if (ids[g] case final neu?) return neu;
+      return s.element(g)?.seiteId == seiteId ? g : null;
+    }
+
     final neu = [
       for (final (i, e) in elemente.indexed)
-        BoardElement.ausFeldern(neueId(), {
+        BoardElement.ausFeldern(ids[e.id]!, {
           ...e.felder,
           'seiteId': seiteId,
           'x': e.x + versatz.dx,
           'y': e.y + versatz.dy,
           'reihenfolge': schluessel[i],
           'geloeschtAm': null,
+          'eltern': eltern(e),
         }),
     ];
+    // Ausgewählt werden nur die äußersten Kopien (Gruppen als Ganzes).
+    final neueIds = ids.values.toSet();
     return (
       BoardOperation.anlegen(neu, jetzt: DateTime.now(), name: name),
-      [for (final e in neu) e.id],
+      [
+        for (final e in neu)
+          if (!neueIds.contains(e.eltern)) e.id,
+      ],
     );
   }
 
@@ -103,9 +125,10 @@ abstract final class BoardBefehle {
   /// mit gleichen Abständen (Verteilen ab drei Elementen). Gesperrtes
   /// bleibt liegen. Null, wenn sich nichts ändert.
   static BoardOperation? anordnen(Szene s, Set<String> ids, Anordnen wie) {
+    // Gruppen zählen als ein Element und nehmen ihren Inhalt mit.
     final liste = [
-      for (final e in _sortiert(s, ids))
-        if (!ElementStil.gesperrtVon(e)) e,
+      for (final e in s.elemente)
+        if (ids.contains(e.id) && !ElementStil.gesperrtVon(e)) ?s.element(e.id),
     ];
     if (liste.length < (wie.verteilen ? 3 : 2)) return null;
     final u = umrissVon(liste)!;
@@ -146,11 +169,85 @@ abstract final class BoardBefehle {
         };
       }
     }
-    final op = BoardOperation.aendern(wie.name, liste, (e) {
+    final betroffen = <BoardElement>[];
+    for (final e in liste) {
+      for (final id in s.mitKindern({e.id})) {
+        versatz[id] = versatz[e.id]!;
+        if (s.gespeichert(id) case final g? when !ElementStil.gesperrtVon(g)) {
+          betroffen.add(g);
+        }
+      }
+    }
+    final op = BoardOperation.aendern(wie.name, betroffen, (e) {
       final d = versatz[e.id]!;
       if (d.distanceSquared < 1e-6) return {};
       return {'x': e.x + d.dx, 'y': e.y + d.dy};
     });
     return op.leer ? null : op;
+  }
+
+  /// Fasst die Auswahl zu einer Gruppe zusammen (⌘G, PHASE-4.md, 2): ein
+  /// unsichtbares Element, auf das „gehört zu“ der Teile zeigt. Liefert die
+  /// Operation und die Kennung der Gruppe, oder null unter zwei Teilen.
+  static (BoardOperation, String)? gruppieren(Szene s, Set<String> ids) {
+    final teile = [
+      for (final e in s.elemente)
+        if (ids.contains(e.id)) e,
+    ];
+    if (teile.length < 2) return null;
+    final u = umrissVon(teile)!;
+    // Liegen alle Teile in derselben Gruppe, liegt die neue Gruppe auch dort.
+    final aussen = teile.first.eltern;
+    final gemeinsam = teile.every((e) => e.eltern == aussen) ? aussen : null;
+    final gruppe = BoardElement(
+      id: neueId(),
+      seiteId: teile.first.seiteId,
+      art: ElementArt.gruppe,
+      x: u.left,
+      y: u.top,
+      breite: u.width,
+      hoehe: u.height,
+      reihenfolge: teile.last.reihenfolge,
+      eltern: gemeinsam,
+    );
+    final jetzt = DateTime.now();
+    return (
+      BoardOperation('Gruppieren', [
+        ...BoardOperation.anlegen([gruppe], jetzt: jetzt).aenderungen,
+        ...BoardOperation.aendern('Gruppieren', [
+          for (final e in teile) ?s.gespeichert(e.id),
+        ], (_) => {'eltern': gruppe.id}).aenderungen,
+      ]),
+      gruppe.id,
+    );
+  }
+
+  /// Löst die ausgewählten Gruppen auf (⇧⌘G): Ihre Teile gehören wieder
+  /// dorthin, wo die Gruppe lag, die Gruppe selbst kommt in den Papierkorb.
+  /// Liefert die Operation und die nun ausgewählten Teile.
+  static (BoardOperation, Set<String>)? aufloesen(Szene s, Set<String> ids) {
+    final gruppen = [
+      for (final id in ids)
+        if (s.gespeichert(id) case final g? when g.istGruppe) g,
+    ];
+    if (gruppen.isEmpty) return null;
+    final teile = <String>{};
+    final aenderungen = <ElementAenderung>[];
+    for (final g in gruppen) {
+      final kinder = [for (final id in s.kinderVon(g.id)) ?s.gespeichert(id)];
+      teile.addAll(kinder.map((e) => e.id));
+      aenderungen
+        ..addAll(
+          BoardOperation.aendern(
+            'Gruppierung aufheben',
+            kinder,
+            (_) => {'eltern': g.eltern},
+          ).aenderungen,
+        )
+        ..addAll(
+          BoardOperation.loeschen([g], jetzt: DateTime.now()).aenderungen,
+        );
+    }
+    return (BoardOperation('Gruppierung aufheben', aenderungen), teile);
   }
 }

@@ -1652,6 +1652,37 @@ class $ElementeTable extends Elemente
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _elternIdMeta = const VerificationMeta(
+    'elternId',
+  );
+  @override
+  late final GeneratedColumn<String> elternId = GeneratedColumn<String>(
+    'eltern_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ebeneIdMeta = const VerificationMeta(
+    'ebeneId',
+  );
+  @override
+  late final GeneratedColumn<String> ebeneId = GeneratedColumn<String>(
+    'ebene_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _stilIdMeta = const VerificationMeta('stilId');
+  @override
+  late final GeneratedColumn<String> stilId = GeneratedColumn<String>(
+    'stil_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1667,6 +1698,9 @@ class $ElementeTable extends Elemente
     datei,
     stil,
     geloeschtAm,
+    elternId,
+    ebeneId,
+    stilId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1765,6 +1799,24 @@ class $ElementeTable extends Elemente
         ),
       );
     }
+    if (data.containsKey('eltern_id')) {
+      context.handle(
+        _elternIdMeta,
+        elternId.isAcceptableOrUnknown(data['eltern_id']!, _elternIdMeta),
+      );
+    }
+    if (data.containsKey('ebene_id')) {
+      context.handle(
+        _ebeneIdMeta,
+        ebeneId.isAcceptableOrUnknown(data['ebene_id']!, _ebeneIdMeta),
+      );
+    }
+    if (data.containsKey('stil_id')) {
+      context.handle(
+        _stilIdMeta,
+        stilId.isAcceptableOrUnknown(data['stil_id']!, _stilIdMeta),
+      );
+    }
     return context;
   }
 
@@ -1828,6 +1880,18 @@ class $ElementeTable extends Elemente
         DriftSqlType.dateTime,
         data['${effectivePrefix}geloescht_am'],
       ),
+      elternId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}eltern_id'],
+      ),
+      ebeneId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ebene_id'],
+      ),
+      stilId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stil_id'],
+      ),
     );
   }
 
@@ -1854,6 +1918,11 @@ class ElementZeile extends DataClass implements Insertable<ElementZeile> {
   final String? datei;
   final Map<String, Object?> stil;
   final DateTime? geloeschtAm;
+
+  /// Gruppe oder Rahmen, Ebene und benannter Stil (ab Schema 10, Phase 4).
+  final String? elternId;
+  final String? ebeneId;
+  final String? stilId;
   const ElementZeile({
     required this.id,
     required this.seiteId,
@@ -1868,6 +1937,9 @@ class ElementZeile extends DataClass implements Insertable<ElementZeile> {
     this.datei,
     required this.stil,
     this.geloeschtAm,
+    this.elternId,
+    this.ebeneId,
+    this.stilId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1891,6 +1963,15 @@ class ElementZeile extends DataClass implements Insertable<ElementZeile> {
     if (!nullToAbsent || geloeschtAm != null) {
       map['geloescht_am'] = Variable<DateTime>(geloeschtAm);
     }
+    if (!nullToAbsent || elternId != null) {
+      map['eltern_id'] = Variable<String>(elternId);
+    }
+    if (!nullToAbsent || ebeneId != null) {
+      map['ebene_id'] = Variable<String>(ebeneId);
+    }
+    if (!nullToAbsent || stilId != null) {
+      map['stil_id'] = Variable<String>(stilId);
+    }
     return map;
   }
 
@@ -1913,6 +1994,15 @@ class ElementZeile extends DataClass implements Insertable<ElementZeile> {
       geloeschtAm: geloeschtAm == null && nullToAbsent
           ? const Value.absent()
           : Value(geloeschtAm),
+      elternId: elternId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(elternId),
+      ebeneId: ebeneId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ebeneId),
+      stilId: stilId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stilId),
     );
   }
 
@@ -1935,6 +2025,9 @@ class ElementZeile extends DataClass implements Insertable<ElementZeile> {
       datei: serializer.fromJson<String?>(json['datei']),
       stil: serializer.fromJson<Map<String, Object?>>(json['stil']),
       geloeschtAm: serializer.fromJson<DateTime?>(json['geloeschtAm']),
+      elternId: serializer.fromJson<String?>(json['elternId']),
+      ebeneId: serializer.fromJson<String?>(json['ebeneId']),
+      stilId: serializer.fromJson<String?>(json['stilId']),
     );
   }
   @override
@@ -1954,6 +2047,9 @@ class ElementZeile extends DataClass implements Insertable<ElementZeile> {
       'datei': serializer.toJson<String?>(datei),
       'stil': serializer.toJson<Map<String, Object?>>(stil),
       'geloeschtAm': serializer.toJson<DateTime?>(geloeschtAm),
+      'elternId': serializer.toJson<String?>(elternId),
+      'ebeneId': serializer.toJson<String?>(ebeneId),
+      'stilId': serializer.toJson<String?>(stilId),
     };
   }
 
@@ -1971,6 +2067,9 @@ class ElementZeile extends DataClass implements Insertable<ElementZeile> {
     Value<String?> datei = const Value.absent(),
     Map<String, Object?>? stil,
     Value<DateTime?> geloeschtAm = const Value.absent(),
+    Value<String?> elternId = const Value.absent(),
+    Value<String?> ebeneId = const Value.absent(),
+    Value<String?> stilId = const Value.absent(),
   }) => ElementZeile(
     id: id ?? this.id,
     seiteId: seiteId ?? this.seiteId,
@@ -1985,6 +2084,9 @@ class ElementZeile extends DataClass implements Insertable<ElementZeile> {
     datei: datei.present ? datei.value : this.datei,
     stil: stil ?? this.stil,
     geloeschtAm: geloeschtAm.present ? geloeschtAm.value : this.geloeschtAm,
+    elternId: elternId.present ? elternId.value : this.elternId,
+    ebeneId: ebeneId.present ? ebeneId.value : this.ebeneId,
+    stilId: stilId.present ? stilId.value : this.stilId,
   );
   ElementZeile copyWithCompanion(ElementeCompanion data) {
     return ElementZeile(
@@ -2005,6 +2107,9 @@ class ElementZeile extends DataClass implements Insertable<ElementZeile> {
       geloeschtAm: data.geloeschtAm.present
           ? data.geloeschtAm.value
           : this.geloeschtAm,
+      elternId: data.elternId.present ? data.elternId.value : this.elternId,
+      ebeneId: data.ebeneId.present ? data.ebeneId.value : this.ebeneId,
+      stilId: data.stilId.present ? data.stilId.value : this.stilId,
     );
   }
 
@@ -2023,7 +2128,10 @@ class ElementZeile extends DataClass implements Insertable<ElementZeile> {
           ..write('inhalt: $inhalt, ')
           ..write('datei: $datei, ')
           ..write('stil: $stil, ')
-          ..write('geloeschtAm: $geloeschtAm')
+          ..write('geloeschtAm: $geloeschtAm, ')
+          ..write('elternId: $elternId, ')
+          ..write('ebeneId: $ebeneId, ')
+          ..write('stilId: $stilId')
           ..write(')'))
         .toString();
   }
@@ -2043,6 +2151,9 @@ class ElementZeile extends DataClass implements Insertable<ElementZeile> {
     datei,
     stil,
     geloeschtAm,
+    elternId,
+    ebeneId,
+    stilId,
   );
   @override
   bool operator ==(Object other) =>
@@ -2060,7 +2171,10 @@ class ElementZeile extends DataClass implements Insertable<ElementZeile> {
           other.inhalt == this.inhalt &&
           other.datei == this.datei &&
           other.stil == this.stil &&
-          other.geloeschtAm == this.geloeschtAm);
+          other.geloeschtAm == this.geloeschtAm &&
+          other.elternId == this.elternId &&
+          other.ebeneId == this.ebeneId &&
+          other.stilId == this.stilId);
 }
 
 class ElementeCompanion extends UpdateCompanion<ElementZeile> {
@@ -2077,6 +2191,9 @@ class ElementeCompanion extends UpdateCompanion<ElementZeile> {
   final Value<String?> datei;
   final Value<Map<String, Object?>> stil;
   final Value<DateTime?> geloeschtAm;
+  final Value<String?> elternId;
+  final Value<String?> ebeneId;
+  final Value<String?> stilId;
   final Value<int> rowid;
   const ElementeCompanion({
     this.id = const Value.absent(),
@@ -2092,6 +2209,9 @@ class ElementeCompanion extends UpdateCompanion<ElementZeile> {
     this.datei = const Value.absent(),
     this.stil = const Value.absent(),
     this.geloeschtAm = const Value.absent(),
+    this.elternId = const Value.absent(),
+    this.ebeneId = const Value.absent(),
+    this.stilId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ElementeCompanion.insert({
@@ -2108,6 +2228,9 @@ class ElementeCompanion extends UpdateCompanion<ElementZeile> {
     this.datei = const Value.absent(),
     this.stil = const Value.absent(),
     this.geloeschtAm = const Value.absent(),
+    this.elternId = const Value.absent(),
+    this.ebeneId = const Value.absent(),
+    this.stilId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        seiteId = Value(seiteId),
@@ -2131,6 +2254,9 @@ class ElementeCompanion extends UpdateCompanion<ElementZeile> {
     Expression<String>? datei,
     Expression<String>? stil,
     Expression<DateTime>? geloeschtAm,
+    Expression<String>? elternId,
+    Expression<String>? ebeneId,
+    Expression<String>? stilId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2147,6 +2273,9 @@ class ElementeCompanion extends UpdateCompanion<ElementZeile> {
       if (datei != null) 'datei': datei,
       if (stil != null) 'stil': stil,
       if (geloeschtAm != null) 'geloescht_am': geloeschtAm,
+      if (elternId != null) 'eltern_id': elternId,
+      if (ebeneId != null) 'ebene_id': ebeneId,
+      if (stilId != null) 'stil_id': stilId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2165,6 +2294,9 @@ class ElementeCompanion extends UpdateCompanion<ElementZeile> {
     Value<String?>? datei,
     Value<Map<String, Object?>>? stil,
     Value<DateTime?>? geloeschtAm,
+    Value<String?>? elternId,
+    Value<String?>? ebeneId,
+    Value<String?>? stilId,
     Value<int>? rowid,
   }) {
     return ElementeCompanion(
@@ -2181,6 +2313,9 @@ class ElementeCompanion extends UpdateCompanion<ElementZeile> {
       datei: datei ?? this.datei,
       stil: stil ?? this.stil,
       geloeschtAm: geloeschtAm ?? this.geloeschtAm,
+      elternId: elternId ?? this.elternId,
+      ebeneId: ebeneId ?? this.ebeneId,
+      stilId: stilId ?? this.stilId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2229,6 +2364,15 @@ class ElementeCompanion extends UpdateCompanion<ElementZeile> {
     if (geloeschtAm.present) {
       map['geloescht_am'] = Variable<DateTime>(geloeschtAm.value);
     }
+    if (elternId.present) {
+      map['eltern_id'] = Variable<String>(elternId.value);
+    }
+    if (ebeneId.present) {
+      map['ebene_id'] = Variable<String>(ebeneId.value);
+    }
+    if (stilId.present) {
+      map['stil_id'] = Variable<String>(stilId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2251,6 +2395,9 @@ class ElementeCompanion extends UpdateCompanion<ElementZeile> {
           ..write('datei: $datei, ')
           ..write('stil: $stil, ')
           ..write('geloeschtAm: $geloeschtAm, ')
+          ..write('elternId: $elternId, ')
+          ..write('ebeneId: $ebeneId, ')
+          ..write('stilId: $stilId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7321,6 +7468,9 @@ typedef $$ElementeTableCreateCompanionBuilder = ElementeCompanion Function({
   Value<String?> datei,
   Value<Map<String, Object?>> stil,
   Value<DateTime?> geloeschtAm,
+  Value<String?> elternId,
+  Value<String?> ebeneId,
+  Value<String?> stilId,
   Value<int> rowid,
 });
 typedef $$ElementeTableUpdateCompanionBuilder = ElementeCompanion Function({
@@ -7337,6 +7487,9 @@ typedef $$ElementeTableUpdateCompanionBuilder = ElementeCompanion Function({
   Value<String?> datei,
   Value<Map<String, Object?>> stil,
   Value<DateTime?> geloeschtAm,
+  Value<String?> elternId,
+  Value<String?> ebeneId,
+  Value<String?> stilId,
   Value<int> rowid,
 });
 
@@ -7418,6 +7571,21 @@ class $$ElementeTableFilterComposer
     column: $table.geloeschtAm,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get elternId => $composableBuilder(
+    column: $table.elternId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ebeneId => $composableBuilder(
+    column: $table.ebeneId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stilId => $composableBuilder(
+    column: $table.stilId,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$ElementeTableOrderingComposer
@@ -7493,6 +7661,21 @@ class $$ElementeTableOrderingComposer
     column: $table.geloeschtAm,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get elternId => $composableBuilder(
+    column: $table.elternId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ebeneId => $composableBuilder(
+    column: $table.ebeneId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stilId => $composableBuilder(
+    column: $table.stilId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ElementeTableAnnotationComposer
@@ -7546,6 +7729,15 @@ class $$ElementeTableAnnotationComposer
     column: $table.geloeschtAm,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get elternId =>
+      $composableBuilder(column: $table.elternId, builder: (column) => column);
+
+  GeneratedColumn<String> get ebeneId =>
+      $composableBuilder(column: $table.ebeneId, builder: (column) => column);
+
+  GeneratedColumn<String> get stilId =>
+      $composableBuilder(column: $table.stilId, builder: (column) => column);
 }
 
 class $$ElementeTableTableManager
@@ -7592,6 +7784,9 @@ class $$ElementeTableTableManager
                 Value<String?> datei = const Value.absent(),
                 Value<Map<String, Object?>> stil = const Value.absent(),
                 Value<DateTime?> geloeschtAm = const Value.absent(),
+                Value<String?> elternId = const Value.absent(),
+                Value<String?> ebeneId = const Value.absent(),
+                Value<String?> stilId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ElementeCompanion(
                 id: id,
@@ -7607,6 +7802,9 @@ class $$ElementeTableTableManager
                 datei: datei,
                 stil: stil,
                 geloeschtAm: geloeschtAm,
+                elternId: elternId,
+                ebeneId: ebeneId,
+                stilId: stilId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7624,6 +7822,9 @@ class $$ElementeTableTableManager
                 Value<String?> datei = const Value.absent(),
                 Value<Map<String, Object?>> stil = const Value.absent(),
                 Value<DateTime?> geloeschtAm = const Value.absent(),
+                Value<String?> elternId = const Value.absent(),
+                Value<String?> ebeneId = const Value.absent(),
+                Value<String?> stilId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ElementeCompanion.insert(
                 id: id,
@@ -7639,6 +7840,9 @@ class $$ElementeTableTableManager
                 datei: datei,
                 stil: stil,
                 geloeschtAm: geloeschtAm,
+                elternId: elternId,
+                ebeneId: ebeneId,
+                stilId: stilId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

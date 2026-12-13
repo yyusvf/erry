@@ -29,12 +29,20 @@ class Seitenleiste extends StatelessWidget {
         children: [
           // Platz für die Ampel-Knöpfe auf dem Mac, zugleich Zieh-Fläche;
           // rechtsbündig Zurück und Vor (so hoch wie die Topbar).
-          const SizedBox(
+          // DragToMoveArea lässt sich nicht als const bauen (der Compiler
+          // lehnt es ab, auch wenn die Analyse es vorschlägt).
+          // ignore: prefer_const_constructors
+          SizedBox(
             height: ErrySize.topbar,
+            // ignore: prefer_const_constructors
             child: Stack(
               children: [
-                Positioned.fill(child: DragToMoveArea(child: SizedBox())),
-                Align(
+                // ignore: prefer_const_constructors
+                Positioned.fill(
+                  // ignore: prefer_const_constructors
+                  child: DragToMoveArea(child: const SizedBox()),
+                ),
+                const Align(
                   alignment: Alignment.centerRight,
                   child: Padding(
                     padding: EdgeInsets.only(right: ErrySpace.x2),

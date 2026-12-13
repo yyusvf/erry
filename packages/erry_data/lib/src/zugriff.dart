@@ -884,6 +884,9 @@ class ErryDaten {
     datei: z.datei,
     stil: z.stil,
     geloeschtAm: z.geloeschtAm,
+    eltern: z.elternId,
+    ebene: z.ebeneId,
+    stilId: z.stilId,
   );
 
   EingangEintrag _eingang(EingangZeile z) => EingangEintrag(

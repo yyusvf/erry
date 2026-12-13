@@ -135,6 +135,25 @@ double neueDrehung(
   return w.abs() < 1e-9 ? 0 : w;
 }
 
+/// [e] um den Punkt [m] um [winkel] drehen (Gruppe drehen): die Mitte
+/// wandert mit, die eigene Drehung wächst. Linien drehen ihre Endpunkte.
+Map<String, Object?> umPunktDrehen(BoardElement e, Offset m, double winkel) {
+  if (winkel == 0) return const {};
+  if (e.istLinie) {
+    final a = m + _drehen(e.rechteck.topLeft - m, winkel);
+    final b = m + _drehen(e.rechteck.bottomRight - m, winkel);
+    return {'x': a.dx, 'y': a.dy, 'breite': b.dx - a.dx, 'hoehe': b.dy - a.dy};
+  }
+  final mitte = m + _drehen(e.mitte - m, winkel);
+  var w = e.drehung + winkel;
+  w = math.atan2(math.sin(w), math.cos(w));
+  return {
+    'x': mitte.dx - e.breite / 2,
+    'y': mitte.dy - e.hoehe / 2,
+    'drehung': w.abs() < 1e-9 ? 0.0 : w,
+  };
+}
+
 /// Umriss einer Auswahl (für Mehrfachauswahl und Lasso).
 Rect? umrissVon(Iterable<BoardElement> elemente) {
   Rect? r;

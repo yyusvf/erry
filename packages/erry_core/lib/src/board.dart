@@ -1,7 +1,9 @@
 import 'modelle.dart';
 
 /// Was ein Board-Element ist (KONZEPT.md, 6; PHASE-2.md).
-enum ElementArt { text, notiz, form, bild, pdf, datei, link }
+/// Arten von Board-Elementen. `gruppe` ist unsichtbar und hält nur ihre
+/// Elemente zusammen (PHASE-4.md, Schritt 2).
+enum ElementArt { text, notiz, form, bild, pdf, datei, link, gruppe }
 
 /// Ein Element auf einem Board.
 ///
@@ -24,6 +26,9 @@ class BoardElement with Papierkorbfaehig {
     this.datei,
     this.stil = const {},
     this.geloeschtAm,
+    this.eltern,
+    this.ebene,
+    this.stilId,
   });
 
   factory BoardElement.ausFeldern(String id, Map<String, Object?> f) {
@@ -49,6 +54,9 @@ class BoardElement with Papierkorbfaehig {
             e.key.substring(2): e.value,
       },
       geloeschtAm: g == null ? null : DateTime.parse(g as String),
+      eltern: f['eltern'] as String?,
+      ebene: f['ebene'] as String?,
+      stilId: f['stilId'] as String?,
     );
   }
   final String id;
@@ -77,6 +85,15 @@ class BoardElement with Papierkorbfaehig {
   @override
   final DateTime? geloeschtAm;
 
+  /// Gruppe oder Rahmen, zu der das Element gehört (KONZEPT.md, 5).
+  final String? eltern;
+
+  /// Ebene der Seite; null = unterste Ebene (PHASE-4.md, Schritt 5).
+  final String? ebene;
+
+  /// Benannter Stil, dessen Werte das Element übernimmt (Schritt 6).
+  final String? stilId;
+
   /// Alle Felder als flache Karte, wie sie der Sync speichert. Stil-Werte
   /// stehen einzeln unter `s.<name>`, damit zwei Geräte verschiedene
   /// Stil-Werte gleichzeitig ändern können.
@@ -93,6 +110,9 @@ class BoardElement with Papierkorbfaehig {
     'datei': datei,
     for (final e in stil.entries) 's.${e.key}': e.value,
     'geloeschtAm': geloeschtAm?.toIso8601String(),
+    'eltern': eltern,
+    'ebene': ebene,
+    'stilId': stilId,
   };
 
   /// Pflichtfelder: Erst wenn alle da sind, ist ein Element sichtbar.
