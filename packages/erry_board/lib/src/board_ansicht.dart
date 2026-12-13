@@ -21,6 +21,7 @@ import 'kamera.dart';
 import 'maler.dart';
 import 'szene.dart';
 import 'werkzeug.dart';
+import 'freihand.dart';
 
 /// Das Board als eine Fläche (PHASE-2.md, Schritt 2): zeichnet die [szene]
 /// durch die [kamera] und verarbeitet Verschieben und Zoomen von Trackpad,
@@ -35,6 +36,9 @@ class BoardAnsicht extends StatefulWidget {
     this.onTippen,
     this.onDoppelTippen,
     this.onAufgezogen,
+    this.onGezeichnet,
+    this.onRadiert,
+    this.stift,
     this.ohneText,
     this.ueberlagerung,
     this.auswahl,
@@ -93,6 +97,16 @@ class BoardAnsicht extends StatefulWidget {
 
   /// Mit einem Anlege-Werkzeug aufgezogen: Start und Ende auf dem Board.
   final void Function(Offset start, Offset ende)? onAufgezogen;
+
+  /// Mit dem Stift gezeichnet: Punkte auf dem Board (PHASE-4.md, 8).
+  final ValueChanged<List<Offset>>? onGezeichnet;
+
+  /// Mit dem Radierer getroffene Freihand-Striche.
+  final ValueChanged<Set<String>>? onRadiert;
+
+  /// Farbe, Stärke und Deckkraft für die Vorschau beim Zeichnen (ohne:
+  /// `text-1`, Standardstärke).
+  final (Color, double, double)? stift;
 
   /// Element, dessen Text gerade im Textfeld bearbeitet wird.
   final String? ohneText;
@@ -154,6 +168,30 @@ class BoardAnsichtState extends State<BoardAnsicht>
 
   /// Vorschau beim Aufziehen (Board-Koordinaten).
   final _vorschau = ValueNotifier<(Offset, Offset)?>(null);
+
+  /// Strich, der gerade gezeichnet wird, und was der Radierer getroffen hat.
+  final _strich = ValueNotifier<List<Offset>>(const []);
+  final _radiert = <String>{};
+
+  void _radieren(Offset bild) {
+    final s = widget.szene;
+    final welt = _k.bildZuWelt(bild);
+    final treffer = s.amPunkt(welt, toleranz: ErryBoard.radiererFang / _k.zoom);
+    if (treffer == null ||
+        treffer.art != ElementArt.freihand ||
+        !_radiert.add(treffer.id)) {
+      return;
+    }
+    s.vorschau([
+      for (final id in _radiert)
+        if (s.gespeichert(id) case final e?)
+          BoardElement.ausFeldern(id, {
+            ...e.felder,
+            's.${ElementStil.deckkraft}':
+                ElementStil.deckkraftVon(e) * ErryBoard.radiererBlass,
+          }),
+    ]);
+  }
 
   AuswahlBedienung? _bedienung;
   MouseCursor _zeiger = MouseCursor.defer;
@@ -332,6 +370,7 @@ class BoardAnsichtState extends State<BoardAnsicht>
     _schwung.dispose();
     _animation.dispose();
     _vorschau.dispose();
+    _strich.dispose();
     _fokus.dispose();
     super.dispose();
   }
@@ -354,6 +393,15 @@ class BoardAnsichtState extends State<BoardAnsicht>
     if (!_fokus.hasPrimaryFocus) _fokus.requestFocus();
     _druckStart = e.localPosition;
     _bewegt = false;
+    if (widget.werkzeug == Werkzeug.stift) {
+      _strich.value = [_k.bildZuWelt(e.localPosition)];
+      return;
+    }
+    if (widget.werkzeug == Werkzeug.radierer) {
+      _radiert.clear();
+      _radieren(e.localPosition);
+      return;
+    }
     if (widget.werkzeug == Werkzeug.auswahl && widget.ohneText == null) {
       _b?.druck(e.localPosition, umschalt: _umschalt);
     }
@@ -396,6 +444,14 @@ class BoardAnsichtState extends State<BoardAnsicht>
     }
     final s = _druckStart;
     if (s == null) return;
+    if (widget.werkzeug == Werkzeug.stift) {
+      _strich.value = [..._strich.value, _k.bildZuWelt(e.localPosition)];
+      return;
+    }
+    if (widget.werkzeug == Werkzeug.radierer) {
+      _radieren(e.localPosition);
+      return;
+    }
     if ((e.localPosition - s).distance > _klickSpiel) _bewegt = true;
     if (!_bewegt) return;
     if (widget.werkzeug != Werkzeug.auswahl) {
@@ -413,6 +469,20 @@ class BoardAnsichtState extends State<BoardAnsicht>
     _druckStart = null;
     _vorschau.value = null;
     if (s == null) return;
+    if (widget.werkzeug == Werkzeug.stift) {
+      final punkte = _strich.value;
+      _strich.value = const [];
+      if (punkte.isNotEmpty) widget.onGezeichnet?.call(punkte);
+      return;
+    }
+    if (widget.werkzeug == Werkzeug.radierer) {
+      // Blass bleiben, bis die Striche im Papierkorb sind.
+      if (_radiert.isEmpty) return;
+      widget.szene.vorschauBisZumNaechstenStand();
+      widget.onRadiert?.call({..._radiert});
+      _radiert.clear();
+      return;
+    }
     final welt = _k.bildZuWelt(e.localPosition);
     if (widget.werkzeug == Werkzeug.auswahl) {
       _op(_b?.los(bewegt: _bewegt));
@@ -450,6 +520,11 @@ class BoardAnsichtState extends State<BoardAnsicht>
 
   void _abbruch() {
     _b?.abbrechen();
+    _strich.value = const [];
+    if (_radiert.isNotEmpty) {
+      _radiert.clear();
+      widget.szene.vorschauEnde();
+    }
     _ziehen = null;
     _druckStart = null;
     _vorschau.value = null;
@@ -730,6 +805,17 @@ class BoardAnsichtState extends State<BoardAnsicht>
                             ),
                           ),
                         ),
+                        IgnorePointer(
+                          child: CustomPaint(
+                            painter: _StiftMaler(
+                              strich: _strich,
+                              kamera: _k,
+                              stift:
+                                  widget.stift ??
+                                  (c.text1, ErryBoard.stiftStaerke, 1.0),
+                            ),
+                          ),
+                        ),
                         if (widget.auswahl case final a?)
                           IgnorePointer(
                             child: CustomPaint(
@@ -754,6 +840,35 @@ class BoardAnsichtState extends State<BoardAnsicht>
       ),
     );
   }
+}
+
+/// Der Strich, während er gezeichnet wird: gleich in Farbe und Stärke.
+class _StiftMaler extends CustomPainter {
+  _StiftMaler({required this.strich, required this.kamera, required this.stift})
+    : super(repaint: Listenable.merge([strich, kamera]));
+
+  final ValueNotifier<List<Offset>> strich;
+  final Kamera kamera;
+  final (Color, double, double) stift;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = strich.value;
+    if (p.isEmpty) return;
+    final (farbe, staerke, deckkraft) = stift;
+    canvas.drawPath(
+      Freihand.pfad([for (final q in p) kamera.weltZuBild(q)]),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = staerke * kamera.zoom
+        ..color = farbe.withValues(alpha: farbe.a * deckkraft),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_StiftMaler alt) => alt.stift != stift;
 }
 
 /// Gestrichelter Rahmen bzw. Linie beim Aufziehen (STIL.md, 9).

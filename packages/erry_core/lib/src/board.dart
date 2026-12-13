@@ -18,6 +18,10 @@ enum ElementArt {
   gruppe,
   rahmen,
   ebene,
+
+  /// Freihand-Strich (Phase 4): Punkte im Stil (`punkte`), relativ zum
+  /// Rechteck, damit er beim Skalieren mitgeht.
+  freihand,
 }
 
 /// Ein Element auf einem Board.

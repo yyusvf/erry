@@ -12,6 +12,7 @@ import 'pdf_seiten.dart';
 import 'szene.dart';
 import 'werkzeug.dart';
 import 'verbinder.dart';
+import 'freihand.dart';
 
 /// Farbe aus „#RRGGBB“ oder „#AARRGGBB“; sonst [ersatz].
 Color farbeAus(Object? wert, Color ersatz) => ElementStil.farbe(wert) ?? ersatz;
@@ -261,7 +262,10 @@ class BoardMaler extends CustomPainter {
         _datei(c, e, z, umriss);
       case ElementArt.link:
         _link(c, e, z, umriss);
-      case ElementArt.form || ElementArt.gruppe || ElementArt.ebene:
+      case ElementArt.form ||
+          ElementArt.gruppe ||
+          ElementArt.ebene ||
+          ElementArt.freihand:
         break;
       case ElementArt.rahmen:
         // Haarlinie, damit das weiße Blatt sich vom Board abhebt.
@@ -295,6 +299,11 @@ class BoardMaler extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = rahmen
         ..color = ElementStil.rahmenFarbeVon(e, farben);
+      if (e.art == ElementArt.freihand) {
+        p
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round;
+      }
       final stil = ElementStil.rahmenStilVon(e);
       if (stil == 'linie') {
         c.drawPath(strichPfad, p);
@@ -323,6 +332,7 @@ class BoardMaler extends CustomPainter {
     if (ElementStil.istLinie(e)) {
       return Path()..addPolygon(Verbinder.punkte(e), false);
     }
+    if (e.art == ElementArt.freihand) return Freihand.pfad(Freihand.punkte(e));
     if (e.art == ElementArt.form && e.inhalt == 'ellipse') {
       return Path()..addOval(r);
     }

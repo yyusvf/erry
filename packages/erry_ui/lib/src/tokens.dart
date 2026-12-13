@@ -254,6 +254,13 @@ abstract final class ErryBoard {
   static const double textSchrift = 17;
   static const double formRahmen = 1.5;
 
+  /// Freihand (STIL.md, 9): Stärke, Vereinfachung und Radierer-Fang
+  /// (beides in Bildschirm-Pixeln), Deckkraft getroffener Striche.
+  static const double stiftStaerke = 3;
+  static const double stiftGlaettung = 0.75;
+  static const double radiererFang = 6;
+  static const double radiererBlass = 0.3;
+
   /// Standardgrößen beim Anlegen per Klick (STIL.md, 9).
   static const double textBreite = 240;
   static const Size notizGroesse = Size(200, 200);

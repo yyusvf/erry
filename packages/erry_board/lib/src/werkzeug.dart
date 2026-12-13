@@ -16,7 +16,11 @@ enum Werkzeug {
   ellipse,
   linie,
   pfeil,
-  rahmen;
+  rahmen,
+
+  /// Freihand (PHASE-4.md, 8): zeichnet Striche, der Radierer löscht sie.
+  stift,
+  radierer;
 
   /// Legt eine Linie an (Linie oder Pfeil).
   bool get zeichnetLinie => this == linie || this == pfeil;
@@ -28,6 +32,8 @@ enum Werkzeug {
     notiz => ElementArt.notiz,
     rechteck || ellipse || linie || pfeil => ElementArt.form,
     rahmen => ElementArt.rahmen,
+    stift => ElementArt.freihand,
+    radierer => null,
   };
 
   /// Inhalt neuer Formen.

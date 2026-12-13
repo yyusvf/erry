@@ -127,6 +127,7 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
     'link': 'Link',
     'rahmen': 'Rahmen',
     'gruppe': 'Gruppe',
+    'freihand': 'Freihand',
   };
 
   String get _titel {
@@ -387,65 +388,71 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
     ),
   ]);
 
-  Widget _rahmen(ErryColors c) => _abschnitt('Rahmen', [
-    ErryPanelZeile(
-      'Stärke',
-      ErryZahlFeld(
-        wert: _gemeinsam(ElementStil.rahmenStaerkeVon),
-        einheit: 'pt',
-        min: 0,
-        max: 100,
-        schritt: 0.5,
-        stellen: 1,
-        hinweis: 'rahmenstaerke',
-        onFertig: (v) => _stil('Rahmenstärke', ElementStil.rahmenStaerke, v),
-      ),
-    ),
-    ErryPanelZeile(
-      'Stil',
-      ErryWahl<String>(
-        wert: _gemeinsam(ElementStil.rahmenStilVon),
-        optionen: const [
-          // Kurze Zeichen statt Wörter: Die Reihe ist schmal.
-          ErryOption('linie', text: '——', hinweis: 'rahmenstil:linie'),
-          ErryOption('strich', text: '– – –', hinweis: 'rahmenstil:strich'),
-          ErryOption('punkt', text: '· · · ·', hinweis: 'rahmenstil:punkt'),
-        ],
-        onWahl: (v) => _stil('Rahmenstil', ElementStil.rahmenStil, v),
-      ),
-    ),
-    if (_alle(ElementStil.hatEcken))
+  /// Bei Linien und Freihand heißt der Rand „Strich“.
+  Widget _rahmen(ErryColors c) => _abschnitt(
+    _alle((e) => ElementStil.istLinie(e) || e.art == ElementArt.freihand)
+        ? 'Strich'
+        : 'Rahmen',
+    [
       ErryPanelZeile(
-        'Ecken',
+        'Stärke',
         ErryZahlFeld(
-          wert: _gemeinsam(ElementStil.eckenVon),
+          wert: _gemeinsam(ElementStil.rahmenStaerkeVon),
           einheit: 'pt',
           min: 0,
-          max: 1000,
-          hinweis: 'ecken',
-          onFertig: (v) => _stil('Ecken', ElementStil.ecken, v),
+          max: 100,
+          schritt: 0.5,
+          stellen: 1,
+          hinweis: 'rahmenstaerke',
+          onFertig: (v) => _stil('Rahmenstärke', ElementStil.rahmenStaerke, v),
         ),
       ),
-    ErryPanelZeile(
-      'Farbe',
-      ErryFarbwahl(
-        wert: _gemeinsam(
-          (e) => ElementStil.hex(ElementStil.rahmenFarbeVon(e, c)),
+      ErryPanelZeile(
+        'Stil',
+        ErryWahl<String>(
+          wert: _gemeinsam(ElementStil.rahmenStilVon),
+          optionen: const [
+            // Kurze Zeichen statt Wörter: Die Reihe ist schmal.
+            ErryOption('linie', text: '——', hinweis: 'rahmenstil:linie'),
+            ErryOption('strich', text: '– – –', hinweis: 'rahmenstil:strich'),
+            ErryOption('punkt', text: '· · · ·', hinweis: 'rahmenstil:punkt'),
+          ],
+          onWahl: (v) => _stil('Rahmenstil', ElementStil.rahmenStil, v),
         ),
-        farben: const [...ErryBoard.farbenNeutral, ...ErryBoard.farbenAkzent],
-        mitKeine: false,
-        hinweis: 'rahmenfarbe',
-        onWahl: (v) {
-          // Eine Farbe ohne Stärke wäre unsichtbar: dann gleich eine Linie.
-          widget.onAendern('Rahmenfarbe', {
-            's.${ElementStil.rahmenFarbe}': v,
-            if (_a.any((e) => ElementStil.rahmenStaerkeVon(e) == 0))
-              's.${ElementStil.rahmenStaerke}': ErryBoard.formRahmen,
-          });
-        },
       ),
-    ),
-  ]);
+      if (_alle(ElementStil.hatEcken))
+        ErryPanelZeile(
+          'Ecken',
+          ErryZahlFeld(
+            wert: _gemeinsam(ElementStil.eckenVon),
+            einheit: 'pt',
+            min: 0,
+            max: 1000,
+            hinweis: 'ecken',
+            onFertig: (v) => _stil('Ecken', ElementStil.ecken, v),
+          ),
+        ),
+      ErryPanelZeile(
+        'Farbe',
+        ErryFarbwahl(
+          wert: _gemeinsam(
+            (e) => ElementStil.hex(ElementStil.rahmenFarbeVon(e, c)),
+          ),
+          farben: const [...ErryBoard.farbenNeutral, ...ErryBoard.farbenAkzent],
+          mitKeine: false,
+          hinweis: 'rahmenfarbe',
+          onWahl: (v) {
+            // Eine Farbe ohne Stärke wäre unsichtbar: dann gleich eine Linie.
+            widget.onAendern('Rahmenfarbe', {
+              's.${ElementStil.rahmenFarbe}': v,
+              if (_a.any((e) => ElementStil.rahmenStaerkeVon(e) == 0))
+                's.${ElementStil.rahmenStaerke}': ErryBoard.formRahmen,
+            });
+          },
+        ),
+      ),
+    ],
+  );
 
   Widget _schattenDeckkraft() => _abschnitt('Schatten und Deckkraft', [
     ErryPanelZeile(

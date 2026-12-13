@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'freihand.dart';
 import 'verbinder.dart';
 
 import 'package:erry_core/erry_core.dart';
@@ -56,6 +57,10 @@ extension ElementGeometrie on BoardElement {
   /// [toleranz] in Board-Einheiten, z. B. für dünne Linien.
   bool enthaelt(Offset p, {double toleranz = 0}) {
     if (istLinie) return _abstandZurLinie(p) <= math.max(toleranz, 3);
+    if (art == ElementArt.freihand) {
+      return Freihand.abstand(this, p) <=
+          Freihand.halbeStaerke(this) + math.max(toleranz, 2);
+    }
     var q = p;
     if (drehung != 0) {
       final m = mitte;

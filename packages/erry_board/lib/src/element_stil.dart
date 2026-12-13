@@ -81,7 +81,12 @@ abstract final class ElementStil {
     bis,
     vonAnker,
     bisAnker,
+    punkte,
   };
+
+  /// Freihand: Punkte als flache Liste x0, y0, x1, y1 … (0 bis 1 im
+  /// Rechteck des Elements).
+  static const punkte = 'punkte';
 
   static String anfangVon(BoardElement e) =>
       e.stil[anfang] as String? ?? 'keins';
@@ -109,7 +114,10 @@ abstract final class ElementStil {
 
   static bool hatEcken(BoardElement e) => switch (e.art) {
     ElementArt.form => e.inhalt != 'ellipse' && e.inhalt != 'linie',
-    ElementArt.pdf || ElementArt.rahmen || ElementArt.gruppe => false,
+    ElementArt.pdf ||
+    ElementArt.rahmen ||
+    ElementArt.gruppe ||
+    ElementArt.freihand => false,
     _ => true,
   };
 
@@ -175,10 +183,15 @@ abstract final class ElementStil {
 
   static double rahmenStaerkeVon(BoardElement e) =>
       _zahl(e, rahmenStaerke) ??
-      (e.art == ElementArt.form ? ErryBoard.formRahmen : 0);
+      switch (e.art) {
+        ElementArt.form => ErryBoard.formRahmen,
+        ElementArt.freihand => ErryBoard.stiftStaerke,
+        _ => 0,
+      };
 
   static Color rahmenFarbeVon(BoardElement e, ErryColors f) =>
-      farbe(e.stil[rahmenFarbe]) ?? f.text2;
+      farbe(e.stil[rahmenFarbe]) ??
+      (e.art == ElementArt.freihand ? f.text1 : f.text2);
 
   static String rahmenStilVon(BoardElement e) =>
       e.stil[rahmenStil] as String? ?? 'linie';

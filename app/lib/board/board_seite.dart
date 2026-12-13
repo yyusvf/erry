@@ -263,6 +263,71 @@ class _BoardSeiteState extends State<BoardSeite> {
   bool _geladen = false;
   Werkzeug _werkzeug = Werkzeug.auswahl;
 
+  // Freihand (PHASE-4.md, Schritt 8) ----------------------------------------
+
+  /// Standard-Stil für Striche (Farbe, Stärke, Deckkraft).
+  Map<String, Object?> _stiftStil = const {};
+
+  Future<void> _stiftLaden() async {
+    final s = await _daten.standardStil(ElementArt.freihand, widget.projektId);
+    if (mounted) setState(() => _stiftStil = s);
+  }
+
+  (Color, double, double) _stiftVorschau(ErryColors c) {
+    final e = BoardElement(
+      id: '',
+      seiteId: widget.seiteId,
+      art: ElementArt.freihand,
+      x: 0,
+      y: 0,
+      breite: 1,
+      hoehe: 1,
+      reihenfolge: '',
+      stil: _stiftStil,
+    );
+    return (
+      ElementStil.rahmenFarbeVon(e, c),
+      ElementStil.rahmenStaerkeVon(e),
+      ElementStil.deckkraftVon(e),
+    );
+  }
+
+  /// Gezeichneter Strich: vereinfacht, als Element in der aktiven Ebene.
+  /// Der Stift bleibt in der Hand.
+  Future<void> _gezeichnet(List<Offset> punkte) async {
+    final (r, werte) = Freihand.aus(
+      punkte,
+      ErryBoard.stiftGlaettung / _kamera.zoom,
+    );
+    final e = BoardElement(
+      id: neueId(),
+      seiteId: widget.seiteId,
+      art: ElementArt.freihand,
+      x: r.left,
+      y: r.top,
+      breite: r.width,
+      hoehe: r.height,
+      reihenfolge: await _daten.elementReihenfolgeOben(widget.seiteId),
+      stil: {..._stiftStil, ElementStil.punkte: werte},
+      ebene: _ebeneFuerNeue,
+    );
+    await _ausfuehren(
+      BoardOperation.anlegen(
+        BoardBefehle.rahmenZuordnen(_szene, [e]),
+        jetzt: DateTime.now(),
+        name: 'Zeichnen',
+      ),
+    );
+  }
+
+  void _radiert(Set<String> ids) => unawaited(
+    _ausfuehren(
+      BoardOperation.loeschen([
+        for (final id in ids) ?_szene.gespeichert(id),
+      ], jetzt: DateTime.now()),
+    ),
+  );
+
   /// Element, dessen Text gerade bearbeitet wird.
   String? _bearbeitet;
 
@@ -1482,7 +1547,11 @@ class _BoardSeiteState extends State<BoardSeite> {
     final bearbeitet = _bearbeitet == null
         ? null
         : _szene.element(_bearbeitet!);
-    void werkzeug(Werkzeug w) => setState(() => _werkzeug = w);
+    void werkzeug(Werkzeug w) {
+      setState(() => _werkzeug = w);
+      if (w == Werkzeug.stift) unawaited(_stiftLaden());
+    }
+
     return Focus(
       onKeyEvent: _leertaste,
       child: CallbackShortcuts(
@@ -1509,6 +1578,10 @@ class _BoardSeiteState extends State<BoardSeite> {
                 werkzeug(Werkzeug.linie),
             const SingleActivator(LogicalKeyboardKey.keyP): () =>
                 werkzeug(Werkzeug.pfeil),
+            const SingleActivator(LogicalKeyboardKey.keyS): () =>
+                werkzeug(Werkzeug.stift),
+            const SingleActivator(LogicalKeyboardKey.keyE): () =>
+                werkzeug(Werkzeug.radierer),
             const SingleActivator(LogicalKeyboardKey.keyF): () =>
                 werkzeug(Werkzeug.rahmen),
             const SingleActivator(LogicalKeyboardKey.keyB): () =>
@@ -1532,6 +1605,9 @@ class _BoardSeiteState extends State<BoardSeite> {
                       onTippen: _tippen,
                       onDoppelTippen: _doppelTippen,
                       onAufgezogen: _aufgezogen,
+                      onGezeichnet: (p) => unawaited(_gezeichnet(p)),
+                      onRadiert: _radiert,
+                      stift: _stiftVorschau(ErryTheme.of(context)),
                       ohneText: _bearbeitet,
                       auswahl: _auswahl,
                       seiteId: widget.seiteId,
@@ -1620,6 +1696,10 @@ class _Palette extends StatelessWidget {
       (Werkzeug.ellipse, LucideIcons300.circle, 'Ellipse', 'O'),
       (Werkzeug.linie, LucideIcons300.minus, 'Linie', 'L'),
       (Werkzeug.pfeil, LucideIcons300.moveUpRight, 'Pfeil', 'P'),
+    ],
+    [
+      (Werkzeug.stift, LucideIcons300.pen, 'Stift', 'S'),
+      (Werkzeug.radierer, LucideIcons300.eraser, 'Radierer', 'E'),
     ],
     [(Werkzeug.rahmen, LucideIcons300.frame, 'Rahmen', 'F')],
   ];

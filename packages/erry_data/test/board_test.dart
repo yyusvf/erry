@@ -216,4 +216,30 @@ void main() {
     });
     expect(await pc.daten.standards().first, hasLength(2));
   });
+
+  test(
+    'Freihand: Punktliste im Stil bleibt erhalten (PHASE-4.md, 8)',
+    () async {
+      final g = TestGeraet('mac', uhr);
+      await g.oeffnen();
+      final d = g.daten;
+      const e = BoardElement(
+        id: 'f1',
+        seiteId: 's1',
+        art: ElementArt.freihand,
+        x: 10,
+        y: 10,
+        breite: 50,
+        hoehe: 20,
+        reihenfolge: 'a',
+        stil: {
+          'punkte': [0.0, 0.5, 0.25, 1.0, 1.0, 0.0],
+        },
+      );
+      await d.boardAnwenden(BoardOperation.anlegen([e], jetzt: uhr()));
+      final zurueck = (await d.elemente('s1').first).single;
+      expect(zurueck.art, ElementArt.freihand);
+      expect(zurueck.stil['punkte'], [0.0, 0.5, 0.25, 1.0, 1.0, 0.0]);
+    },
+  );
 }

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -328,6 +329,46 @@ void main() {
       await t.sendKeyUpEvent(LogicalKeyboardKey.meta);
       await warten(t);
     }
+
+    // Freihand: zwei Striche, einer wird radiert (PHASE-4.md, 8).
+    await t.sendKeyEvent(LogicalKeyboardKey.keyS);
+    await warten(t);
+    Future<void> zeichnen(Offset start, double hub) async {
+      final z = await t.startGesture(
+        bildPunkt(start),
+        kind: PointerDeviceKind.mouse,
+      );
+      for (var i = 1; i <= 40; i++) {
+        await z.moveTo(
+          bildPunkt(start + Offset(i * 12.0, hub * math.sin(i / 4))),
+        );
+        await t.pump();
+      }
+      await z.up();
+      await warten(t);
+    }
+
+    await zeichnen(const Offset(380, 760), 40);
+    await zeichnen(const Offset(380, 860), 25);
+    await warten(t);
+    await bild(t, k, 'board_freihand');
+    await t.sendKeyEvent(LogicalKeyboardKey.keyE);
+    await warten(t);
+    await t.tapAt(
+      bildPunkt(const Offset(380, 860)),
+      kind: PointerDeviceKind.mouse,
+    );
+    await warten(t);
+    await warten(t);
+    await bild(t, k, 'board_radiert');
+    for (var i = 0; i < 3; i++) {
+      await t.sendKeyDownEvent(LogicalKeyboardKey.meta);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyZ);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.meta);
+      await warten(t);
+    }
+    await t.sendKeyEvent(LogicalKeyboardKey.keyV);
+    await warten(t);
 
     // Rahmen um die Notizen aufziehen (PHASE-4.md, 3).
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
