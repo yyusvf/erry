@@ -22,6 +22,8 @@ import 'datei_dienst.dart';
 import 'link_angaben.dart';
 import 'link_laden.dart';
 import 'einstellungen_panel.dart';
+import 'export.dart';
+import 'export_dialog.dart';
 import 'pdf_quelle.dart';
 
 /// Eine Board-Seite im Arbeitsmodus (PHASE-2.md): Elemente aus der
@@ -70,6 +72,41 @@ class _BoardSeiteState extends State<BoardSeite> {
     laden: _dateiDienst.vorschau,
     budget: 32 * 1024 * 1024,
   );
+
+  /// Export von Rahmen (PHASE-4.md, Schritt 4).
+  late final _export = RahmenExport(
+    bilder: _bilder,
+    pdfs: _pdfs,
+    vorschauen: _vorschauen,
+    dateiLesen: _daten.dateiLesen,
+  );
+
+  List<BoardElement> get _alleRahmen => [
+    for (final e in _szene.elemente)
+      if (e.istRahmen) e,
+  ];
+
+  Future<void> _pdfExportieren(List<BoardElement> rahmen) async {
+    if (rahmen.isEmpty) return;
+    await exportSichern(
+      context,
+      name: rahmen.length == 1 ? rahmenName(rahmen.single) : 'Rahmen',
+      endung: 'pdf',
+      erzeugen: () => _export.pdf(_szene, rahmen),
+    );
+  }
+
+  Future<void> _bildExportieren(BoardElement rahmen) async {
+    final wahl = await bildExportFragen(context, rahmen);
+    if (wahl == null || !mounted) return;
+    await exportSichern(
+      context,
+      name: rahmenName(rahmen),
+      endung: wahl.jpg ? 'jpg' : 'png',
+      erzeugen: () =>
+          _export.bild(_szene, rahmen, dpiBild: wahl.dpi, jpg: wahl.jpg),
+    );
+  }
 
   /// Link-Karten (PHASE-3.md, Schritt 2): Angaben der Seiten holen. In
   /// Tests ohne Netz.
@@ -909,6 +946,15 @@ class _BoardSeiteState extends State<BoardSeite> {
           kuerzel: '⇧1',
           trennerDavor: true,
         ),
+        if (_alleRahmen.isNotEmpty)
+          MenueEintrag(
+            _alleRahmen.length == 1
+                ? 'Rahmen als PDF exportieren …'
+                : 'Alle ${_alleRahmen.length} Rahmen als PDF …',
+            () => unawaited(_pdfExportieren(_alleRahmen)),
+            icon: LucideIcons300.fileDown,
+            trennerDavor: true,
+          ),
       ]);
       return;
     }
@@ -955,6 +1001,18 @@ class _BoardSeiteState extends State<BoardSeite> {
           }),
           icon: LucideIcons300.unlink,
         ),
+      if (einzeln != null && einzeln.istRahmen) ...[
+        MenueEintrag(
+          'Als PDF exportieren …',
+          () => unawaited(_pdfExportieren([einzeln])),
+          icon: LucideIcons300.fileDown,
+        ),
+        MenueEintrag(
+          'Als Bild exportieren …',
+          () => unawaited(_bildExportieren(einzeln)),
+          icon: LucideIcons300.imageDown,
+        ),
+      ],
       if (einzeln != null && ElementStil.hatText(einzeln) && !gesperrt)
         MenueEintrag(
           'Text bearbeiten',

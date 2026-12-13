@@ -439,3 +439,4 @@ Ausführlicher Plan: [PHASE-4.md](PHASE-4.md).
 | 08.12.2026 | Vergrößerung zurück auf 100 % (Faktor 1), Mechanismus bleibt | nach dem Ausprobieren auf Wunsch |
 | 13.12.2026 | Phase 4 freigegeben (PHASE-4.md): Reihenfolge Ausrichten, Gruppen, Rahmen, Export, Ebenen, Stile, Pfeile, Freihand; Ebenen-Liste im Einstellungs-Panel; Rahmen schneiden ab; Export als PDF und PNG/JPG | erst was Abgaben braucht, dann Ordnung, dann neue Werkzeuge |
 | 13.12.2026 | Gruppen-Rahmen bleibt ungedreht und folgt immer dem Umriss der Teile; Doppelklick geht in die Gruppe | einfach und robust (kein veralteter Rahmen nach Änderungen darin); gedrehte Gruppen-Rahmen wie in Freeform erst, wenn sie fehlen |
+| 13.12.2026 | PDF-Export rastert Text und Formen mit 300 dpi statt Vektoren, Text unsichtbar darüber (durchsuchbar); Bilder im Original | variable Schriften lassen sich im PDF nicht mit Gewicht einbetten; so sieht das PDF genau aus wie in Erry |

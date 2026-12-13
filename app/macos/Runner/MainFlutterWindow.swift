@@ -241,6 +241,7 @@ final class ErryKalender {
 ///   Schritt 1); {pfad, groesse} rein, sonst nil.
 /// - „oeffnen“: Datei im Standardprogramm öffnen; Pfad rein, Erfolg raus.
 /// - „link“: Web-Link im Browser öffnen (nur http und https).
+/// - „imFinderZeigen“: Datei im Finder auswählen; Pfad rein.
 final class ErryBilder {
   private let kanal: FlutterMethodChannel
 
@@ -277,6 +278,14 @@ final class ErryBilder {
           return
         }
         antwort(NSWorkspace.shared.open(URL(fileURLWithPath: pfad)))
+      case "imFinderZeigen":
+        // Exportierte Datei im Finder zeigen (PHASE-4.md, Schritt 4).
+        guard let pfad = aufruf.arguments as? String else {
+          antwort(false)
+          return
+        }
+        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: pfad)])
+        antwort(true)
       case "link":
         guard let text = aufruf.arguments as? String,
               let url = URL(string: text),

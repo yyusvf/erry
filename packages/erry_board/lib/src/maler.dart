@@ -65,6 +65,7 @@ class BoardMaler extends CustomPainter {
     this.pdfs,
     this.vorschauen,
     this.pixelDichte = 1,
+    this.export = false,
   }) : _stand = szene.stand,
        super(
          repaint: Listenable.merge([szene, kamera, bilder, pdfs, vorschauen]),
@@ -89,6 +90,10 @@ class BoardMaler extends CustomPainter {
   /// Bildschirmpixel pro Punkt (Retina 2), für die passende Bildstufe.
   final double pixelDichte;
 
+  /// Für den Export (PHASE-4.md, 4): durchsichtiger Grund, ohne Raster,
+  /// Rahmen ohne Haarlinie und Namen.
+  final bool export;
+
   /// Element, dessen Text gerade im Textfeld bearbeitet wird: hier nur den
   /// Hintergrund zeichnen.
   final String? ohneText;
@@ -98,8 +103,10 @@ class BoardMaler extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = farben.flaeche);
-    if (raster) _raster(canvas, size);
+    if (!export) {
+      canvas.drawRect(Offset.zero & size, Paint()..color = farben.flaeche);
+      if (raster) _raster(canvas, size);
+    }
     bilder?.neuesBild();
     pdfs?.neuesBild();
     vorschauen?.neuesBild();
@@ -114,7 +121,7 @@ class BoardMaler extends CustomPainter {
     final rahmen = <BoardElement>[];
     for (final e in sichtbar) {
       if (e.istGruppe) continue;
-      if (e.istRahmen) rahmen.add(e);
+      if (e.istRahmen && !export) rahmen.add(e);
       // Inhalt eines Rahmens wird an seinen Kanten abgeschnitten.
       final r = szene.rahmenVon(e.id);
       final schnitt = r == null ? null : szene.element(r)?.rechteck;
@@ -243,7 +250,7 @@ class BoardMaler extends CustomPainter {
         break;
       case ElementArt.rahmen:
         // Haarlinie, damit das weiße Blatt sich vom Board abhebt.
-        if (rahmen <= 0) {
+        if (rahmen <= 0 && !export) {
           c.drawRect(
             e.rechteck,
             Paint()
