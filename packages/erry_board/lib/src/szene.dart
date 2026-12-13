@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'verbinder.dart';
+
 import 'package:erry_core/erry_core.dart';
 import 'package:erry_ui/erry_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -68,15 +70,7 @@ extension ElementGeometrie on BoardElement {
     ).inflate(toleranz).contains(q);
   }
 
-  double _abstandZurLinie(Offset p) {
-    final a = rechteck.topLeft;
-    final b = rechteck.bottomRight;
-    final d = b - a;
-    final l2 = d.dx * d.dx + d.dy * d.dy;
-    if (l2 == 0) return (p - a).distance;
-    final t = (((p - a).dx * d.dx + (p - a).dy * d.dy) / l2).clamp(0.0, 1.0);
-    return (p - (a + d * t)).distance;
-  }
+  double _abstandZurLinie(Offset p) => Verbinder.abstand(this, p);
 }
 
 /// Alle Elemente eines Boards mit Index und Reihenfolge. Wird bei jeder
@@ -235,6 +229,7 @@ class Szene with ChangeNotifier {
       if (g != null) (_kinder[g] ??= []).add(e.id);
     }
     if (_kinder.isNotEmpty) liste = _gruppenUmriss(liste);
+    liste = Verbinder.anwenden(liste);
     liste = _rahmenOrdnen(liste);
     final neu = {for (final e in liste) e.id: e};
     for (final id in _elemente.keys.toList()) {

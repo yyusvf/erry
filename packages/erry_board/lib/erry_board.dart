@@ -19,3 +19,4 @@ export 'src/grafik_speicher.dart';
 export 'src/pdf_seiten.dart';
 export 'src/element_stil.dart';
 export 'src/einrasten.dart';
+export 'src/verbinder.dart';

@@ -9,6 +9,7 @@ import 'einrasten.dart';
 import 'element_stil.dart';
 import 'kamera.dart';
 import 'szene.dart';
+import 'verbinder.dart';
 
 enum _Modus { keiner, verschieben, groesse, drehen, lasso }
 
@@ -186,6 +187,22 @@ class AuswahlBedienung {
               groesseAendern(rahmen, g, welt, proportional: umschalt),
             ),
           ]);
+        } else if (_start.length == 1 &&
+            _start.single.istLinie &&
+            (g == Griff.linienStart || g == Griff.linienEnde)) {
+          // Linienende: dockt an einem Element an (PHASE-4.md, 7).
+          final e = _start.single;
+          final anfang = g == Griff.linienStart;
+          final dock = Verbinder.andocken(szene, e, welt, anfang: anfang);
+          final ziel = szene.element(
+            dock['s.${anfang ? ElementStil.von : ElementStil.bis}']
+                    as String? ??
+                '',
+          );
+          auswahl.andockZiel = ziel?.umriss;
+          szene.vorschau([
+            _mit(e, {...groesseAendern(e, g, welt), ...dock}),
+          ]);
         } else if (_start.length == 1 && !_start.single.istGruppe) {
           final e = _start.single;
           szene.vorschau([
@@ -235,6 +252,7 @@ class AuswahlBedienung {
     final modus = _modus;
     _modus = _Modus.keiner;
     auswahl
+      ..andockZiel = null
       ..lasso = null
       ..eingerastet = Eingerastet.keins;
     if (!bewegt || modus == _Modus.keiner || modus == _Modus.lasso) {
@@ -249,11 +267,20 @@ class AuswahlBedienung {
     final zuordnung = modus == _Modus.verschieben
         ? _rahmenZuordnung()
         : const <String, String?>{};
+    const verbindung = [
+      's.${ElementStil.von}',
+      's.${ElementStil.vonAnker}',
+      's.${ElementStil.bis}',
+      's.${ElementStil.bisAnker}',
+    ];
     final op = BoardOperation.aendern(name, _start, (e) {
       final neu = szene.element(e.id)!.felder;
       return {
         for (final k in ['x', 'y', 'breite', 'hoehe', 'drehung'])
           if (neu[k] != e.felder[k]) k: neu[k],
+        if (e.istLinie)
+          for (final k in verbindung)
+            if (neu[k] != e.felder[k]) k: neu[k],
         if (zuordnung.containsKey(e.id)) 'eltern': zuordnung[e.id],
       };
     });
@@ -287,6 +314,7 @@ class AuswahlBedienung {
   void abbrechen() {
     _modus = _Modus.keiner;
     auswahl
+      ..andockZiel = null
       ..lasso = null
       ..eingerastet = Eingerastet.keins;
     szene.vorschauEnde();

@@ -41,6 +41,16 @@ class Auswahl extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Element, an dem ein gezogenes Linienende andocken würde
+  /// (PHASE-4.md, 7; nur während des Ziehens).
+  Rect? _andockZiel;
+  Rect? get andockZiel => _andockZiel;
+  set andockZiel(Rect? r) {
+    if (r == _andockZiel) return;
+    _andockZiel = r;
+    notifyListeners();
+  }
+
   /// Hilfslinien und Abstandsmaße beim Einrasten (nur während des Ziehens).
   Eingerastet _eingerastet = Eingerastet.keins;
   Eingerastet get eingerastet => _eingerastet;

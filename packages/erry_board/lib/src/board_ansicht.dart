@@ -780,7 +780,7 @@ class _VorschauMaler extends CustomPainter {
       ..color = farbe
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
-    if (werkzeug == Werkzeug.linie) {
+    if (werkzeug.zeichnetLinie) {
       _gestrichelt(canvas, a, b, p);
       return;
     }

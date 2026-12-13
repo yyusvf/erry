@@ -209,6 +209,18 @@ abstract final class ErryBoard {
   /// (Abstand auf dem Bildschirm), Formate in Druckpunkten (hoch).
   static const Color rahmenFlaeche = Color(0xFFFFFFFF);
   static const double rahmenNameAbstand = 6;
+
+  /// Linienenden (STIL.md, 9): Pfeil als Vielfaches der Linienstärke,
+  /// Breite im Verhältnis zur Länge, Punkt-Radius.
+  static const double pfeilFaktor = 4;
+  static const double pfeilMin = 16;
+  static const double pfeilBreite = 0.8;
+  static const double endPunktFaktor = 1.8;
+  static const double endPunktMin = 3;
+
+  /// Verbinder: Nähe zu einer Kantenmitte (Anteil der kürzeren Seite),
+  /// ab der das Ende dort statt an der Mitte hängt.
+  static const double verbinderKante = 0.25;
   static const Map<String, Size> papierFormate = {
     'A4': Size(595, 842),
     'A3': Size(842, 1191),

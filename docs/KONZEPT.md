@@ -442,3 +442,4 @@ Ausführlicher Plan: [PHASE-4.md](PHASE-4.md).
 | 13.12.2026 | PDF-Export rastert Text und Formen mit 300 dpi statt Vektoren, Text unsichtbar darüber (durchsuchbar); Bilder im Original | variable Schriften lassen sich im PDF nicht mit Gewicht einbetten; so sieht das PDF genau aus wie in Erry |
 | 13.12.2026 | Ebenen als unsichtbare Board-Elemente statt eigener Tabelle; Grundebene mit fester Kennung pro Seite | gleiche Sync-, Rückgängig- und Papierkorb-Wege wie alles auf dem Board, kein weiteres Schema |
 | 13.12.2026 | Benannte Stile in eigener Tabelle (Schema 11); Element verweist per `stilId`, eigene Werte sind Abweichungen | Stile gelten über Boards hinweg (Projekt oder App) und ändern alle Elemente mit, ohne sie einzeln umzuschreiben |
+| 13.12.2026 | Verbinder speichern nur, woran sie hängen; die Lage rechnet die Szene bei jedem Stand neu | verschieben ändert nur das Element, keine Sync-Konflikte an der Linie, mitwandern auch live |

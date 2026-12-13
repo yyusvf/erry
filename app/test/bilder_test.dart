@@ -282,6 +282,53 @@ void main() {
     await t.sendKeyUpEvent(LogicalKeyboardKey.meta);
     await warten(t);
 
+    // Pfeil von Notiz zu Notiz: hängt an beiden (PHASE-4.md, 7).
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.sendKeyEvent(LogicalKeyboardKey.keyP);
+    await warten(t);
+    Offset bildPunkt(Offset w) => t.getTopLeft(ansicht) + kam.weltZuBild(w);
+    {
+      final z = await t.startGesture(
+        bildPunkt(const Offset(365, 600)),
+        kind: PointerDeviceKind.mouse,
+      );
+      for (var i = 1; i <= 10; i++) {
+        await z.moveTo(
+          Offset.lerp(
+            bildPunkt(const Offset(365, 600)),
+            bildPunkt(const Offset(660, 535)),
+            i / 10,
+          )!,
+        );
+        await t.pump();
+      }
+      await z.up();
+      await warten(t);
+      await warten(t);
+    }
+    await bild(t, k, 'board_verbinder');
+    {
+      final z = await t.startGesture(
+        bildPunkt(const Offset(680, 545)),
+        kind: PointerDeviceKind.mouse,
+      );
+      for (var i = 0; i < 10; i++) {
+        await z.moveBy(const Offset(4, 14));
+        await t.pump();
+      }
+      await z.up();
+      await warten(t);
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await warten(t);
+    }
+    await bild(t, k, 'board_verbinder_bewegt');
+    for (var i = 0; i < 2; i++) {
+      await t.sendKeyDownEvent(LogicalKeyboardKey.meta);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyZ);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.meta);
+      await warten(t);
+    }
+
     // Rahmen um die Notizen aufziehen (PHASE-4.md, 3).
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await t.sendKeyEvent(LogicalKeyboardKey.keyF);

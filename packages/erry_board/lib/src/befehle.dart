@@ -78,6 +78,11 @@ abstract final class BoardBefehle {
           'reihenfolge': schluessel[i],
           'geloeschtAm': null,
           'eltern': eltern(e),
+          // Verbinder hängen an den Kopien, sonst lösen sie sich.
+          if (e.istLinie) ...{
+            's.${ElementStil.von}': ids[e.stil[ElementStil.von]],
+            's.${ElementStil.bis}': ids[e.stil[ElementStil.bis]],
+          },
         }),
     ]);
     // Ausgewählt werden nur die äußersten Kopien (Gruppen als Ganzes).

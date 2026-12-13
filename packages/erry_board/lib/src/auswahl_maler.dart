@@ -93,6 +93,16 @@ class AuswahlMaler extends CustomPainter {
     }
     final l = auswahl.lasso;
     if (l != null) _lasso(canvas, l);
+    final ziel = auswahl.andockZiel;
+    if (ziel != null) {
+      canvas.drawRect(
+        Rect.fromPoints(
+          kamera.weltZuBild(ziel.topLeft),
+          kamera.weltZuBild(ziel.bottomRight),
+        ),
+        _linie(1),
+      );
+    }
     _hilfslinien(canvas);
   }
 

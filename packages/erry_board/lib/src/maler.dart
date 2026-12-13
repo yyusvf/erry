@@ -11,6 +11,7 @@ import 'kamera.dart';
 import 'pdf_seiten.dart';
 import 'szene.dart';
 import 'werkzeug.dart';
+import 'verbinder.dart';
 
 /// Farbe aus „#RRGGBB“ oder „#AARRGGBB“; sonst [ersatz].
 Color farbeAus(Object? wert, Color ersatz) => ElementStil.farbe(wert) ?? ersatz;
@@ -275,6 +276,20 @@ class BoardMaler extends CustomPainter {
         }
     }
 
+    // Linien: Enden zeichnen, der Linienzug endet unter Pfeilspitzen.
+    var strichPfad = umriss;
+    if (ElementStil.istLinie(e) && rahmen > 0) {
+      strichPfad = Path()
+        ..addPolygon(
+          Verbinder.endenMalen(
+            c,
+            e,
+            rahmen,
+            ElementStil.rahmenFarbeVon(e, farben),
+          ),
+          false,
+        );
+    }
     if (rahmen > 0) {
       final p = Paint()
         ..style = PaintingStyle.stroke
@@ -282,13 +297,13 @@ class BoardMaler extends CustomPainter {
         ..color = ElementStil.rahmenFarbeVon(e, farben);
       final stil = ElementStil.rahmenStilVon(e);
       if (stil == 'linie') {
-        c.drawPath(umriss, p);
+        c.drawPath(strichPfad, p);
       } else {
         final punkt = stil == 'punkt';
         p.strokeCap = punkt ? StrokeCap.round : StrokeCap.butt;
         c.drawPath(
           _muster(
-            umriss,
+            strichPfad,
             strich: punkt ? 0.001 : rahmen * ErryBoard.strichLaenge,
             luecke: math.max(
               ErryBoard.musterMin,
@@ -306,9 +321,7 @@ class BoardMaler extends CustomPainter {
   static Path _umriss(BoardElement e) {
     final r = e.rechteck;
     if (ElementStil.istLinie(e)) {
-      return Path()
-        ..moveTo(r.left, r.top)
-        ..lineTo(r.right, r.bottom);
+      return Path()..addPolygon(Verbinder.punkte(e), false);
     }
     if (e.art == ElementArt.form && e.inhalt == 'ellipse') {
       return Path()..addOval(r);

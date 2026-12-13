@@ -228,6 +228,7 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
     if (_alle(ElementStil.hatText)) _text(c),
     if (_alle(ElementStil.hatFuellung)) _fuellung(),
     if (!_a.any((e) => e.istRahmen)) _rahmen(c),
+    if (_alle(ElementStil.istLinie)) _enden(),
     _schattenDeckkraft(),
     // Bei Gruppen würden X und Y alle Teile aufeinanderlegen.
     if (widget.teile == null || widget.teile == _a.length) _geometrie(),
@@ -509,6 +510,59 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
           (e) => e.drehung * 180 / math.pi,
           einheit: '°',
         ),
+    ]);
+  }
+
+  /// Linienenden und Verlauf (PHASE-4.md, 7).
+  Widget _enden() {
+    Widget ende(String titel, String schluessel, IconData pfeil) =>
+        ErryPanelZeile(
+          titel,
+          ErryWahl<String>(
+            wert: _gemeinsam((e) => e.stil[schluessel] as String? ?? 'keins'),
+            optionen: [
+              ErryOption(
+                'keins',
+                icon: LucideIcons300.minus,
+                hinweis: '$schluessel:keins',
+              ),
+              ErryOption('pfeil', icon: pfeil, hinweis: '$schluessel:pfeil'),
+              ErryOption(
+                'punkt',
+                icon: LucideIcons300.circleSmall,
+                hinweis: '$schluessel:punkt',
+              ),
+              ErryOption(
+                'strich',
+                icon: LucideIcons300.separatorVertical,
+                hinweis: '$schluessel:strich',
+              ),
+            ],
+            onWahl: (v) => _stil(titel, schluessel, v),
+          ),
+        );
+    return _abschnitt('Enden', [
+      ende('Anfang', ElementStil.anfang, LucideIcons300.moveLeft),
+      ende('Ende', ElementStil.ende, LucideIcons300.moveRight),
+      ErryPanelZeile(
+        'Verlauf',
+        ErryWahl<String>(
+          wert: _gemeinsam(ElementStil.verlaufVon),
+          optionen: const [
+            ErryOption(
+              'gerade',
+              icon: LucideIcons300.slash,
+              hinweis: 'verlauf:gerade',
+            ),
+            ErryOption(
+              'winkel',
+              icon: LucideIcons300.cornerRightDown,
+              hinweis: 'verlauf:winkel',
+            ),
+          ],
+          onWahl: (v) => _stil('Verlauf', ElementStil.verlauf, v),
+        ),
+      ),
     ]);
   }
 

@@ -15,21 +15,25 @@ enum Werkzeug {
   rechteck,
   ellipse,
   linie,
+  pfeil,
   rahmen;
+
+  /// Legt eine Linie an (Linie oder Pfeil).
+  bool get zeichnetLinie => this == linie || this == pfeil;
 
   /// Welche Art Element das Werkzeug anlegt (Auswahl: keine).
   ElementArt? get art => switch (this) {
     auswahl => null,
     text => ElementArt.text,
     notiz => ElementArt.notiz,
-    rechteck || ellipse || linie => ElementArt.form,
+    rechteck || ellipse || linie || pfeil => ElementArt.form,
     rahmen => ElementArt.rahmen,
   };
 
   /// Inhalt neuer Formen.
   String get formInhalt => switch (this) {
     ellipse => 'ellipse',
-    linie => 'linie',
+    linie || pfeil => 'linie',
     _ => 'rechteck',
   };
 
@@ -58,7 +62,7 @@ enum Werkzeug {
       width: ErryBoard.papierFormate['A4']!.width,
       height: ErryBoard.papierFormate['A4']!.height,
     ),
-    linie => Rect.fromLTWH(
+    linie || pfeil => Rect.fromLTWH(
       p.dx - ErryBoard.linieLaenge / 2,
       p.dy,
       ErryBoard.linieLaenge,

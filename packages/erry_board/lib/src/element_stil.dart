@@ -31,6 +31,18 @@ abstract final class ElementStil {
   /// `linie`, `strich`, `punkt`.
   static const rahmenStil = 'rahmenStil';
   static const ecken = 'ecken';
+
+  /// Linienenden (PHASE-4.md, 7): `keins`, `pfeil`, `punkt`, `strich`.
+  static const anfang = 'anfang';
+  static const ende = 'ende';
+
+  /// Verbinder: Element am Anfang/Ende und wo es hängt (`mitte`, `oben`,
+  /// `unten`, `links`, `rechts`); Verlauf `gerade` oder `winkel`.
+  static const von = 'von';
+  static const bis = 'bis';
+  static const vonAnker = 'vonAnker';
+  static const bisAnker = 'bisAnker';
+  static const verlauf = 'verlauf';
   static const schatten = 'schatten';
   static const deckkraft = 'deckkraft';
   static const gesperrt = 'gesperrt';
@@ -65,7 +77,17 @@ abstract final class ElementStil {
     driveStand,
     drivePfad,
     driveLink,
+    von,
+    bis,
+    vonAnker,
+    bisAnker,
   };
+
+  static String anfangVon(BoardElement e) =>
+      e.stil[anfang] as String? ?? 'keins';
+  static String endeVon(BoardElement e) => e.stil[ende] as String? ?? 'keins';
+  static String verlaufVon(BoardElement e) =>
+      e.stil[verlauf] as String? ?? 'gerade';
 
   static const keine = 'keine';
 

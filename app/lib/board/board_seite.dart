@@ -513,7 +513,7 @@ class _BoardSeiteState extends State<BoardSeite> {
       _auswahl.setzen({id});
       return;
     }
-    final e = BoardElement(
+    var e = BoardElement(
       id: neueId(),
       seiteId: widget.seiteId,
       art: art,
@@ -523,9 +523,25 @@ class _BoardSeiteState extends State<BoardSeite> {
       hoehe: r.height,
       reihenfolge: await _daten.elementReihenfolgeOben(widget.seiteId),
       inhalt: art == ElementArt.form ? w.formInhalt : '',
-      stil: await _daten.standardStil(art, widget.projektId),
+      stil: {
+        ...await _daten.standardStil(art, widget.projektId),
+        if (w == Werkzeug.pfeil) ElementStil.ende: 'pfeil',
+      },
       ebene: _ebeneFuerNeue,
     );
+    // Linien von Element zu Element hängen gleich als Verbinder daran
+    // (PHASE-4.md, 7).
+    if (w.zeichnetLinie) {
+      final dock = {
+        ...Verbinder.andocken(_szene, e, r.topLeft, anfang: true),
+        ...Verbinder.andocken(_szene, e, r.bottomRight, anfang: false),
+      };
+      e = BoardElement.ausFeldern(e.id, {
+        ...e.felder,
+        for (final x in dock.entries)
+          if (x.value != null) x.key: x.value,
+      });
+    }
     // Nach dem Anlegen zurück zur Auswahl (wie in Freeform).
     setState(() {
       _werkzeug = Werkzeug.auswahl;
@@ -1027,7 +1043,7 @@ class _BoardSeiteState extends State<BoardSeite> {
   }
 
   void _aufgezogen(Offset start, Offset ende) {
-    if (_werkzeug == Werkzeug.linie) {
+    if (_werkzeug.zeichnetLinie) {
       // Linie: Rechteck von Start bis Ende; die Diagonale ist die Linie.
       final r = Rect.fromLTRB(start.dx, start.dy, ende.dx, ende.dy);
       unawaited(_anlegen(r));
@@ -1491,6 +1507,8 @@ class _BoardSeiteState extends State<BoardSeite> {
                 werkzeug(Werkzeug.ellipse),
             const SingleActivator(LogicalKeyboardKey.keyL): () =>
                 werkzeug(Werkzeug.linie),
+            const SingleActivator(LogicalKeyboardKey.keyP): () =>
+                werkzeug(Werkzeug.pfeil),
             const SingleActivator(LogicalKeyboardKey.keyF): () =>
                 werkzeug(Werkzeug.rahmen),
             const SingleActivator(LogicalKeyboardKey.keyB): () =>
@@ -1601,6 +1619,7 @@ class _Palette extends StatelessWidget {
       (Werkzeug.rechteck, LucideIcons300.square, 'Rechteck', 'R'),
       (Werkzeug.ellipse, LucideIcons300.circle, 'Ellipse', 'O'),
       (Werkzeug.linie, LucideIcons300.minus, 'Linie', 'L'),
+      (Werkzeug.pfeil, LucideIcons300.moveUpRight, 'Pfeil', 'P'),
     ],
     [(Werkzeug.rahmen, LucideIcons300.frame, 'Rahmen', 'F')],
   ];
