@@ -268,7 +268,8 @@ class BoardAnsichtState extends State<BoardAnsicht>
           ? widget.szene.kinderVon(innen)
           : {
               for (final e in widget.szene.elemente)
-                if (!e.istGruppe || e.eltern == null)
+                if ((!e.istGruppe || e.eltern == null) &&
+                    widget.szene.erreichbar(e.id))
                   widget.szene.waehlbar(e.id),
             },
     );

@@ -17,6 +17,10 @@ class EinstellungsPanel extends StatefulWidget {
     this.onAnordnen,
     this.titel,
     this.teile,
+    this.ohneAuswahl,
+    this.ebenen = const [],
+    this.auswahlEbene,
+    this.onInEbene,
     super.key,
   });
 
@@ -26,6 +30,15 @@ class EinstellungsPanel extends StatefulWidget {
   /// Ausgewählte Elemente (leer: nichts ausgewählt). Bei Gruppen ihr
   /// Inhalt, damit sich der Stil aller Teile auf einmal einstellen lässt.
   final List<BoardElement> auswahl;
+
+  /// Inhalt, solange nichts ausgewählt ist (die Ebenen-Liste).
+  final Widget? ohneAuswahl;
+
+  /// Ebenen des Boards (unten nach oben) und die der Auswahl (null:
+  /// gemischt); ab zwei Ebenen gibt es den Abschnitt „Ebene“.
+  final List<BoardElement> ebenen;
+  final String? auswahlEbene;
+  final ValueChanged<String>? onInEbene;
 
   /// Überschrift statt der Elementart (z. B. „Gruppe“).
   final String? titel;
@@ -113,6 +126,30 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
   @override
   Widget build(BuildContext context) {
     final c = ErryTheme.of(context);
+    if (_a.isEmpty && widget.ohneAuswahl != null) {
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: ErryPanel.kopf,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: ErrySpace.x4),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Board',
+                    style: ErryText.oberflaeche.copyWith(color: c.text2),
+                  ),
+                ),
+              ),
+            ),
+            const ErryHairline(),
+            _abschnitt('Ebenen', [widget.ohneAuswahl!]),
+          ],
+        ),
+      );
+    }
     if (_a.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(ErrySpace.x4),
@@ -166,6 +203,7 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
     if ((widget.teile ?? _a.length) > 1 && widget.onAnordnen != null)
       _anordnen(),
     if (_alle((e) => e.istRahmen)) _blatt(),
+    if (widget.ebenen.length > 1 && widget.onInEbene != null) _ebene(),
     if (_alle(ElementStil.hatText)) _text(c),
     if (_alle(ElementStil.hatFuellung)) _fuellung(),
     if (!_a.any((e) => e.istRahmen)) _rahmen(c),
@@ -560,6 +598,23 @@ class _EinstellungsPanelState extends State<EinstellungsPanel> {
       ),
     ]);
   }
+
+  /// In welcher Ebene die Auswahl liegt; ein Klick legt sie in eine andere.
+  Widget _ebene() => _abschnitt('Ebene', [
+    for (final e in widget.ebenen.reversed)
+      Padding(
+        padding: const EdgeInsets.only(bottom: ErrySpace.x1),
+        child: ErryKnopf(
+          icon: LucideIcons300.layers2,
+          label: e.inhalt.isEmpty ? 'Ebene' : e.inhalt,
+          aktiv: e.id == widget.auswahlEbene,
+          linksbuendig: true,
+          hoehe: ErryPanel.zeile,
+          hinweis: 'in-ebene:${e.inhalt}',
+          onTap: () => widget.onInEbene!(e.id),
+        ),
+      ),
+  ]);
 
   Widget _sperren() => _abschnitt('Sperren', [
     ErryWahl<bool>(

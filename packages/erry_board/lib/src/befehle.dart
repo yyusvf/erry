@@ -274,6 +274,7 @@ abstract final class BoardBefehle {
     Rect r, {
     required String seiteId,
     Map<String, Object?> stil = const {},
+    String? ebene,
   }) {
     final rahmen = BoardElement(
       id: neueId(),
@@ -285,11 +286,13 @@ abstract final class BoardBefehle {
       hoehe: r.height,
       reihenfolge: zwischen(null, s.untersterSchluessel),
       stil: stil,
+      ebene: ebene,
     );
     final inhalt = [
       for (final e in s.elemente)
         if (e.eltern == null &&
             !e.istRahmen &&
+            s.erreichbar(e.id) &&
             r.contains(e.umriss.center) &&
             s.rahmenAm(e.umriss.center) == null)
           ?s.gespeichert(e.id),
@@ -305,6 +308,112 @@ abstract final class BoardBefehle {
         ).aenderungen,
       ]),
       rahmen.id,
+    );
+  }
+
+  // ---- Ebenen (PHASE-4.md, Schritt 5) ----
+
+  /// Ändert die Ebene [id]. Die Grundebene entsteht dabei als Element,
+  /// wenn es sie noch nicht gibt.
+  static BoardOperation ebeneAendern(
+    Szene s,
+    String id,
+    String name,
+    Map<String, Object?> felder,
+  ) {
+    final da = s.gespeichert(id);
+    if (da != null) {
+      return BoardOperation.aendern(name, [da], (e) {
+        final f = e.felder;
+        return {
+          for (final x in felder.entries)
+            if (f[x.key] != x.value) x.key: x.value,
+        };
+      });
+    }
+    final virtuell = s.ebenen.firstWhere((e) => e.id == id);
+    return BoardOperation(
+      name,
+      BoardOperation.anlegen([
+        BoardElement.ausFeldern(id, {...virtuell.felder, ...felder}),
+      ], jetzt: DateTime.now()).aenderungen,
+    );
+  }
+
+  /// Neue Ebene ganz oben; liefert die Operation und die Kennung.
+  static (BoardOperation, String) neueEbene(
+    Szene s, {
+    required String seiteId,
+  }) {
+    final oben = s.ebenen.lastOrNull?.reihenfolge;
+    final nummer = s.ebenen.length + 1;
+    final e = BoardElement(
+      id: neueId(),
+      seiteId: seiteId,
+      art: ElementArt.ebene,
+      x: 0,
+      y: 0,
+      breite: 0,
+      hoehe: 0,
+      reihenfolge: amEnde(oben == '' ? null : oben, 1).single,
+      inhalt: 'Ebene $nummer',
+    );
+    return (
+      BoardOperation.anlegen([e], jetzt: DateTime.now(), name: 'Neue Ebene'),
+      e.id,
+    );
+  }
+
+  /// Ebenen in die Reihenfolge [ids] (von unten nach oben) bringen.
+  static BoardOperation ebenenSortieren(Szene s, List<String> ids) {
+    final schluessel = amEnde(null, ids.length);
+    final teile = <ElementAenderung>[];
+    for (final (i, id) in ids.indexed) {
+      teile.addAll(
+        ebeneAendern(s, id, 'Ebenen ordnen', {
+          'reihenfolge': schluessel[i],
+        }).aenderungen,
+      );
+    }
+    return BoardOperation('Ebenen ordnen', teile);
+  }
+
+  /// Löscht die Ebene [id]: Ihre Elemente rutschen in die Ebene darunter,
+  /// die Ebene kommt in den Papierkorb. Die Grundebene bleibt. Null, wenn
+  /// nichts zu tun ist.
+  static BoardOperation? ebeneLoeschen(Szene s, String id) {
+    final ebene = s.gespeichert(id);
+    final liste = s.ebenen;
+    final i = liste.indexWhere((e) => e.id == id);
+    if (ebene == null || i < 0 || liste.length < 2) return null;
+    final grund = Szene.grundebene(ebene.seiteId);
+    if (id == grund) return null;
+    final ziel = i > 0 ? liste[i - 1].id : liste[1].id;
+    final inhalt = [
+      for (final e in s.elemente)
+        if (s.ebeneVon(e) == id) ?s.gespeichert(e.id),
+    ];
+    return BoardOperation('Ebene löschen', [
+      ...BoardOperation.aendern(
+        'Ebene löschen',
+        inhalt,
+        (_) => {'ebene': ziel == grund ? null : ziel},
+      ).aenderungen,
+      ...BoardOperation.loeschen([ebene], jetzt: DateTime.now()).aenderungen,
+    ]);
+  }
+
+  /// Legt die Auswahl (samt Inhalt von Gruppen und Rahmen) in die Ebene
+  /// [ebene].
+  static BoardOperation inEbene(Szene s, Set<String> ids, String ebene) {
+    final grund = s.ebenen.firstOrNull == null
+        ? null
+        : Szene.grundebene(s.ebenen.first.seiteId);
+    final wert = ebene == grund ? null : ebene;
+    return BoardOperation.aendern(
+      'In Ebene legen',
+      _sortiert(s, ids),
+      (e) => e.ebene == wert ? const {} : {'ebene': wert},
     );
   }
 }

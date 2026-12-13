@@ -44,7 +44,8 @@ class AuswahlBedienung {
     _andere = [
       for (final e
           in bereich == null ? szene.elemente : szene.sichtbar(bereich))
-        if (!ids.contains(e.id) && !e.istGruppe) e.umriss,
+        if (!ids.contains(e.id) && !e.istGruppe && szene.sichtbarIst(e.id))
+          e.umriss,
     ];
   }
 

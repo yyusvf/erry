@@ -43,7 +43,8 @@ class RahmenExport {
   /// Alle Teile eines Rahmens in Zeichenreihenfolge (ohne Gruppen).
   static List<BoardElement> inhalt(Szene s, BoardElement rahmen) => [
     for (final e in s.elemente)
-      if (s.rahmenVon(e.id) == rahmen.id && !e.istGruppe) e,
+      if (s.rahmenVon(e.id) == rahmen.id && !e.istGruppe && s.sichtbarIst(e.id))
+        e,
   ];
 
   /// Ein PDF mit einer Seite je Rahmen.

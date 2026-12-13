@@ -288,6 +288,19 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.keyZ);
     await t.sendKeyUpEvent(LogicalKeyboardKey.meta);
     await warten(t);
+
+    // Nichts ausgewählt: Ebenen-Liste im Panel (PHASE-4.md, 5).
+    await t.tap(find.byKey(const ValueKey('knopf:neue-ebene')));
+    await warten(t);
+    await t.tap(find.byKey(const ValueKey('knopf:sichtbar:Ebene 1')));
+    await warten(t);
+    await bild(t, k, 'board_ebenen');
+    for (var i = 0; i < 2; i++) {
+      await t.sendKeyDownEvent(LogicalKeyboardKey.meta);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyZ);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.meta);
+      await warten(t);
+    }
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await warten(t);
 

@@ -4,8 +4,21 @@ import 'modelle.dart';
 /// Arten von Board-Elementen. `gruppe` ist unsichtbar und hält nur ihre
 /// Elemente zusammen (PHASE-4.md, Schritt 2); `rahmen` ist ein Blatt in
 /// Papierformat, das seinen Inhalt an den Kanten abschneidet (Schritt 3),
-/// der Name steht in `inhalt`.
-enum ElementArt { text, notiz, form, bild, pdf, datei, link, gruppe, rahmen }
+/// der Name steht in `inhalt`. `ebene` ist eine Ebene des Boards (Schritt 5):
+/// Name in `inhalt`, Reihenfolge wie bei Elementen, sichtbar, gesperrt und
+/// Deckkraft im Stil.
+enum ElementArt {
+  text,
+  notiz,
+  form,
+  bild,
+  pdf,
+  datei,
+  link,
+  gruppe,
+  rahmen,
+  ebene,
+}
 
 /// Ein Element auf einem Board.
 ///

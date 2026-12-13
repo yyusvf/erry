@@ -22,6 +22,9 @@ extension ElementGeometrie on BoardElement {
   /// Rahmen in Papierformat (PHASE-4.md, 3).
   bool get istRahmen => art == ElementArt.rahmen;
 
+  /// Ebene des Boards (PHASE-4.md, 5): kein Element zum Zeichnen.
+  bool get istEbene => art == ElementArt.ebene;
+
   /// Papierformat aus der Größe („A4“ … „A0“), sonst null (frei).
   String? get papierFormat {
     for (final MapEntry(:key, :value) in ErryBoard.papierFormate.entries) {
@@ -81,6 +84,10 @@ extension ElementGeometrie on BoardElement {
 /// Meldet jede Änderung, damit die Maler auch während des Ziehens neu
 /// zeichnen (sonst springt ein Element erst beim Loslassen).
 class Szene with ChangeNotifier {
+  /// [seiteId]: Seite des Boards (für die Grundebene, auch solange es noch
+  /// leer ist).
+  Szene({String? seiteId}) : _seite = seiteId;
+
   final RasterIndex _index = RasterIndex();
   final Map<String, BoardElement> _elemente = {};
   final Map<String, int> _rang = {};
@@ -90,6 +97,55 @@ class Szene with ChangeNotifier {
 
   /// Rahmen, in dem ein Element (auch über Gruppen) liegt.
   final Map<String, String> _imRahmen = {};
+
+  /// Ebenen von unten nach oben (mindestens die Grundebene).
+  List<BoardElement> _ebenen = const [];
+  List<BoardElement> get ebenen =>
+      _ebenen.isEmpty && _seite != null ? [_grundebeneLeer(_seite!)] : _ebenen;
+
+  static BoardElement _grundebeneLeer(String seite) => BoardElement(
+    id: grundebene(seite),
+    seiteId: seite,
+    art: ElementArt.ebene,
+    x: 0,
+    y: 0,
+    breite: 0,
+    hoehe: 0,
+    reihenfolge: '',
+    inhalt: 'Ebene 1',
+  );
+
+  /// Elemente in ausgeblendeten oder gesperrten Ebenen.
+  final Set<String> _ausgeblendet = {};
+  final Set<String> _unerreichbar = {};
+
+  /// Seite dieser Szene (für die Kennung der Grundebene).
+  String? _seite;
+
+  /// Kennung der Grundebene einer Seite. Elemente ohne Ebene liegen in
+  /// ihr; sie entsteht als Element erst, wenn man sie ändert. Die Kennung
+  /// ist fest, damit zwei Geräte dieselbe anlegen.
+  static String grundebene(String seiteId) => '$seiteId:ebene';
+
+  /// Ebene, in der [e] liegt.
+  String ebeneVon(BoardElement e) {
+    final id = e.ebene;
+    if (id != null && _ebenen.any((x) => x.id == id)) return id;
+    return grundebene(_seite ?? e.seiteId);
+  }
+
+  /// Ist das Element zu sehen (Ebene eingeblendet)?
+  bool sichtbarIst(String id) => !_ausgeblendet.contains(id);
+
+  /// Lässt sich das Element anklicken (Ebene sichtbar und nicht gesperrt)?
+  bool erreichbar(String id) => !_unerreichbar.contains(id);
+
+  /// Deckkraft der Ebene [id].
+  double ebenenDeckkraft(String id) {
+    final e = _ebenen.where((x) => x.id == id).firstOrNull;
+    return ((e?.stil['deckkraft'] as num?)?.toDouble() ?? 1).clamp(0, 1);
+  }
+
   List<BoardElement> _reihe = const [];
 
   /// Stand aus der Datenbank.
@@ -138,6 +194,7 @@ class Szene with ChangeNotifier {
     var liste = _vorschau.isEmpty
         ? _basis
         : [for (final e in _basis) _vorschau[e.id] ?? e];
+    liste = _ebenenOrdnen(liste);
     _kinder.clear();
     for (final e in liste) {
       final g = e.eltern;
@@ -196,6 +253,56 @@ class Szene with ChangeNotifier {
     }
 
     return [for (final e in liste) e.istGruppe ? messen(e, {}) : e];
+  }
+
+  /// Ebenen herausnehmen und die Elemente nach Ebene ordnen (innerhalb
+  /// einer Ebene bleibt ihre Reihenfolge).
+  List<BoardElement> _ebenenOrdnen(List<BoardElement> liste) {
+    _seite = liste.firstOrNull?.seiteId ?? _seite;
+    final ebenen = [
+      for (final e in liste)
+        if (e.istEbene) e,
+    ];
+    final grund = _seite == null ? null : grundebene(_seite!);
+    if (grund != null && !ebenen.any((e) => e.id == grund)) {
+      ebenen.add(_grundebeneLeer(_seite!));
+    }
+    ebenen.sort((a, b) => a.reihenfolge.compareTo(b.reihenfolge));
+    _ebenen = List.unmodifiable(ebenen);
+    _ausgeblendet.clear();
+    _unerreichbar.clear();
+    if (ebenen.length < 2 &&
+        ebenen.every(
+          (e) => e.stil['sichtbar'] != false && e.stil['gesperrt'] != true,
+        )) {
+      return [
+        for (final e in liste)
+          if (!e.istEbene) e,
+      ];
+    }
+    final rang = {for (final (i, e) in ebenen.indexed) e.id: i};
+    final verborgen = {
+      for (final e in ebenen)
+        if (e.stil['sichtbar'] == false) e.id,
+    };
+    final gesperrt = {
+      for (final e in ebenen)
+        if (e.stil['gesperrt'] == true) e.id,
+    };
+    final teile = <(int, int, BoardElement)>[];
+    for (final (i, e) in liste.indexed) {
+      if (e.istEbene) continue;
+      final ebene = ebeneVon(e);
+      if (verborgen.contains(ebene)) {
+        _ausgeblendet.add(e.id);
+        _unerreichbar.add(e.id);
+      } else if (gesperrt.contains(ebene)) {
+        _unerreichbar.add(e.id);
+      }
+      teile.add((rang[ebene] ?? 0, i, e));
+    }
+    teile.sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2 - b.$2);
+    return [for (final t in teile) t.$3];
   }
 
   /// Rahmen zuerst, ihr Inhalt direkt darüber (sonst läge ein Teil mit
@@ -305,10 +412,14 @@ class Szene with ChangeNotifier {
     return false;
   }
 
-  /// Sichtbare Elemente in Zeichenreihenfolge.
+  /// Sichtbare Elemente in Zeichenreihenfolge (ohne ausgeblendete Ebenen).
   List<BoardElement> sichtbar(Rect bereich) {
-    final ids = _index.suchen(bereich).toList()
-      ..sort((a, b) => _rang[a]!.compareTo(_rang[b]!));
+    final ids =
+        _index
+            .suchen(bereich)
+            .where((id) => !_ausgeblendet.contains(id))
+            .toList()
+          ..sort((a, b) => _rang[a]!.compareTo(_rang[b]!));
     return [for (final id in ids) _elemente[id]!];
   }
 
@@ -320,7 +431,7 @@ class Szene with ChangeNotifier {
       Rect.fromCircle(center: p, radius: toleranz + 1),
     )) {
       final e = _elemente[id]!;
-      if (e.istGruppe) continue;
+      if (e.istGruppe || _unerreichbar.contains(id)) continue;
       if (_rang[id]! > rang && e.enthaelt(p, toleranz: toleranz)) {
         bestes = e;
         rang = _rang[id]!;
@@ -338,7 +449,8 @@ class Szene with ChangeNotifier {
   List<BoardElement> innerhalb(Rect bereich, {String? innen}) {
     final ids = <String>{
       for (final id in _index.suchen(bereich))
-        if (!_elemente[id]!.istGruppe) waehlbar(id, innen: innen),
+        if (!_elemente[id]!.istGruppe && !_unerreichbar.contains(id))
+          waehlbar(id, innen: innen),
     };
     return [
       for (final id in ids)

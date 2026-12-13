@@ -19,6 +19,7 @@ import '../eingang/eingang_karte.dart' show endungVon;
 import '../vorschau/vorschau.dart';
 import 'bilder_holen.dart';
 import 'datei_dienst.dart';
+import 'ebenen_liste.dart';
 import 'link_angaben.dart';
 import 'link_laden.dart';
 import 'einstellungen_panel.dart';
@@ -46,7 +47,7 @@ class BoardSeite extends StatefulWidget {
 }
 
 class _BoardSeiteState extends State<BoardSeite> {
-  final _szene = Szene();
+  late final _szene = Szene(seiteId: widget.seiteId);
   final _kamera = Kamera();
   final _ansicht = GlobalKey<BoardAnsichtState>();
   final _verlauf = Verlauf();
@@ -83,8 +84,49 @@ class _BoardSeiteState extends State<BoardSeite> {
 
   List<BoardElement> get _alleRahmen => [
     for (final e in _szene.elemente)
-      if (e.istRahmen) e,
+      if (e.istRahmen && _szene.sichtbarIst(e.id)) e,
   ];
+
+  // Ebenen (PHASE-4.md, Schritt 5) -------------------------------------------
+
+  /// Gewählte Ebene; ohne Wahl die oberste.
+  String? _aktiveEbene;
+  String get _ebene {
+    final ebenen = _szene.ebenen;
+    if (ebenen.any((e) => e.id == _aktiveEbene)) return _aktiveEbene!;
+    return ebenen.isEmpty ? Szene.grundebene(widget.seiteId) : ebenen.last.id;
+  }
+
+  /// Ebene für neue Elemente (die Grundebene heißt: keine).
+  String? get _ebeneFuerNeue =>
+      _ebene == Szene.grundebene(widget.seiteId) ? null : _ebene;
+
+  Widget _ebenenListe() => EbenenListe(
+    ebenen: _szene.ebenen,
+    aktiv: _ebene,
+    onWahl: (id) => setState(() => _aktiveEbene = id),
+    onAendern: (id, name, felder) => unawaited(
+      _ausfuehren(BoardBefehle.ebeneAendern(_szene, id, name, felder)),
+    ),
+    onNeu: () {
+      final (op, id) = BoardBefehle.neueEbene(_szene, seiteId: widget.seiteId);
+      setState(() => _aktiveEbene = id);
+      unawaited(_ausfuehren(op));
+    },
+    onLoeschen: (id) {
+      final op = BoardBefehle.ebeneLoeschen(_szene, id);
+      if (op != null) unawaited(_ausfuehren(op));
+    },
+    onSortieren: (ids) =>
+        unawaited(_ausfuehren(BoardBefehle.ebenenSortieren(_szene, ids))),
+  );
+
+  String? get _auswahlEbene {
+    final a = _ausgewaehlt;
+    if (a.isEmpty) return null;
+    final erste = _szene.ebeneVon(a.first);
+    return a.every((e) => _szene.ebeneVon(e) == erste) ? erste : null;
+  }
 
   Future<void> _pdfExportieren(List<BoardElement> rahmen) async {
     if (rahmen.isEmpty) return;
@@ -351,6 +393,7 @@ class _BoardSeiteState extends State<BoardSeite> {
         r,
         seiteId: widget.seiteId,
         stil: await _daten.standardStil(art, widget.projektId),
+        ebene: _ebeneFuerNeue,
       );
       setState(() => _werkzeug = Werkzeug.auswahl);
       await _ausfuehren(op);
@@ -368,6 +411,7 @@ class _BoardSeiteState extends State<BoardSeite> {
       reihenfolge: await _daten.elementReihenfolgeOben(widget.seiteId),
       inhalt: art == ElementArt.form ? w.formInhalt : '',
       stil: await _daten.standardStil(art, widget.projektId),
+      ebene: _ebeneFuerNeue,
     );
     // Nach dem Anlegen zurück zur Auswahl (wie in Freeform).
     setState(() {
@@ -595,8 +639,12 @@ class _BoardSeiteState extends State<BoardSeite> {
     final nurPdf = neu.every((e) => e.art == ElementArt.pdf);
     final nurLinks = neu.every((e) => e.art == ElementArt.link);
     final jetzt = DateTime.now();
+    final ebene = _ebeneFuerNeue;
     final anlegen = BoardOperation.anlegen(
-      BoardBefehle.rahmenZuordnen(_szene, neu),
+      BoardBefehle.rahmenZuordnen(_szene, [
+        for (final e in neu)
+          BoardElement.ausFeldern(e.id, {...e.felder, 'ebene': ebene}),
+      ]),
       jetzt: jetzt,
       name: nurBilder
           ? (neu.length == 1 ? 'Bild hinzufügen' : 'Bilder hinzufügen')
@@ -1204,6 +1252,14 @@ class _BoardSeiteState extends State<BoardSeite> {
                       onAnordnen: _anordnen,
                       titel: _panelTitel,
                       teile: _auswahl.ids.length,
+                      ohneAuswahl: _ebenenListe(),
+                      ebenen: _szene.ebenen,
+                      auswahlEbene: _auswahlEbene,
+                      onInEbene: (id) => unawaited(
+                        _ausfuehren(
+                          BoardBefehle.inEbene(_szene, _auswahl.ids, id),
+                        ),
+                      ),
                       onStandard: _alsStandard,
                     ),
                   ),

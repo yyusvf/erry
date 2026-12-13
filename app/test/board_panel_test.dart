@@ -41,7 +41,8 @@ void main() {
       await warten(t);
     }
     expect(
-      find.text('Wähle etwas auf dem Board aus, um es einzustellen.'),
+      // Ohne Auswahl: die Ebenen des Boards (PHASE-4.md, 5).
+      find.byKey(const ValueKey('knopf:neue-ebene')),
       findsOneWidget,
     );
     final ansicht = t.state<BoardAnsichtState>(find.byType(BoardAnsicht));

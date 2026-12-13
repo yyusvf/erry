@@ -119,8 +119,21 @@ class BoardMaler extends CustomPainter {
       ..translate(kamera.pan.dx, kamera.pan.dy)
       ..scale(z);
     final rahmen = <BoardElement>[];
+    // Ebenen mit eigener Deckkraft kommen in eine eigene Schicht.
+    String? ebene;
+    var schicht = false;
     for (final e in sichtbar) {
       if (e.istGruppe) continue;
+      final hier = szene.ebeneVon(e);
+      if (hier != ebene) {
+        if (schicht) canvas.restore();
+        ebene = hier;
+        final d = szene.ebenenDeckkraft(hier);
+        schicht = d < 1;
+        if (schicht) {
+          canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, d));
+        }
+      }
       if (e.istRahmen && !export) rahmen.add(e);
       // Inhalt eines Rahmens wird an seinen Kanten abgeschnitten.
       final r = szene.rahmenVon(e.id);
@@ -142,6 +155,7 @@ class BoardMaler extends CustomPainter {
       if (e.drehung != 0) canvas.restore();
       if (schnitt != null) canvas.restore();
     }
+    if (schicht) canvas.restore();
     canvas.restore();
     // Namen der Rahmen in fester Bildschirmgröße darüber.
     for (final r in rahmen) {
@@ -246,7 +260,7 @@ class BoardMaler extends CustomPainter {
         _datei(c, e, z, umriss);
       case ElementArt.link:
         _link(c, e, z, umriss);
-      case ElementArt.form || ElementArt.gruppe:
+      case ElementArt.form || ElementArt.gruppe || ElementArt.ebene:
         break;
       case ElementArt.rahmen:
         // Haarlinie, damit das weiße Blatt sich vom Board abhebt.
